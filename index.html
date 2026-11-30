@@ -194,7 +194,7 @@ plane(1.0,.92,I('kolyeL',()=>kolyeT(1024,940)),.01,1.52,.92,PI/2);
 plane(.95,.56,I('kupeL',()=>kupeT(1024,600)),.01,1.68,1.92,PI/2);
 plane(.95,.32,I('deri',()=>deriT(1024,345)),.01,1.2,1.92,PI/2);
 /* kasa: joined to the left counter on the back end (closed), raised to 100 cm, entry from the window side; seller desk 75 cm */
-const KT=1.0,KZ0=2.92,KZ1=3.84,KZ=(KZ0+KZ1)/2,KL=KZ1-KZ0,KX0=.55,KX1=1.0;
+const KT=1.0,KZ0=2.92,KZ1=3.80,KZ=(KZ0+KZ1)/2,KL=KZ1-KZ0,KX0=.55,KX1=1.0;
 box(.22,KT,KL,wood,KX1-.11,KT/2,KZ);plane(KL-.04,KT-.06,M({map:shelvesTex()}),KX1+.001,KT/2,KZ,PI/2);
 box(.27,.04,KL+.02,woodD,KX1-.115,KT+.02,KZ);
 box(KX1-.4,KT,.03,wood,(.4+KX1)/2,KT/2,KZ0+.015);
@@ -220,11 +220,18 @@ garland(.2,D-.2,3.44,.02,'z');
 
 /* ---------- front wall inside: vitrin under window, kolon between window and door ---------- */
 const WCX=(WIN0+WIN1)/2,WW=WIN1-WIN0,KCX=(WIN1+DOOR0)/2,KW=DOOR0-WIN1;
-const VT0=.62,VT1=1.46,VTC=(VT0+VT1)/2,VTW=VT1-VT0;
+const VT0=.86,VT1=1.46,VTC=(VT0+VT1)/2,VTW=VT1-VT0;
 box(VTW,.04,.38,wood,VTC,SILL-.02,D-.19);[[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([a,c])=>box(.04,SILL-.04,.04,woodD,VTC+a*(VTW/2-.03),(SILL-.04)/2,D-.19+c*.15));box(VTW-.06,.02,.3,woodD,VTC,.2,D-.19);
-box(.32,.03,.26,M({color:0x222222,roughness:1}),VT1-.2,SILL+.015,D-.19);{const d=cyl(.018,.026,.28,M({color:0xB08A5E}),VT1-.2,SILL+.05,D-.19);d.rotation.z=PI/2}
-[[VT0+.12,.1],[VT0+.36,.08]].forEach(([x,r])=>{box(.015,.13,.015,woodD,x,SILL+.065,D-.2);disc(r,nazarM,x,SILL+.13+r,D-.21,PI)});
-[VT0+.2,VT1-.2].forEach(x=>{cyl(.09,.07,.06,straw,x,.24,D-.19,14)});
+box(.26,.03,.24,M({color:0x222222,roughness:1}),VT1-.16,SILL+.015,D-.19);{const d=cyl(.016,.024,.22,M({color:0xB08A5E}),VT1-.16,SILL+.045,D-.19);d.rotation.z=PI/2}
+box(.015,.13,.015,woodD,VT0+.12,SILL+.065,D-.2);disc(.09,nazarM,VT0+.12,SILL+.22,D-.21,PI);
+[VT0+.15,VT1-.15].forEach(x=>{cyl(.09,.07,.06,straw,x,.24,D-.19,14)});
+/* service cabinet in the front-left corner: mini fridge + cupboard, coffee machine on top; small upper cupboard */
+{const cz=D-.225,white=M({color:0xF2F2F0,roughness:.4});box(.8,CT-.03,.45,wood,.4,(CT-.03)/2,cz);box(.82,.03,.47,woodD,.41,CT-.015,cz);
+ plane(.48,.8,white,.27,.44,D-.451,PI);box(.015,.3,.02,M({color:0x9AA3AE,metalness:.6}),.06,.55,D-.462);plane(.4,.04,M({color:0x333333}),.27,.08,D-.452,PI);
+ plane(.28,.8,M({map:doorT}),.66,.44,D-.451,PI);
+ box(.24,.32,.3,M({color:0x1D1D1F,roughness:.4}),.17,CT+.16,cz+.02);box(.1,.02,.08,M({color:0x9AA3AE,metalness:.6}),.17,CT+.06,cz-.12);cyl(.035,.03,.08,M({color:0xFFFFFF}),.17,CT+.04+.04,cz-.12,12);
+ [0,1,2].forEach(i=>cyl(.04,.035,.09,M({color:0xFFFFFF}),.42+i*.002,CT+.045+i*.09,cz-.05,12));cyl(.05,.05,.13,M({color:0xB08A5E}),.62,CT+.065,cz-.05,12);
+ box(.7,.5,.3,wood,.4,1.78,D-.15);[0,1].forEach(i=>{plane(.33,.46,M({map:doorT}),.225+i*.35,1.78,D-.301,PI)})}
 const glass=M({color:0xBFD9E6,transparent:true,opacity:.14,roughness:.05,metalness:.1,side:THREE.DoubleSide});
 plane(WW,WTOP-SILL,glass,WCX,(SILL+WTOP)/2,D);
 box(1.55,.03,.22,wood,(WIN0+DOOR0)/2-.05,2.3,D-.11);[.95,1.3,1.65,2.0].forEach((x,i)=>{if(i%2===0){disc(.09,nazarM,x,2.41,D-.12,PI)}else box(.16,.13,.16,straw,x,2.38,D-.11)});
@@ -316,9 +323,9 @@ const views=[
  {id:'kapi',name:'Kapıdan',p:[2.75,1.6,4.5],t:[1.4,1.25,.4],cap:['Kapıdan bakış','Karşıda nazar duvarı, ortada ada ve askılı kolyelikler, sağda kolye-küpe-bileklik paneli.']},
  {id:'dip',name:'Nazar duvarı',p:[1.68,1.5,3.1],t:[1.68,1.5,0],cap:['Dip duvar','90 cm dolaplı tezgâh; nazarlar doğrudan lacivert duvara asılı, 100–200 cm; tabaklar ve “Kalipso” üstte.']},
  {id:'sag',name:'Sağ duvar',p:[1.05,1.5,2.2],t:[3.35,1.3,2.1],cap:['Sağ duvar','Tezgâh 90 cm; panel 100–200 cm: kolye, küpe, bileklik. Kapaklarda magnetler.']},
- {id:'sol',name:'Sol duvar + kasa',p:[2.4,1.6,2.2],t:[0,1.3,3.5],cap:['Sol duvar ve kasa','Kasa 100 cm, tezgâha bağlı; masada laptop, üstte POS; altında 3 çekmeceli dolap. Ofis sandalyesi, arkada 3 raf.']},
+ {id:'sol',name:'Sol duvar + kasa',p:[2.4,1.6,2.2],t:[0,1.3,3.5],cap:['Sol duvar ve kasa','Kasa 100 cm, tezgâha bağlı; laptop, POS, 3 çekmece. Kasanın sağında, köşede mini buzdolaplı dolap ve üstünde kahve makinesi; üstte bardak dolabı.']},
  {id:'ada',name:'Orta ada',p:[2.7,1.8,3.0],t:[1.67,1.2,1.5],cap:['Orta ada','90 × 50 × 90 cm, altı kapaklı dolap; kolyelik çıtaları 185 ve 150 cm’de; döner küpe standı.']},
- {id:'on',name:'Ön duvar',p:[1.5,1.45,1.8],t:[1.6,1.3,D],cap:['Ön duvar (içeriden)','Pencere önünde 70 cm’lik açık vitrin masası: üstünde nazar tabakları, kum tepsisi, kütük. Üstte süs rafı; Kalipso kolonu.']},
+ {id:'on',name:'Ön duvar',p:[1.5,1.45,1.8],t:[1.6,1.3,D],cap:['Ön duvar (içeriden)','Solda mini buzdolabı + kahve dolabı (90 cm) ve bardak dolabı; pencere önünde 60 cm vitrin masası; üstte süs rafı; Kalipso kolonu.']},
  {id:'disari',name:'Dışarıdan',p:[2.6,1.7,9.4],t:[2.4,1.2,D],cap:['Sokaktan','Vitrinin solunda kahve masası ve 2 sandalye, pencere önünde sergi rafı; dükkânın ve dış tezgâhın üstünde birer tente, duvarla birleştikleri yerde yağmur pervazı; tabela, vitrin, dış vitrin, sehpa, karo eşik; sağda dış tezgâh.']},
  {id:'dissag',name:'Dış tezgâh',p:[5.0,1.6,7.9],t:[5.0,1.35,D],cap:['Kapının sağındaki dış duvar','90 cm tezgâh, kapaklarında magnetler; duvarda üç pano (ortada dalgalı tepelik, yanlarda ince çerçeve); tentenin altında hasır lambalar.']},
  {id:'kus',name:'Kuşbakışı',p:[2.6,8.5,6.4],t:[2.4,0,2.6],cap:['Kuşbakışı','Tüm yerleşim yukarıdan; sürükleyerek çevir.']},

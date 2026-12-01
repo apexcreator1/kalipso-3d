@@ -57,7 +57,7 @@ html,body{margin:0;height:100%;background:#141d30;color:var(--ink);font:15px/1.5
   <div class="brand"><h1>Kalipso · 3D</h1><p>335 × 480 cm, tavan 350 cm. Elektrikli kepenk 95 × 200, pencere 70 × 135. İç mekân beyaz: MDF lake panel kapaklar, açık meşe raflar. Tezgâhlar 90 cm.</p></div>
   <div class="cap" id="cap" aria-live="polite"><b>Kapıdan bakış</b>İçeri giren müşterinin ilk gördüğü sahne.</div>
 </div>
-<div class="bar" id="bar"><div class="views" id="views" role="toolbar" aria-label="Görünümler"></div><div class="acts"><button type="button" class="shut" id="shut" aria-pressed="false">Kepengi kapat</button><button type="button" class="shut" id="walk" aria-pressed="false">Gezin</button><button type="button" class="shut" id="view3" aria-pressed="false" hidden>Avatarsız gez</button></div></div>
+<div class="bar" id="bar"><div class="views" id="views" role="toolbar" aria-label="Görünümler"></div><div class="acts"><button type="button" class="shut" id="shut" aria-pressed="false">Kepengi kapat</button><button type="button" class="shut" id="walk" aria-pressed="false">Gezin</button></div></div>
 
 <div class="joy" id="joy" hidden aria-label="Yürüme çubuğu"><div class="knob" id="knob"></div></div>
 <div class="hint">Sürükle: döndür · iki parmak / tekerlek: yakınlaş · “Gezin” ile içeride yürü</div>
@@ -69,7 +69,7 @@ html,body{margin:0;height:100%;background:#141d30;color:var(--ink);font:15px/1.5
 const W=3.35,D=4.8,H=3.5,PI=Math.PI;
 const stage=document.getElementById('stage');
 const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.75));
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
 renderer.outputEncoding=THREE.sRGBEncoding;
 stage.appendChild(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xC9DAE6);
@@ -430,9 +430,9 @@ box(.04,.04,2.2,trackM,.7,3.0,1.9);box(1.95,.04,.04,trackM,1.675,3.0,.8);box(.04
 const warm=0xFFE2B8;
 scene.add(new THREE.AmbientLight(0xFFF1DD,.42));scene.add(new THREE.HemisphereLight(0xFFF4E6,0x8A7A66,.32));
 function spot(x,z,tx,ty,tz,int=1.05){const s=new THREE.SpotLight(warm,int,6.5,.62,.55,1.2);s.position.set(x,2.96,z);s.target.position.set(tx,ty,tz);scene.add(s);scene.add(s.target);const h=cyl(.035,.045,.1,trackM,x,2.93,z,12);h.lookAt(tx,ty,tz);h.rotateX(PI/2)}
-spot(.7,1.2,0,1.5,1.2);spot(.7,2.3,0,1.4,2.4);spot(2.65,1.0,W,1.5,1.0);spot(2.65,2.1,W,1.5,2.1);spot(2.65,3.2,W,1.4,3.2);
-spot(1.15,.8,1.15,1.3,0);spot(2.2,.8,2.2,1.3,0);spot(2.65,1.6,1.67,.95,IZ,.9);spot(1.6,4.15,KCX,1.4,D,.9);
-[[.62,KZ],[1.67,2.99]].forEach(([x,z])=>{line([[x,H,z],[x,2.5,z]],0x7A6A58);const sh=add(new THREE.Mesh(new THREE.SphereGeometry(.18,24,16,0,PI*2,0,PI*.62),M({map:strawT,side:THREE.DoubleSide,emissive:0x6b4a1e,emissiveIntensity:.35})));sh.position.set(x,2.46,z);sh.rotation.x=PI;const pl=new THREE.PointLight(0xFFD49A,.55,3.2,1.5);pl.position.set(x,2.34,z);scene.add(pl)});
+spot(.7,1.75,0,1.45,1.8,1.25);spot(2.65,1.25,W,1.5,1.25,1.2);spot(2.65,2.9,W,1.4,2.9,1.2);
+spot(1.67,.85,1.67,1.3,0,1.25);spot(2.65,1.6,1.67,.95,IZ,.95);spot(1.6,4.15,KCX,1.4,D,.95);
+[[.62,KZ],[1.67,2.99]].forEach(([x,z])=>{line([[x,H,z],[x,2.5,z]],0x7A6A58);const sh=add(new THREE.Mesh(new THREE.SphereGeometry(.18,24,16,0,PI*2,0,PI*.62),M({map:strawT,side:THREE.DoubleSide,emissive:0x6b4a1e,emissiveIntensity:.35})));sh.position.set(x,2.46,z);sh.rotation.x=PI;});
 
 /* ---------- outside ---------- */
 wood=M({color:0x9A6B40,roughness:.7});woodD=M({color:0x6B4A2E,roughness:.7});doorT=doorTW;slatT=slatTW;
@@ -505,10 +505,10 @@ for(let x=.12;x<W;x+=.27)if(x<SBX0-.05||x>SBX1+.05){const z=fz+.6;line([[x,2.43,
 const lampBlk=M({color:0x1B1B1B,roughness:.4,metalness:.3}),lensM=B({color:0xFFE7B8});
 function spotHead(x,y,z,tx,ty,tz,I=.9,ang=.42){const arm=box(.02,.08,.02,lampBlk,x,y+.04,z);const hd=new THREE.Group();hd.position.set(x,y,z);G.add(hd);
  const c=new THREE.Mesh(new THREE.CylinderGeometry(.032,.038,.1,14).rotateX(PI/2),lampBlk);hd.add(c);const l=new THREE.Mesh(new THREE.CircleGeometry(.03,14),lensM);l.position.z=.051;hd.add(l);hd.lookAt(tx,ty,tz);
- const sl=new THREE.SpotLight(0xFFD9A0,I,4.5,ang,.55,1.6);sl.position.set(x,y,z);sl.target.position.set(tx,ty,tz);G.add(sl);G.add(sl.target)}
+ const L=Math.min(1.7,Math.hypot(tx-x,ty-y,tz-z)),beam=new THREE.Mesh(new THREE.ConeGeometry(Math.tan(ang*.6)*L,L,20,1,true).translate(0,-L/2,0).rotateX(-PI/2),M({color:0xFFE2A8,emissive:0xFFD9A0,emissiveIntensity:1,transparent:true,opacity:.07*I,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));beam.rotation.x=PI;hd.add(beam)}
 box(W-.1,.02,.02,lampBlk,W/2,2.46,fz+.13);
 spotHead(WCX,2.4,fz+.16,WCX,.8,fz+.25,1.0);spotHead(KCX,2.4,fz+.16,KCX,1.05,fz+.2,1.0);spotHead(.3,2.4,fz+.16,.35,.75,fz+.75,.8,.5);
-plane(KBW-.06,.02,B({color:0xFFE2A8}),KBX,KB0-.002,fz+KBD-.03,0,PI/2);{const dl=new THREE.SpotLight(0xFFD9A0,.7,3,.6,.6,1.5);dl.position.set(KBX,KB0-.02,fz+.22);dl.target.position.set(KBX,0,fz+.45);G.add(dl);G.add(dl.target)}
+plane(KBW-.06,.02,B({color:0xFFE2A8}),KBX,KB0-.002,fz+KBD-.03,0,PI/2);{const gT=ctex(128,128,(g)=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,220,160,.55)');r.addColorStop(1,'rgba(255,220,160,0)');g.fillStyle=r;g.fillRect(0,0,128,128)});plane(1.1,.8,M({map:gT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}),KBX,.006,fz+.35,0,-PI/2)}
 {const wT=ctex(64,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(255,214,150,0)');gr.addColorStop(.42,'rgba(255,214,150,.75)');gr.addColorStop(.5,'rgba(255,214,150,0)');gr.addColorStop(.58,'rgba(255,214,150,.75)');gr.addColorStop(1,'rgba(255,214,150,0)');g.fillStyle=gr;g.beginPath();g.moveTo(w*.5,0);g.lineTo(w,h*.0);g.lineTo(w*.62,h*.5);g.lineTo(w,h);g.lineTo(0,h);g.lineTo(w*.38,h*.5);g.lineTo(0,0);g.closePath();g.fill()});
  [.22,W-.1].forEach(x=>{cyl(.035,.035,.17,lampBlk,x,1.95,fz+.06,14);[2.04,1.86].forEach(y=>{const r=disc(.026,lensM,x,y,fz+.06,0,y>1.9?-PI/2:PI/2)});
   const wsh=plane(.3,1.4,M({map:wT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.55}),x,1.95,fz+.004)})}
@@ -535,7 +535,7 @@ plane(XR1-XR0+.1,.9,M({map:awT,side:THREE.DoubleSide}),XC,2.404,fz+.4,0,-PI/2+.5
 plane(XR1-XR0+.1,.12,M({map:scallopT,transparent:true,side:THREE.DoubleSide}),XC,2.13,fz+.81);
 {const f=plane(XR1-XR0+.2,.16,metal,XC,2.65,fz+.06,0,-PI/2+1.0)}box(XR1-XR0+.2,.012,.012,metal,XC,2.70,fz+.01);
 [-.5,.5].forEach(k=>spotHead(XC+k,2.36,fz+.14,XC+k*1.6,1.45,fz+.03,.8,.5));
-[-1,0,1].forEach(k=>{const x=XC+k*1.0;line([[x,2.39,fz+.42],[x,2.14,fz+.42]],0x7A6A58);const b=add(new THREE.Mesh(new THREE.SphereGeometry(.12,16,12),wickerM));b.position.set(x,2.03,fz+.42);const pl=new THREE.PointLight(0xFFD49A,.45,3,1.5);pl.position.set(x,2.01,fz+.42);G.add(pl)});
+[-1,0,1].forEach(k=>{const x=XC+k*1.0;line([[x,2.39,fz+.42],[x,2.14,fz+.42]],0x7A6A58);const b=add(new THREE.Mesh(new THREE.SphereGeometry(.12,16,12),wickerM));b.position.set(x,2.03,fz+.42);});
 nazarString(XC-.3,2.6,fz+.5,.3);nazarString(XC+.3,2.6,fz+.5,.24);
 cyl(.2,.15,.5,M({color:0xC96F4A}),XR1-.12,.25,fz+.35);for(let k=0;k<6;k++){const s=add(new THREE.Mesh(new THREE.SphereGeometry(.14,10,8),M({color:[0x4E7D46,0x6E9B57,0x3C6B3A][k%3]})));s.position.set(XR1-.12+Math.cos(k)*.11,.62+(k%3)*.13,fz+.35+Math.sin(k)*.11)}
 G=scene;
@@ -570,37 +570,18 @@ const reduceMo=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* free walk: eye height 1.6 m; drag to look; WASD / arrows or the on-screen stick to move; simple collision with walls and furniture; out through the door only when the shutter is up */
 const solids=[[0,.4,.45,2.9],[0,W,0,.45],[W-.45,W,.45,3.8],[1.385,1.955,1.35,2.75],[1.445,1.895,2.77,3.22],[.55,1.0,2.92,3.8],[0,.5,4.35,D],[.6,1.25,4.42,D],[W-.2,W,3.79,4.78],[W-.45,W,3.79,4.05],[1.35,2.0,4.5,D],
  [KCX-.32,KCX+.32,D,D+.62],[-.4,1.1,D+.5,D+1.0],[.4,1.45,D,D+.3],[W+.2,W+3.1,D,D+.55],[-.95,-.55,D+.05,D+.45]];
-const WR=.18;let yaw=0,pitch=0,jx=0,jy=0,lastT=0,view3=true,walkPh=0;const keys={};
+const WR=.18;let yaw=0,pitch=0,jx=0,jy=0,lastT=0;const keys={};
 function blocked(x,z){if(z<D-WR){if(x<WR||x>W-WR||z<WR)return true}else if(z>D+WR){if(x<-2.5||x>W+3.6||z>D+5)return true}else if(!(shutK<.5&&x>DOOR0+.12&&x<DOOR1-.12))return true;
  for(const[a,b,c,d] of solids)if(x>a-WR&&x<b+WR&&z>c-WR&&z<d+WR)return true;return false}
 /* one visitor avatar, 1.70 m, facing -z: lathe-shaped torso, two-part arms and legs, shoes, hair */
-const AV={pos:new THREE.Vector3(),g:new THREE.Group()};scene.add(AV.g);AV.g.visible=false;
-{const skin=M({color:0xE2B58F,roughness:.7}),hair=M({color:0x2E2018,roughness:.85}),tee=M({color:0x2C9FB0,roughness:.85}),jeans=M({color:0x34507E,roughness:.9}),shoe=M({color:0xF2F0EA,roughness:.6}),sole=M({color:0x9A8F80});
- const a2=(p,geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);p.add(m);return m};
- const body=new THREE.Group();AV.g.add(body);AV.body=body;
- const prof=[[.0,0],[.135,.0],[.145,.06],[.135,.2],[.15,.34],[.175,.44],[.18,.5],[.15,.55],[.06,.6],[0,.6]].map(([r,y])=>new THREE.Vector2(r,y));
- const torso=a2(body,new THREE.LatheGeometry(prof,22),tee,0,.88,0);torso.scale.z=.62;
- const hipM=a2(body,new THREE.CylinderGeometry(.14,.13,.14,18),jeans,0,.86,0);hipM.scale.z=.7;
- a2(body,new THREE.CylinderGeometry(.04,.045,.09,12),skin,0,1.51,0);
- const head=a2(body,new THREE.SphereGeometry(.098,22,18),skin,0,1.61,-.005);head.scale.set(.86,1.08,.98);
- const hr=a2(body,new THREE.SphereGeometry(.104,22,14,0,PI*2,0,PI*.52),hair,0,1.625,.012);hr.scale.set(.9,1.0,1.02);
- a2(body,new THREE.BoxGeometry(.17,.1,.05),hair,0,1.6,.075);
- [-1,1].forEach(s=>{a2(body,new THREE.SphereGeometry(.022,10,8),skin,s*.085,1.6,0).scale.set(.5,1,.8);a2(body,new THREE.SphereGeometry(.011,8,6),M({color:0x1B1B1B}),s*.033,1.625,-.088)});
- a2(body,new THREE.BoxGeometry(.03,.006,.006),M({color:0xB0705A}),0,1.565,-.09);
- AV.legs=[-1,1].map(s=>{const hip=new THREE.Group();hip.position.set(s*.075,.86,0);body.add(hip);a2(hip,new THREE.CylinderGeometry(.068,.055,.42,12),jeans,0,-.21,0);
-  const knee=new THREE.Group();knee.position.y=-.42;hip.add(knee);a2(knee,new THREE.CylinderGeometry(.052,.042,.38,12),jeans,0,-.19,0);
-  const f=a2(knee,new THREE.BoxGeometry(.09,.06,.24),shoe,0,-.41,-.05);a2(knee,new THREE.BoxGeometry(.092,.015,.245),sole,0,-.44,-.05);return{hip,knee}});
- AV.arms=[-1,1].map(s=>{const sh=new THREE.Group();sh.position.set(s*.19,1.4,0);body.add(sh);a2(sh,new THREE.SphereGeometry(.06,12,10),tee,0,0,0);a2(sh,new THREE.CylinderGeometry(.052,.046,.15,12),tee,0,-.08,0);
-  a2(sh,new THREE.CylinderGeometry(.04,.036,.14,12),skin,0,-.2,0);const el=new THREE.Group();el.position.y=-.28;sh.add(el);a2(el,new THREE.CylinderGeometry(.035,.03,.25,12),skin,0,-.125,0);
-  a2(el,new THREE.SphereGeometry(.04,10,8),skin,0,-.27,0).scale.set(.8,1.1,.6);sh.rotation.z=s*.06;return{sh,el}})}
-const walkB=document.getElementById('walk'),joy=document.getElementById('joy'),knob=document.getElementById('knob'),v3B=document.getElementById('view3');
-function setWalk(on){walk=on;walkB.setAttribute('aria-pressed',on);walkB.textContent=on?'Gezinmeyi bitir':'Gezin';joy.hidden=!on;v3B.hidden=!on;controls.enabled=!on;tw=null;
- if(on){AV.pos.set((DOOR0+DOOR1)/2,0,D+1.9);yaw=0;pitch=-.05;if(shutTo)shutB.click();AV.g.visible=view3;
+const AV={pos:new THREE.Vector3()};
+const walkB=document.getElementById('walk'),joy=document.getElementById('joy'),knob=document.getElementById('knob');
+function setWalk(on){walk=on;walkB.setAttribute('aria-pressed',on);walkB.textContent=on?'Gezinmeyi bitir':'Gezin';joy.hidden=!on;controls.enabled=!on;tw=null;
+ if(on){AV.pos.set((DOOR0+DOOR1)/2,0,D+1.9);yaw=0;pitch=-.05;if(shutTo)shutB.click();
   bar.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',false));cap.innerHTML='';const b=document.createElement('b');b.textContent='Serbest gezinme';
-  cap.append(b,document.createTextNode('Sokaktan başlıyorsun. Ekranı sürükleyerek dön, sol alttaki çubukla ya da W A S D / oklarla yürü. “Avatarsız gez” ile kendi gözünden bakarsın.'))}
- else{AV.g.visible=false;const f=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));controls.target.copy(camera.position).addScaledVector(f,1.5);controls.update()}}
+  cap.append(b,document.createTextNode('Sokaktan başlıyorsun. Ekranı sürükleyerek dön, sol alttaki çubukla ya da W A S D / oklarla yürü.'))}
+ else{const f=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));controls.target.copy(camera.position).addScaledVector(f,1.5);controls.update()}}
 walkB.addEventListener('click',()=>setWalk(!walk));
-v3B.addEventListener('click',()=>{view3=!view3;v3B.textContent=view3?'Avatarsız gez':'Avatarla gez';v3B.setAttribute('aria-pressed',!view3);AV.g.visible=view3});
 addEventListener('keydown',e=>{if(walk){keys[e.key.toLowerCase()]=true;if(e.key.startsWith('Arrow'))e.preventDefault()}});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 {let lp=null;const el=renderer.domElement;el.addEventListener('pointerdown',e=>{if(!walk)return;lp=[e.clientX,e.clientY];el.setPointerCapture(e.pointerId)});
  el.addEventListener('pointermove',e=>{if(!walk||!lp)return;yaw-=(e.clientX-lp[0])*.005;pitch=Math.max(-1.1,Math.min(1.1,pitch-(e.clientY-lp[1])*.004));lp=[e.clientX,e.clientY]});
@@ -613,18 +594,11 @@ function walkStep(now){const dt=Math.min(.05,(now-lastT)/1000||0);
  const l=Math.hypot(f,s);if(l>1){f/=l;s/=l}const moving=l>.05,sp=2.1*dt,fx=-Math.sin(yaw),fz2=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);
  const p=AV.pos,nx=p.x+(fx*f+rx*s)*sp,nz=p.z+(fz2*f+rz*s)*sp,stuck=blocked(p.x,p.z);
  if(stuck||!blocked(nx,nz)){p.x=nx;p.z=nz}else{if(!blocked(nx,p.z))p.x=nx;else if(!blocked(p.x,nz))p.z=nz}
- walkPh=moving?walkPh+dt*10*Math.min(1,l):walkPh;const amp=moving?.5*Math.min(1,l):0;AV.amp=(AV.amp||0)+(amp-(AV.amp||0))*.2;const sw=Math.sin(walkPh)*AV.amp;
- AV.legs.forEach((g,i)=>{const v=(i?1:-1)*sw;g.hip.rotation.x=v;g.knee.rotation.x=Math.max(0,-v)*1.1});AV.arms.forEach((a,i)=>{const v=(i?-1:1)*sw*.8;a.sh.rotation.x=v;a.el.rotation.x=-.25-Math.max(0,v)*.4});
- AV.body.position.y=Math.abs(Math.cos(walkPh))*.025*AV.amp/.5;
- AV.g.position.copy(AV.pos);AV.g.rotation.y=yaw;const eye=1.58;
- if(view3){const fx=-Math.sin(yaw),fz=-Math.cos(yaw),tall=[[0,.5,4.35,D]],inside=AV.pos.z<D;let cx=AV.pos.x,cz=AV.pos.z;
-  for(let d=.1;d<=1.7;d+=.05){const x=AV.pos.x-fx*d,z=AV.pos.z-fz*d;if(inside&&(x<.12||x>W-.12||z<.12||z>D-.1))break;if(!inside&&z<D+.1)break;if(tall.some(([a,b,c,e])=>x>a-.05&&x<b+.05&&z>c-.05&&z<e+.05))break;cx=x;cz=z}
-  camera.position.set(cx,eye+.6,cz);camera.lookAt(AV.pos.x+fx*.8,eye-.25+Math.sin(pitch)*.9,AV.pos.z+fz*.8)}
- else{camera.position.set(AV.pos.x,eye,AV.pos.z);camera.rotation.set(pitch,yaw,0,'YXZ')}}
+ camera.position.set(AV.pos.x,1.58,AV.pos.z);camera.rotation.set(pitch,yaw,0,'YXZ')}
 function tick(now){requestAnimationFrame(tick);
  if(tw){const k=Math.min(1,(now-tw.t0)/900),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;camera.position.lerpVectors(tw.p0,tw.p1,e);controls.target.lerpVectors(tw.t0v,tw.t1,e);if(k>=1)tw=null}
  if(shutK!==shutTo){const s=.012;setShutter(Math.abs(shutTo-shutK)<s?shutTo:shutK+Math.sign(shutTo-shutK)*s)}
- if(!reduceMo)AC.tick(now);if(LAP&&now-LAP.last>400){LAP.last=now;if(((now/2500)|0)!==LAP.kk){LAP.kk=(now/2500)|0;LAP.k++}LAP.draw(now)}
+ if(!reduceMo)AC.tick(now);if(LAP&&now-LAP.last>800){LAP.last=now;if(((now/2500)|0)!==LAP.kk){LAP.kk=(now/2500)|0;LAP.k++}LAP.draw(now)}
  spiralA.rotation.y+=.004;spiralB.rotation.y+=.004;
  facade.visible=camera.position.y<4.6||camera.position.z<D;
  if(walk)walkStep(now);else controls.update();lastT=now;renderer.render(scene,camera)}

@@ -17,7 +17,10 @@
 html,body{margin:0;height:100%;background:#141d30;color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
 #stage{position:fixed;inset:0}
 #stage canvas{display:block;width:100%;height:100%;touch-action:none}
-.top{position:fixed;left:16px;top:14px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
+.info{position:fixed;left:16px;top:14px;z-index:4;min-height:40px;padding:0 14px;border-radius:20px;border:0;background:var(--panel);color:#E6ECF7;font:500 13.5px Inter,sans-serif;cursor:pointer}
+.info:focus-visible{outline:2px solid #8FE6F2;outline-offset:2px}
+.top[hidden]{display:none}
+.top{position:fixed;left:16px;top:62px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
 .brand{background:var(--panel);padding:10px 16px 12px;border-radius:12px;max-width:440px;pointer-events:auto}
 .brand h1{margin:0;font:600 26px/1.1 Fraunces,Georgia,serif;letter-spacing:.01em}
 .brand p{margin:4px 0 0;font-size:13.5px;color:#C9D3E6}
@@ -53,7 +56,8 @@ html,body{margin:0;height:100%;background:#141d30;color:var(--ink);font:15px/1.5
 </head>
 <body>
 <div id="stage" aria-label="Kalipso dükkânının etkileşimli 3D modeli" role="img"></div>
-<div class="top">
+<button type="button" class="info" id="info" aria-expanded="true" aria-controls="top">Bilgiyi gizle</button>
+<div class="top" id="top">
   <div class="brand"><h1>Kalipso · 3D</h1><p>335 × 480 cm, tavan 350 cm. Elektrikli kepenk 95 × 200, pencere 70 × 135. İç mekân beyaz: MDF lake panel kapaklar, açık meşe raflar. Tezgâhlar 90 cm.</p></div>
   <div class="cap" id="cap" aria-live="polite"><b>Kapıdan bakış</b>İçeri giren müşterinin ilk gördüğü sahne.</div>
 </div>
@@ -563,6 +567,9 @@ function go(id,instant){if(walk)setWalk(false);const v=views.find(x=>x.id===id)|
 const shutB=document.getElementById('shut');shutB.addEventListener('click',()=>{shutTo=shutTo?0:1;shutB.setAttribute('aria-pressed',!!shutTo);shutB.textContent=shutTo?'Kepengi aç':'Kepengi kapat';if(matchMedia('(prefers-reduced-motion: reduce)').matches)setShutter(shutTo);if(shutTo&&camera.position.z<D)go('disari')});
 bar.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.id)});
 addEventListener('keydown',e=>{if(walk||(e.key!=='ArrowRight'&&e.key!=='ArrowLeft'))return;const i=views.findIndex(v=>bar.querySelector('[aria-pressed=true]')?.dataset.id===v.id);const n=(i+(e.key==='ArrowRight'?1:-1)+views.length)%views.length;go(views[n].id);bar.querySelector(`[data-id=${views[n].id}]`).scrollIntoView({inline:'nearest',block:'nearest'})});
+const infoB=document.getElementById('info'),topP=document.getElementById('top');
+function setInfo(open){topP.hidden=!open;infoB.setAttribute('aria-expanded',open);infoB.textContent=open?'Bilgiyi gizle':'ⓘ Bilgi'}
+setInfo(!matchMedia('(max-width: 640px)').matches);infoB.addEventListener('click',()=>setInfo(topP.hidden));
 function resize(){document.documentElement.style.setProperty('--barh',document.getElementById('bar').offsetHeight+'px');const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<640?72:62;camera.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(stage);new ResizeObserver(resize).observe(document.getElementById('bar'));resize();
 go((location.hash||'').slice(1)||'kapi',true);

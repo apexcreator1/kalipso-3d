@@ -210,11 +210,18 @@ function wallDream(x,y,z,r,ry){const g2=new THREE.Group();const tor=new THREE.Me
 wallMask(0,W-.012,2.2,.97,-PI/2);
 box(.12,.02,.62,woodD,W-.06,2.07,2.1);[[1.9,0xC0392B],[2.1,0x8FD3C8],[2.3,0xF2D27B]].forEach(([z,c])=>car(W-.065,2.08,z,c,PI/2));
 wallDream(W-.02,2.27,3.23,.1,-PI/2);
-/* old door dead zone (kepenk now): narrow 25 cm unit on the right wall — closed base, three open shelves */
-{const tz=4.27,tl=.8,tx=W-.125;box(.25,CT,tl,wood,tx,CT/2,tz);[0,1].forEach(i=>plane(tl/2-.03,CT-.1,M({map:doorT}),W-.251,CT/2,tz-tl/4+i*tl/2,-PI/2));box(.27,.03,tl+.02,woodD,tx,CT+.015,tz);
- box(.02,1.1,tl,wood,W-.01,CT+.55,tz);[1.25,1.6,1.95].forEach((y,i)=>{box(.25,.025,tl,wood,tx,y,tz);[-.25,0,.25].forEach((dz,k)=>{if((i+k)%2===0)disc(.075,nazarM,W-.06,y+.09,tz+dz,-PI/2);else box(.14,.12,.14,straw,tx+.02,y+.072,tz+dz)})});
- [-.22,.22].forEach(dz=>cyl(.08,.065,.09,straw,tx,CT+.06,tz+dz,14))}
-cyl(.06,.06,.4,M({color:0xC8312F}),W-.08,.2,4.73);
+/* right counter carried to the door (no door leaf any more): 20 cm deep at the entrance with a rounded end, curving out to 45 cm and joining the right counter at z 3.80 */
+{const sh=new THREE.Shape(),Y=z=>-z;sh.moveTo(W,Y(4.78));sh.lineTo(W-.1,Y(4.78));sh.quadraticCurveTo(W-.2,Y(4.78),W-.2,Y(4.68));sh.lineTo(W-.2,Y(4.32));
+ sh.bezierCurveTo(W-.2,Y(4.02),W-.45,Y(4.06),W-.45,Y(3.82));sh.lineTo(W-.45,Y(3.79));sh.lineTo(W,Y(3.79));sh.closePath();
+ const ex=(h,mat,y)=>{const m=add(new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false,curveSegments:24}),mat));m.rotation.x=-PI/2;m.position.y=y;return m};
+ ex(.06,M({color:0xE2DDD3}),0);ex(CT-.09,wood,.06);ex(.03,tray,CT-.03);
+ plane(.3,CT-.16,M({map:doorT}),W-.201,(CT-.03)/2+.03,4.5,-PI/2);
+ const led=ex(.008,ledM,CT-.04);led.scale.set(1.004,1,1.004);
+ [4.55,4.2].forEach((z,i)=>i?disc(.07,nazarM,W-.2,CT+.04,z,0,-PI/2):cyl(.07,.06,.07,straw,W-.1,CT+.035,z,14));
+ /* wall shelves above stay as before */
+ const tz=4.27,tl=.8,tx=W-.125;box(.02,1.1,tl,wood,W-.01,CT+.55,tz);[1.25,1.6,1.95].forEach((y,i)=>{box(.25,.025,tl,wood,tx,y,tz);[-.25,0,.25].forEach((dz,k)=>{if((i+k)%2===0)disc(.075,nazarM,W-.06,y+.09,tz+dz,-PI/2);else box(.14,.12,.14,straw,tx+.02,y+.072,tz+dz)})})}
+/* fire extinguisher: on the wall right of the entrance, 110 cm */
+cyl(.06,.06,.36,M({color:0xC8312F}),W-.07,1.2,D-.08);box(.02,.06,.02,M({color:0x2B2B2B}),W-.07,1.41,D-.08);
 for(let z=.35;z<4.6;z+=.47){const r=.12+((z*7)%3)*.03;disc(r,straw,W-.012,2.6,z,-PI/2);if(((z*10)|0)%2===0)disc(r*.55,mirrorM,W-.016,2.6,z,-PI/2)}
 garland(.2,D-.2,3.44,W-.02,'z');
 
@@ -480,8 +487,8 @@ const views=[
  {id:'sag',name:'Sağ duvar',p:[1.15,1.6,.6],t:[3.3,1.05,2.4],cap:['Sağ duvar','Tezgâh 90 cm, panel 100–200 cm. Tezgâhta: 3 katlı kadife bileklik rulosu, beyaz T askı, krem kolye büstü, 12 bölmeli kadife tepsi; köşede ahşap bileklik kulesi. Kapaklarda magnetler.']},
  {id:'sol',name:'Sol duvar + kasa',p:[2.65,1.6,4.3],t:[0.35,1.15,2.9],cap:['Sol duvar ve kasa','Sol tezgâhta siyah büst (inci kolye, halka küpe) ve ceviz kancalı kolye askısı; kasa arkasındaki rafın altında kancalarda kolyeler. Kasa 100 cm, tezgâha bağlı; laptop, POS, 3 çekmece. Kasanın sağında 50 cm kapalı köşe dolabı: altta mini buzdolabı, üstte kahve makinesi kapaklar ardında.']},
  {id:'ada',name:'Orta ada',p:[2.7,1.8,3.0],t:[1.67,1.2,1.5],cap:['Orta ada','Oval ada 140 × 57 × 90 cm (dip tarafı 90 cm geçiş, yanlarda ~95 cm, kasanın önü açık): bej-gri oluklu gövde (oluklu kapaklar, altı dolap), beyaz bant, bej tepsi üstü, altında sıcak LED; tavandan iki pirinç kolyelik halkası Ø50, 185 cm’de; döner küpe standı kapıya bakan uçta. Adanın kapı ucunda 45 × 45 kare, etrafı kapalı meşe tabure, üstünde lacivert minder.']},
- {id:'on',name:'Ön duvar',p:[1.5,1.45,1.8],t:[1.6,1.3,D],cap:['Ön duvar (içeriden)','Köşede 50 cm kapalı dolap (altta mini buzdolabı, kapaklar ardında kahve makinesi); pencere 70 + kasa, kolon 65, kapı yerine elektrikli kepenk (95 + kasa), girişin üstünde klimanın altında 100 cm hava perdesi; kapının arkasındaki eski ölü alanda 25 cm’lik dar raf; pencere önünde 65 cm vitrin masası; üstte süs rafı; Kalipso kolonu.']},
- {id:'giris',name:'Giriş',p:[2.2,1.55,2.75],t:[2.6,1.75,D],cap:['Giriş (içeriden)','Kepenkli giriş; üstte çalışan hava perdesi (sağ altta kırmızı ışık, girişe inen hava), onun üstünde klima soğutmada 20 °C’ye sabit; ekran ve ışık sağda, kanat sallanıyor. Sağda kapının arkasındaki dar raf.']},
+ {id:'on',name:'Ön duvar',p:[1.5,1.45,1.8],t:[1.6,1.3,D],cap:['Ön duvar (içeriden)','Köşede 50 cm kapalı dolap (altta mini buzdolabı, kapaklar ardında kahve makinesi); pencere 70 + kasa, kolon 65, kapı yerine elektrikli kepenk (95 + kasa), girişin üstünde klimanın altında 100 cm hava perdesi; kapının sağında sağ tezgâh girişe kadar uzanıyor (20 cm’den kavisle 45 cm’ye); pencere önünde 65 cm vitrin masası; üstte süs rafı; Kalipso kolonu.']},
+ {id:'giris',name:'Giriş',p:[2.2,1.55,2.75],t:[2.6,1.75,D],cap:['Giriş (içeriden)','Kepenkli giriş; üstte çalışan hava perdesi (sağ altta kırmızı ışık, girişe inen hava), onun üstünde klima soğutmada 20 °C’ye sabit; ekran ve ışık sağda, kanat sallanıyor. Sağda sağ tezgâh kapıya kadar uzanıyor: girişte 20 cm, kavisle 45 cm’ye genişleyip ana tezgâha bağlanıyor.']},
  {id:'disari',name:'Dışarıdan',p:[2.6,1.7,9.4],t:[2.4,1.2,D],cap:['Sokaktan','Vitrinin solunda kahve masası ve 2 sandalye, pencere önünde sergi rafı; dükkânın ve dış tezgâhın üstünde birer tente, duvarla birleştikleri yerde yağmur pervazı; ahşap kapı yerine elektrikli kepenk; motor kutusu ahşap çıtayla kaplı, üstünde KALİPSO harfleri; vitrin, dış vitrin, sehpa, karo eşik; sağda dış tezgâh.']},
  {id:'dissag',name:'Dış tezgâh',p:[5.0,1.6,7.9],t:[5.0,1.35,D],cap:['Kapının sağındaki dış duvar','90 cm tezgâh, kapaklarında magnetler; duvarda üç pano (ortada dalgalı tepelik, yanlarda ince çerçeve); tentenin altında hasır lambalar.']},
  {id:'kus',name:'Kuşbakışı',p:[2.6,8.5,6.4],t:[2.4,0,2.6],cap:['Kuşbakışı','Tüm yerleşim yukarıdan; sürükleyerek çevir.']},
@@ -501,7 +508,7 @@ new ResizeObserver(resize).observe(stage);resize();
 go((location.hash||'').slice(1)||'kapi',true);
 const reduceMo=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* free walk: eye height 1.6 m; drag to look; WASD / arrows or the on-screen stick to move; simple collision with walls and furniture; out through the door only when the shutter is up */
-const solids=[[0,.4,.45,2.9],[0,W,0,.45],[W-.45,W,.45,3.8],[1.385,1.955,1.35,2.75],[1.445,1.895,2.77,3.22],[.55,1.0,2.92,3.8],[0,.5,4.35,D],[.6,1.25,4.42,D],[3.1,W,3.87,4.67],[1.35,2.0,4.5,D],
+const solids=[[0,.4,.45,2.9],[0,W,0,.45],[W-.45,W,.45,3.8],[1.385,1.955,1.35,2.75],[1.445,1.895,2.77,3.22],[.55,1.0,2.92,3.8],[0,.5,4.35,D],[.6,1.25,4.42,D],[W-.2,W,3.79,4.78],[W-.45,W,3.79,4.05],[1.35,2.0,4.5,D],
  [KCX-.32,KCX+.32,D,D+.62],[-.4,1.1,D+.5,D+1.0],[.4,1.45,D,D+.3],[W+.2,W+3.1,D,D+.55],[-.95,-.55,D+.05,D+.45]];
 const WR=.18;let yaw=0,pitch=0,jx=0,jy=0,lastT=0;const keys={};
 function blocked(x,z){if(z<D-WR){if(x<WR||x>W-WR||z<WR)return true}else if(z>D+WR){if(x<-2.5||x>W+3.6||z>D+5)return true}else if(!(shutK<.5&&x>DOOR0+.12&&x<DOOR1-.12))return true;

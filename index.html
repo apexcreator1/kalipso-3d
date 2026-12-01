@@ -540,7 +540,7 @@ plane(XR1-XR0+.1,.12,M({map:scallopT,transparent:true,side:THREE.DoubleSide}),XC
 {const f=plane(XR1-XR0+.2,.16,metal,XC,2.65,fz+.06,0,-PI/2+1.0)}box(XR1-XR0+.2,.012,.012,metal,XC,2.70,fz+.01);
 [-.5,.5].forEach(k=>spotHead(XC+k,2.36,fz+.14,XC+k*1.6,1.45,fz+.03,.8,.5));
 [-1,0,1].forEach(k=>{const x=XC+k*1.0;line([[x,2.39,fz+.42],[x,2.14,fz+.42]],0x7A6A58);const b=add(new THREE.Mesh(new THREE.SphereGeometry(.12,16,12),wickerM));b.position.set(x,2.03,fz+.42);});
-nazarString(XC-.3,2.6,fz+.5,.3);nazarString(XC+.3,2.6,fz+.5,.24);
+[XC-.3,XC+.3].forEach((x,i)=>{const z=fz+.5,y0=2.34;line([[x,y0,z],[x,y0-.16-i*.04,z]],0x7E9BB0);const bd=add(new THREE.Mesh(new THREE.SphereGeometry(.012,10,8),M({color:0x2C9FB0,roughness:.3})));bd.position.set(x,y0-.09,z);disc(.04,nazarM,x,y0-.2-i*.04,z)});
 cyl(.2,.15,.5,M({color:0xC96F4A}),XR1-.12,.25,fz+.35);for(let k=0;k<6;k++){const s=add(new THREE.Mesh(new THREE.SphereGeometry(.14,10,8),M({color:[0x4E7D46,0x6E9B57,0x3C6B3A][k%3]})));s.position.set(XR1-.12+Math.cos(k)*.11,.62+(k%3)*.13,fz+.35+Math.sin(k)*.11)}
 G=scene;
 

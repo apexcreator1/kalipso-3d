@@ -247,6 +247,10 @@ plane(KW,1.15,M({map:rep(slatT,KW,1.15)}),KCX,1.33,D-.004,PI);
 plane(KW-.06,1.1,I('key',()=>keyT(420,880)),KCX,1.33,D-.01,PI);
 plane(KW+.06,.2,B({map:neonT}),KCX,2.05,D-.012,PI);
 box(.78,.27,.22,M({color:0xFAFAFA}),(DOOR0+DOOR1)/2,2.42,D-.11);
+/* air curtain: 100 cm, under the AC, right above the shutter opening */
+{const acT=ctex(512,96,(g,w,h)=>{g.fillStyle='#F7F7F5';g.fillRect(0,0,w,h);g.fillStyle='#D6D6D2';for(let r=0;r<4;r++)for(let x=18;x<w-18;x+=14){if(x>w*.44&&x<w*.56)continue;g.fillRect(x,16+r*16,9,8)}g.fillStyle='#C9CCD1';g.fillRect(w*.47,40,w*.06,14)});
+ const cx=(DOOR0+DOOR1)/2,cy=2.19,cz=D-.105;box(1.0,.17,.2,M({color:0xF7F7F5,roughness:.4}),cx,cy,cz);plane(.99,.165,M({map:acT}),cx,cy,cz-.101,PI);
+ box(.94,.02,.06,M({color:0x6E7682,roughness:.5}),cx,cy-.093,cz+.04);[-1,1].forEach(s=>box(.012,.172,.202,M({color:0xBFC3C8}),cx+s*.5,cy,cz))}
 
 /* ---------- center: island 90, necklace bars, armchair ---------- */
 const IZ=1.8,IL=.9;box(.5,CT-.05,IL,wood,1.67,(CT-.05)/2,IZ);
@@ -346,7 +350,7 @@ const views=[
  {id:'sag',name:'Sağ duvar',p:[1.05,1.5,2.2],t:[3.35,1.3,2.1],cap:['Sağ duvar','Tezgâh 90 cm; panel 100–200 cm: kolye, küpe, bileklik. Kapaklarda magnetler.']},
  {id:'sol',name:'Sol duvar + kasa',p:[2.4,1.6,2.2],t:[0,1.3,3.5],cap:['Sol duvar ve kasa','Kasa 100 cm, tezgâha bağlı; laptop, POS, 3 çekmece. Kasanın sağında 50 cm kapalı köşe dolabı: altta mini buzdolabı, üstte kahve makinesi kapaklar ardında.']},
  {id:'ada',name:'Orta ada',p:[2.7,1.8,3.0],t:[1.67,1.2,1.5],cap:['Orta ada','90 × 50 × 90 cm, altı kapaklı dolap; kolyelik çıtaları 185 ve 150 cm’de; döner küpe standı.']},
- {id:'on',name:'Ön duvar',p:[1.5,1.45,1.8],t:[1.6,1.3,D],cap:['Ön duvar (içeriden)','Köşede 50 cm kapalı dolap (altta mini buzdolabı, kapaklar ardında kahve makinesi); pencere 70 + kasa, kolon 65, kapı yerine elektrikli kepenk (95 + kasa); kapının arkasındaki eski ölü alanda 25 cm’lik dar raf; pencere önünde 65 cm vitrin masası; üstte süs rafı; Kalipso kolonu.']},
+ {id:'on',name:'Ön duvar',p:[1.5,1.45,1.8],t:[1.6,1.3,D],cap:['Ön duvar (içeriden)','Köşede 50 cm kapalı dolap (altta mini buzdolabı, kapaklar ardında kahve makinesi); pencere 70 + kasa, kolon 65, kapı yerine elektrikli kepenk (95 + kasa), girişin üstünde klimanın altında 100 cm hava perdesi; kapının arkasındaki eski ölü alanda 25 cm’lik dar raf; pencere önünde 65 cm vitrin masası; üstte süs rafı; Kalipso kolonu.']},
  {id:'disari',name:'Dışarıdan',p:[2.6,1.7,9.4],t:[2.4,1.2,D],cap:['Sokaktan','Vitrinin solunda kahve masası ve 2 sandalye, pencere önünde sergi rafı; dükkânın ve dış tezgâhın üstünde birer tente, duvarla birleştikleri yerde yağmur pervazı; ahşap kapı yerine elektrikli kepenk; motor kutusu ahşap çıtayla kaplı, üstünde KALİPSO harfleri; vitrin, dış vitrin, sehpa, karo eşik; sağda dış tezgâh.']},
  {id:'dissag',name:'Dış tezgâh',p:[5.0,1.6,7.9],t:[5.0,1.35,D],cap:['Kapının sağındaki dış duvar','90 cm tezgâh, kapaklarında magnetler; duvarda üç pano (ortada dalgalı tepelik, yanlarda ince çerçeve); tentenin altında hasır lambalar.']},
  {id:'kus',name:'Kuşbakışı',p:[2.6,8.5,6.4],t:[2.4,0,2.6],cap:['Kuşbakışı','Tüm yerleşim yukarıdan; sürükleyerek çevir.']},

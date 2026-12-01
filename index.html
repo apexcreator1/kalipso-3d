@@ -28,10 +28,18 @@ html,body{margin:0;height:100%;background:#141d30;color:var(--ink);font:15px/1.5
 .views button{scroll-snap-align:start;flex:none;min-height:44px;padding:0 14px;border-radius:10px;border:0;background:transparent;color:#E6ECF7;font:500 14px Inter,sans-serif;cursor:pointer;white-space:nowrap}
 .views button[aria-pressed=true]{background:#F5F1EA;color:#1F3B73}
 .views button:focus-visible{outline:2px solid #8FE6F2;outline-offset:2px}
-.bar{gap:8px;align-items:center}
+.bar{gap:8px;align-items:center;flex-wrap:wrap}
 .shut{flex:none;min-height:56px;padding:0 16px;border-radius:14px;border:0;background:var(--panel);color:#E6ECF7;font:500 14px Inter,sans-serif;cursor:pointer;white-space:nowrap}
 .shut[aria-pressed=true]{background:#F5F1EA;color:#1F3B73}
 .shut:focus-visible{outline:2px solid #8FE6F2;outline-offset:2px}
+.shut[hidden]{display:none}
+.pick{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,30,52,.94);color:#F5F1EA;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px;width:min(320px,88vw);z-index:5}
+.pick[hidden]{display:none}
+.pick b{font:600 20px Fraunces,Georgia,serif}
+.pick button{min-height:52px;border:0;border-radius:12px;background:#F5F1EA;color:#1F3B73;font:600 15px Inter,sans-serif;text-align:left;padding:10px 14px;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.pick button span{font-weight:400;font-size:12.5px;color:#5A6273}
+.pick button.x{background:transparent;color:#C9D3E6;text-align:center;min-height:40px}
+.pick button:focus-visible{outline:2px solid #8FE6F2;outline-offset:2px}
 .joy{position:fixed;left:18px;bottom:96px;width:124px;height:124px;border-radius:50%;background:rgba(20,30,52,.55);border:1px solid rgba(255,255,255,.25);touch-action:none}
 .joy[hidden]{display:none}
 .knob{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:#F5F1EA;opacity:.9;pointer-events:none}
@@ -47,7 +55,8 @@ html,body{margin:0;height:100%;background:#141d30;color:var(--ink);font:15px/1.5
   <div class="brand"><h1>Kalipso · 3D</h1><p>335 × 480 cm, tavan 350 cm. Elektrikli kepenk 95 × 200, pencere 70 × 135. İç mekân beyaz: MDF lake panel kapaklar, açık meşe raflar. Tezgâhlar 90 cm.</p></div>
   <div class="cap" id="cap" aria-live="polite"><b>Kapıdan bakış</b>İçeri giren müşterinin ilk gördüğü sahne.</div>
 </div>
-<div class="bar"><div class="views" id="views" role="toolbar" aria-label="Görünümler"></div><button type="button" class="shut" id="shut" aria-pressed="false">Kepengi kapat</button><button type="button" class="shut" id="walk" aria-pressed="false">Gezin</button></div>
+<div class="bar"><div class="views" id="views" role="toolbar" aria-label="Görünümler"></div><button type="button" class="shut" id="shut" aria-pressed="false">Kepengi kapat</button><button type="button" class="shut" id="walk" aria-pressed="false">Gezin</button><button type="button" class="shut" id="view3" aria-pressed="false" hidden>Arkadan bak</button><button type="button" class="shut" id="sit" hidden>Otur</button></div>
+<div class="pick" id="pick" hidden role="dialog" aria-label="Kim olarak gezmek istersin?"><b>Kim olarak gezelim?</b><button type="button" data-role="musteri">Müşteri olarak<span>Sokaktan gelip içeri gir</span></button><button type="button" data-role="sahip">Dükkân sahibi olarak<span>Kasanın arkasından başla</span></button><button type="button" class="x">Vazgeç</button></div>
 <div class="joy" id="joy" hidden aria-label="Yürüme çubuğu"><div class="knob" id="knob"></div></div>
 <div class="hint">Sürükle: döndür · iki parmak / tekerlek: yakınlaş · “Gezin” ile içeride yürü</div>
 <div class="load" id="load">Kalipso yükleniyor…</div>
@@ -525,15 +534,35 @@ const reduceMo=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* free walk: eye height 1.6 m; drag to look; WASD / arrows or the on-screen stick to move; simple collision with walls and furniture; out through the door only when the shutter is up */
 const solids=[[0,.4,.45,2.9],[0,W,0,.45],[W-.45,W,.45,3.8],[1.385,1.955,1.35,2.75],[1.445,1.895,2.77,3.22],[.55,1.0,2.92,3.8],[0,.5,4.35,D],[.6,1.25,4.42,D],[W-.2,W,3.79,4.78],[W-.45,W,3.79,4.05],[1.35,2.0,4.5,D],
  [KCX-.32,KCX+.32,D,D+.62],[-.4,1.1,D+.5,D+1.0],[.4,1.45,D,D+.3],[W+.2,W+3.1,D,D+.55],[-.95,-.55,D+.05,D+.45]];
-const WR=.18;let yaw=0,pitch=0,jx=0,jy=0,lastT=0;const keys={};
+const WR=.18;let yaw=0,pitch=0,jx=0,jy=0,lastT=0,role='musteri',view3=false,seated=null,sitAnim=null,walkPh=0;const keys={};
 function blocked(x,z){if(z<D-WR){if(x<WR||x>W-WR||z<WR)return true}else if(z>D+WR){if(x<-2.5||x>W+3.6||z>D+5)return true}else if(!(shutK<.5&&x>DOOR0+.12&&x<DOOR1-.12))return true;
  for(const[a,b,c,d] of solids)if(x>a-WR&&x<b+WR&&z>c-WR&&z<d+WR)return true;return false}
-const walkB=document.getElementById('walk'),joy=document.getElementById('joy'),knob=document.getElementById('knob');
-function setWalk(on){walk=on;walkB.setAttribute('aria-pressed',on);walkB.textContent=on?'Gezinmeyi bitir':'Gezin';joy.hidden=!on;controls.enabled=!on;tw=null;
- if(on){camera.position.set(2.575,1.6,3.95);yaw=0;pitch=-.08;bar.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',false));cap.innerHTML='';const b=document.createElement('b');b.textContent='Serbest gezinme';
-  cap.append(b,document.createTextNode('Ekranı sürükleyerek etrafa bak. Yürümek için sol alttaki çubuğu ya da W A S D / ok tuşlarını kullan. Kepenk açıkken kapıdan sokağa çıkabilirsin.'))}
- else{const f=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));controls.target.copy(camera.position).addScaledVector(f,1.5);controls.update()}}
-walkB.addEventListener('click',()=>setWalk(!walk));
+/* avatar: simple figure facing -z; hips/knees/shoulders pivot so it can walk and sit */
+const AV={pos:new THREE.Vector3(),g:new THREE.Group(),sit:0};scene.add(AV.g);AV.g.visible=false;
+{const skin=M({color:0xE0B48C,roughness:.7}),hair=M({color:0x3A2A20,roughness:.8});AV.shirt=M({color:0x1F3B73,roughness:.8});AV.pants=M({color:0x3B3F48,roughness:.85});AV.apron=M({color:0xE3D5BF,roughness:.9});
+ const add2=(p,geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);p.add(m);return m};
+ AV.body=new THREE.Group();AV.g.add(AV.body);
+ add2(AV.body,new THREE.CylinderGeometry(.16,.14,.58,16),AV.shirt,0,1.2,0).scale.z=.7;add2(AV.body,new THREE.SphereGeometry(.16,16,10,0,PI*2,0,PI/2),AV.shirt,0,1.48,0).scale.set(1,.35,.7);
+ AV.apronM=add2(AV.body,new THREE.BoxGeometry(.26,.5,.01),AV.apron,0,1.08,-.1);
+ add2(AV.body,new THREE.CylinderGeometry(.045,.05,.08,10),skin,0,1.55,0);const head=add2(AV.body,new THREE.SphereGeometry(.105,18,14),skin,0,1.67,0);head.scale.set(.92,1.1,1);
+ const hr=add2(AV.body,new THREE.SphereGeometry(.112,18,12,0,PI*2,0,PI*.55),hair,0,1.69,.012);hr.scale.set(.95,1.05,1.05);
+ [-1,1].forEach(s=>{add2(AV.body,new THREE.SphereGeometry(.014,8,6),M({color:0x1B1B1B}),s*.035,1.68,-.095)});
+ AV.legs=[-1,1].map(s=>{const hip=new THREE.Group();hip.position.set(s*.075,.9,0);AV.body.add(hip);add2(hip,new THREE.CylinderGeometry(.065,.055,.44,10),AV.pants,0,-.22,0);
+  const knee=new THREE.Group();knee.position.y=-.44;hip.add(knee);add2(knee,new THREE.CylinderGeometry(.052,.045,.42,10),AV.pants,0,-.21,0);add2(knee,new THREE.BoxGeometry(.09,.06,.2),M({color:0x2B2B2B}),0,-.43,-.04);return{hip,knee}});
+ AV.arms=[-1,1].map(s=>{const sh=new THREE.Group();sh.position.set(s*.2,1.44,0);AV.body.add(sh);add2(sh,new THREE.CylinderGeometry(.045,.04,.52,10),AV.shirt,0,-.26,0);add2(sh,new THREE.SphereGeometry(.04,8,6),skin,0,-.54,0);return sh})}
+function setRole(r){role=r;AV.shirt.color.setHex(r==='sahip'?0x1F3B73:0xE07A5F);AV.pants.color.setHex(r==='sahip'?0x3B3F48:0x3B5B8C);AV.apronM.visible=r==='sahip'}
+const seats=[{n:'Kasa sandalyesi',x:.3,z:KZ+.17,yaw:-PI/2,h:.48},{n:'Tabure',x:1.67,z:2.995,yaw:PI,h:.52}];
+const walkB=document.getElementById('walk'),joy=document.getElementById('joy'),knob=document.getElementById('knob'),pickD=document.getElementById('pick'),v3B=document.getElementById('view3'),sitB=document.getElementById('sit');
+function setWalk(on,r){walk=on;walkB.setAttribute('aria-pressed',on);walkB.textContent=on?'Gezinmeyi bitir':'Gezin';joy.hidden=!on;v3B.hidden=!on;sitB.hidden=true;controls.enabled=!on;tw=null;seated=null;sitAnim=null;AV.sit=0;
+ if(on){setRole(r);if(r==='sahip'){AV.pos.set(.32,0,4.05);yaw=0}else{AV.pos.set((DOOR0+DOOR1)/2,0,D+2.2);yaw=0;if(shutTo){shutB.click()}}pitch=-.06;AV.g.visible=view3;
+  bar.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',false));cap.innerHTML='';const b=document.createElement('b');b.textContent=r==='sahip'?'Dükkân sahibi olarak':'Müşteri olarak';
+  cap.append(b,document.createTextNode('Ekranı sürükleyerek bak, sol alttaki çubukla ya da W A S D / oklarla yürü. Kasadaki sandalyeye ya da adanın ucundaki tabureye yaklaşınca “Otur” çıkar. “Arkadan bak” ile kendini görürsün.'))}
+ else{AV.g.visible=false;const f=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));controls.target.copy(camera.position).addScaledVector(f,1.5);controls.update()}}
+walkB.addEventListener('click',()=>{if(walk){setWalk(false);return}pickD.hidden=false;pickD.querySelector('button').focus()});
+pickD.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pickD.hidden=true;if(b.dataset.role)setWalk(true,b.dataset.role)});
+v3B.addEventListener('click',()=>{view3=!view3;v3B.textContent=view3?'Gözünden bak':'Arkadan bak';v3B.setAttribute('aria-pressed',view3);AV.g.visible=view3});
+sitB.addEventListener('click',()=>{if(sitAnim)return;if(seated){sitAnim={t0:performance.now(),from:1,to:0,seat:seated}}else{const s=nearSeat();if(s)sitAnim={t0:performance.now(),from:0,to:1,seat:s,p0:AV.pos.clone(),y0:yaw}}});
+function nearSeat(){return seats.find(s=>Math.hypot(AV.pos.x-s.x,AV.pos.z-s.z)<.8)}
 addEventListener('keydown',e=>{if(walk){keys[e.key.toLowerCase()]=true;if(e.key.startsWith('Arrow'))e.preventDefault()}});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 {let lp=null;const el=renderer.domElement;el.addEventListener('pointerdown',e=>{if(!walk)return;lp=[e.clientX,e.clientY];el.setPointerCapture(e.pointerId)});
  el.addEventListener('pointermove',e=>{if(!walk||!lp)return;yaw-=(e.clientX-lp[0])*.0045;pitch=Math.max(-1.2,Math.min(1.2,pitch-(e.clientY-lp[1])*.0045));lp=[e.clientX,e.clientY]});
@@ -541,11 +570,23 @@ addEventListener('keydown',e=>{if(walk){keys[e.key.toLowerCase()]=true;if(e.key.
  let jp=null;const jr=42;function jm(e){const r=joy.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const l=Math.hypot(dx,dy);if(l>jr){dx*=jr/l;dy*=jr/l}jx=dx/jr;jy=dy/jr;knob.style.transform=`translate(${dx}px,${dy}px)`}
  joy.addEventListener('pointerdown',e=>{jp=e.pointerId;joy.setPointerCapture(e.pointerId);jm(e)});joy.addEventListener('pointermove',e=>{if(jp===e.pointerId)jm(e)});
  ['pointerup','pointercancel'].forEach(n=>joy.addEventListener(n,()=>{jp=null;jx=jy=0;knob.style.transform=''}))}
-function walkStep(now){const dt=Math.min(.05,(now-lastT)/1000||0);let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-jy,s=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+jx;
- const l=Math.hypot(f,s);if(l>1){f/=l;s/=l}const sp=1.3*dt,fx=-Math.sin(yaw),fz2=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);
- const p=camera.position,nx=p.x+(fx*f+rx*s)*sp,nz=p.z+(fz2*f+rz*s)*sp,stuck=blocked(p.x,p.z);
- if(stuck||!blocked(nx,nz)){p.x=nx;p.z=nz}else{if(!blocked(nx,p.z))p.x=nx;else if(!blocked(p.x,nz))p.z=nz}
- p.y=1.6;camera.rotation.set(pitch,yaw,0,'YXZ')}
+function pose(sit,swing){const k=sit;AV.legs.forEach((l,i)=>{const sw=(i?1:-1)*swing;l.hip.rotation.x=k*PI/2+(1-k)*sw;l.knee.rotation.x=-k*PI/2+(1-k)*Math.max(0,-sw)*.6});
+ AV.arms.forEach((a,i)=>{a.rotation.x=(1-k)*(i?-1:1)*swing*.8+k*.5});AV.body.position.y=-k*.42}
+function walkStep(now){const dt=Math.min(.05,(now-lastT)/1000||0);let moving=false;
+ if(sitAnim){const k=Math.min(1,(now-sitAnim.t0)/900),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,s=sitAnim.seat;
+  if(sitAnim.to===1){AV.pos.x=sitAnim.p0.x+(s.x-sitAnim.p0.x)*e;AV.pos.z=sitAnim.p0.z+(s.z-sitAnim.p0.z)*e;let dy=s.yaw-sitAnim.y0;dy=Math.atan2(Math.sin(dy),Math.cos(dy));yaw=sitAnim.y0+dy*e;AV.sit=e}else AV.sit=1-e;
+  if(k>=1){seated=sitAnim.to?s:null;sitAnim=null}}
+ else if(!seated){let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-jy,s=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+jx;
+  const l=Math.hypot(f,s);if(l>1){f/=l;s/=l}moving=l>.05;const sp=1.3*dt,fx=-Math.sin(yaw),fz2=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);
+  const p=AV.pos,nx=p.x+(fx*f+rx*s)*sp,nz=p.z+(fz2*f+rz*s)*sp,stuck=blocked(p.x,p.z);
+  if(stuck||!blocked(nx,nz)){p.x=nx;p.z=nz}else{if(!blocked(nx,p.z))p.x=nx;else if(!blocked(p.x,nz))p.z=nz}}
+ walkPh=moving?walkPh+dt*7:walkPh*.85;pose(AV.sit,Math.sin(walkPh)*.45*(moving?1:Math.min(1,Math.abs(walkPh))));
+ AV.g.position.copy(AV.pos);AV.g.rotation.y=yaw;
+ const ns=!seated&&!sitAnim&&nearSeat();sitB.hidden=!(seated||ns);sitB.textContent=seated?'Kalk':(ns?'Otur · '+ns.n:'Otur');
+ const eye=1.6-.4*AV.sit;
+ if(view3){const fx=-Math.sin(yaw),fz=-Math.cos(yaw);let cx=AV.pos.x-fx*1.3,cz=AV.pos.z-fz*1.3;if(AV.pos.z<D){cx=Math.max(.15,Math.min(W-.15,cx));cz=Math.max(.15,Math.min(D-.12,cz))}
+  camera.position.set(cx,eye+.55,cz);camera.lookAt(AV.pos.x+fx*.6,eye-.15+Math.sin(pitch)*.8,AV.pos.z+fz*.6)}
+ else{camera.position.set(AV.pos.x,eye,AV.pos.z);camera.rotation.set(pitch,yaw,0,'YXZ')}}
 function tick(now){requestAnimationFrame(tick);
  if(tw){const k=Math.min(1,(now-tw.t0)/900),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;camera.position.lerpVectors(tw.p0,tw.p1,e);controls.target.lerpVectors(tw.t0v,tw.t1,e);if(k>=1)tw=null}
  if(shutK!==shutTo){const s=.012;setShutter(Math.abs(shutTo-shutK)<s?shutTo:shutK+Math.sign(shutTo-shutK)*s)}

@@ -478,7 +478,19 @@ cyl(.17,.13,.45,M({color:0xC96F4A}),-.75,.225,fz+.25);for(let k=0;k<6;k++){const
  [[.025,.06,.01],[-.03,.05,-.02]].forEach(([dx,h,dz])=>{const lf=add(new THREE.Mesh(new THREE.SphereGeometry(.02,8,6),M({color:0x6E9B57})));lf.scale.set(1,.4,.6);lf.position.set(vz+dx,.89+h,vzz+dz)});
  [[bx-.08,bz-.05],[bx+.1,bz+.06]].forEach(([x,z])=>{disc(.045,nazarM,x,.757,z,0,-PI/2)});
 }
-for(let x=.1;x<W;x+=.26)if(x<SBX0-.05||x>SBX1+.05)nazarString(x,2.29,fz+.6,.12);
+/* awning-edge charms: one short cord, a small bead and a single nazar each — spaced so nothing overlaps */
+for(let x=.12;x<W;x+=.27)if(x<SBX0-.05||x>SBX1+.05){const z=fz+.6;line([[x,2.29,z],[x,2.12,z]],0x7E9BB0);const bd=add(new THREE.Mesh(new THREE.SphereGeometry(.012,10,8),M({color:0x2C9FB0,roughness:.3})));bd.position.set(x,2.2,z);disc(.04,nazarM,x,2.08,z)}
+/* facade lighting, warm 3000K: black spots under the awning on the window, outside vitrin and coffee table; LED strip + downlight under the sign box; up/down wall washers; two spots on the stall panels */
+const lampBlk=M({color:0x1B1B1B,roughness:.4,metalness:.3}),lensM=B({color:0xFFE7B8});
+function spotHead(x,y,z,tx,ty,tz,I=.9,ang=.42){const arm=box(.02,.08,.02,lampBlk,x,y+.04,z);const hd=new THREE.Group();hd.position.set(x,y,z);G.add(hd);
+ const c=new THREE.Mesh(new THREE.CylinderGeometry(.032,.038,.1,14).rotateX(PI/2),lampBlk);hd.add(c);const l=new THREE.Mesh(new THREE.CircleGeometry(.03,14),lensM);l.position.z=.051;hd.add(l);hd.lookAt(tx,ty,tz);
+ const sl=new THREE.SpotLight(0xFFD9A0,I,4.5,ang,.55,1.6);sl.position.set(x,y,z);sl.target.position.set(tx,ty,tz);G.add(sl);G.add(sl.target)}
+box(W-.1,.02,.02,lampBlk,W/2,2.46,fz+.13);
+spotHead(WCX,2.4,fz+.16,WCX,.8,fz+.25,1.0);spotHead(KCX,2.4,fz+.16,KCX,1.05,fz+.2,1.0);spotHead(.3,2.4,fz+.16,.35,.75,fz+.75,.8,.5);
+plane(KBW-.06,.02,B({color:0xFFE2A8}),KBX,KB0-.002,fz+KBD-.03,0,PI/2);{const dl=new THREE.SpotLight(0xFFD9A0,.7,3,.6,.6,1.5);dl.position.set(KBX,KB0-.02,fz+.22);dl.target.position.set(KBX,0,fz+.45);G.add(dl);G.add(dl.target)}
+{const wT=ctex(64,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(255,214,150,0)');gr.addColorStop(.42,'rgba(255,214,150,.75)');gr.addColorStop(.5,'rgba(255,214,150,0)');gr.addColorStop(.58,'rgba(255,214,150,.75)');gr.addColorStop(1,'rgba(255,214,150,0)');g.fillStyle=gr;g.beginPath();g.moveTo(w*.5,0);g.lineTo(w,h*.0);g.lineTo(w*.62,h*.5);g.lineTo(w,h);g.lineTo(0,h);g.lineTo(w*.38,h*.5);g.lineTo(0,0);g.closePath();g.fill()});
+ [.22,W-.1].forEach(x=>{cyl(.035,.035,.17,lampBlk,x,1.95,fz+.06,14);[2.04,1.86].forEach(y=>{const r=disc(.026,lensM,x,y,fz+.06,0,y>1.9?-PI/2:PI/2)});
+  const wsh=plane(.3,1.4,M({map:wT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.55}),x,1.95,fz+.004)})}
 
 /* exterior right wall: outdoor stall like the reference — louvred cabinet, three crested peg panels (side ones are lockable doors), scalloped eave, wicker lamps */
 const XR0=W,XR1=W+3.3,XC=(XR0+XR1)/2;
@@ -499,6 +511,7 @@ function wing(hx,dir,kind,openA){const g=new THREE.Group();g.position.set(hx,0,f
 plane(XR1-XR0+.1,.9,M({map:awT,side:THREE.DoubleSide}),XC,2.404,fz+.4,0,-PI/2+.5);
 plane(XR1-XR0+.1,.12,M({map:scallopT,transparent:true,side:THREE.DoubleSide}),XC,2.13,fz+.81);
 {const f=plane(XR1-XR0+.2,.16,metal,XC,2.65,fz+.06,0,-PI/2+1.0)}box(XR1-XR0+.2,.012,.012,metal,XC,2.70,fz+.01);
+[-.5,.5].forEach(k=>spotHead(XC+k,2.36,fz+.14,XC+k*1.6,1.45,fz+.03,.8,.5));
 [-1,0,1].forEach(k=>{const x=XC+k*1.0;line([[x,2.39,fz+.42],[x,2.14,fz+.42]],0x7A6A58);const b=add(new THREE.Mesh(new THREE.SphereGeometry(.12,16,12),wickerM));b.position.set(x,2.03,fz+.42);const pl=new THREE.PointLight(0xFFD49A,.45,3,1.5);pl.position.set(x,2.01,fz+.42);G.add(pl)});
 nazarString(XC-.3,2.6,fz+.5,.3);nazarString(XC+.3,2.6,fz+.5,.24);
 cyl(.2,.15,.5,M({color:0xC96F4A}),XR1-.12,.25,fz+.35);for(let k=0;k<6;k++){const s=add(new THREE.Mesh(new THREE.SphereGeometry(.14,10,8),M({color:[0x4E7D46,0x6E9B57,0x3C6B3A][k%3]})));s.position.set(XR1-.12+Math.cos(k)*.11,.62+(k%3)*.13,fz+.35+Math.sin(k)*.11)}

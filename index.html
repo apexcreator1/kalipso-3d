@@ -180,7 +180,7 @@ box(W,.04,.03,rail,W/2,3.0,.015);box(.03,.04,D,rail,.015,3.0,D/2);box(.03,.04,D,
 plane(3.2,1.0,I('dipw',()=>nazarWall(2048,640,['mavi','mine','seffaf','renk','hamsa'],3,true)),W/2,1.5,.008);
 [[.55,.15],[1.11,.15],[1.675,.19],[2.24,.15],[2.8,.15]].forEach(([x,r])=>disc(r,nazarM,x,2.3,.015));
 box(W,CT-.03,.45,wood,W/2,(CT-.03)/2,.225);for(let i=0;i<4;i++)plane(W/4-.04,.8,M({map:doorT}),W/8+i*W/4,.44,.452);box(W,.03,.47,tray,W/2,CT-.015,.235);box(W,.012,.02,ledM,W/2,CT-.035,.465);
-[.6,1.25,2.1,2.75].forEach(x=>{cyl(.17,.14,.1,straw,x,CT+.05,.22);for(let k=0;k<4;k++)disc(.03,nazarM,x-.09+k*.06,CT+.105,.22,0,-PI/2)});
+[[.6,.24],[.82,.32],[1.02,.2],[1.24,.3],[1.45,.22],[1.9,.22],[2.1,.32],[2.32,.2],[2.54,.3],[2.76,.22],[2.95,.32]].forEach(([x,z],i)=>bits(x,z,i*5+2));bust(1.675,.22,0,false);
 const neonT=textTex(512,128,'#16294F',[['Kalipso','italic 600 84px Fraunces, Georgia, serif','#8FE6F2',66]]);
 plane(1.1,.28,B({map:neonT}),W/2,3.25,.01);
 [.55,2.8].forEach(x=>{disc(.18,straw,x,3.25,.012);disc(.1,mirrorM,x,3.25,.016)});
@@ -441,10 +441,10 @@ let shutK=0,shutTo=0;function setShutter(k){shutK=k;const h=Math.max(.001,DTOP*k
 setShutter(0);
 /* awnings: solution-dyed acrylic in tonal navy stripes — no cream, so dirt and rain marks don't show */
 const awT=ctex(256,64,(g)=>{for(let i=0;i<16;i++){g.fillStyle=i%2?'#2A4885':'#1C3364';g.fillRect(i*16,0,16,64)}g.fillStyle='#C9D3E6';g.fillRect(0,61,256,3)});
-/* awnings lowered: outdoor AC units sit higher on the wall. Shop awning meets the wall at 2.66, just clears the slim shutter box (2.36) and ends at 2.30 */
-plane(W+.3,.7,M({map:awT,side:THREE.DoubleSide}),W/2,2.48,fz+.32,0,-PI/2+.55);
+/* awnings lowered (outdoor AC units sit higher on the wall); the shop awning stays a step above the stall awning: wall 2.80, front edge 2.44 */
+plane(W+.3,.7,M({map:awT,side:THREE.DoubleSide}),W/2,2.62,fz+.32,0,-PI/2+.55);
 const metal=M({color:0xA7ADB4,metalness:.75,roughness:.35,side:THREE.DoubleSide});
-{const f=plane(W+.4,.16,metal,W/2,2.69,fz+.06,0,-PI/2+1.0)}box(W+.4,.012,.012,metal,W/2,2.74,fz+.01);
+{const f=plane(W+.4,.16,metal,W/2,2.83,fz+.06,0,-PI/2+1.0)}box(W+.4,.012,.012,metal,W/2,2.88,fz+.01);
 box(KW-.06,1.5,.14,wood,KCX,1.15,fz+.07);plane(KW-.14,1.42,I('disv',()=>nazarWall(420,1000,['mavi','mine'],4)),KCX,1.15,fz+.142);plane(KW-.14,1.42,glass,KCX,1.15,fz+.15);
 box(WW+.3,.04,.28,wood,WCX,SILL-.02,fz+.14);[WIN0-.1,WIN1+.1].forEach(x=>box(.03,.18,.2,woodD,x,SILL-.13,fz+.1));[WCX-.3,WCX,WCX+.3].forEach((x,i)=>{if(i===1){const d=plane(.26,.26,nazarM,x,SILL+.15,fz+.12);d.geometry=new THREE.CircleGeometry(.13,32);d.rotation.x=-.15}else{cyl(.08,.065,.09,straw,x,SILL+.045,fz+.14,14);for(let k=0;k<3;k++)disc(.022,nazarM,x-.04+k*.04,SILL+.095,fz+.14,0,-PI/2)}});
 box(.6,.62,.38,wood,KCX,.35,fz+.42);
@@ -482,7 +482,7 @@ cyl(.17,.13,.45,M({color:0xC96F4A}),-.75,.225,fz+.25);for(let k=0;k<6;k++){const
  [[bx-.08,bz-.05],[bx+.1,bz+.06]].forEach(([x,z])=>{disc(.045,nazarM,x,.757,z,0,-PI/2)});
 }
 /* awning-edge charms: one short cord, a small bead and a single nazar each — spaced so nothing overlaps */
-for(let x=.12;x<W;x+=.27)if(x<SBX0-.05||x>SBX1+.05){const z=fz+.6;line([[x,2.29,z],[x,2.12,z]],0x7E9BB0);const bd=add(new THREE.Mesh(new THREE.SphereGeometry(.012,10,8),M({color:0x2C9FB0,roughness:.3})));bd.position.set(x,2.2,z);disc(.04,nazarM,x,2.08,z)}
+for(let x=.12;x<W;x+=.27)if(x<SBX0-.05||x>SBX1+.05){const z=fz+.6;line([[x,2.43,z],[x,2.26,z]],0x7E9BB0);const bd=add(new THREE.Mesh(new THREE.SphereGeometry(.012,10,8),M({color:0x2C9FB0,roughness:.3})));bd.position.set(x,2.34,z);disc(.04,nazarM,x,2.22,z)}
 /* facade lighting, warm 3000K: black spots under the awning on the window, outside vitrin and coffee table; LED strip + downlight under the sign box; up/down wall washers; two spots on the stall panels */
 const lampBlk=M({color:0x1B1B1B,roughness:.4,metalness:.3}),lensM=B({color:0xFFE7B8});
 function spotHead(x,y,z,tx,ty,tz,I=.9,ang=.42){const arm=box(.02,.08,.02,lampBlk,x,y+.04,z);const hd=new THREE.Group();hd.position.set(x,y,z);G.add(hd);
@@ -505,7 +505,7 @@ for(let i=0;i<4;i++)plane(.66,CT-.12,M({map:outMag,roughness:.5}),XC-1.05+i*.7,C
 box(2.86,.04,.54,M({color:0xC9A274}),XC,CT+.02,fz+.25);
 /* outdoor stall top: bracelet baskets plus a few stands like inside — T bar, velvet rolls, two single-bracelet ramps */
 tBar(XC-.55,fz+.25,0,CT+.04);velvetRolls(XC+.55,fz+.25,0,CT+.04);bits(XC-.3,fz+.34,1,CT+.04);bits(XC+.3,fz+.34,4,CT+.04);
-[-1.1,0,1.1].forEach((dx,i)=>{cyl(.2,.16,.1,straw,XC+dx,CT+.09,fz+.25,18);for(let k=0;k<7;k++){const tr=add(new THREE.Mesh(new THREE.TorusGeometry(.035,.008,6,16),M({color:[0xC0392B,0x1E4FA8,0x2C9FB0,0xE8A33D,0x7CC47F,0xD4537E,0xF5F1EA][(i+k)%7]})));tr.position.set(XC+dx-.12+k*.04,CT+.16,fz+.22+((k%2)*.06));tr.rotation.x=PI/2}});
+box(2.7,.006,.4,M({color:0x24396B,roughness:1}),XC,CT+.043,fz+.25);[[-1.25,.18],[-1.08,.32],[-.9,.2],[-.75,.34],[-.12,.18],[0,.32],[.12,.2],[.75,.32],[.9,.18],[1.08,.33],[1.25,.2]].forEach(([dx,z],i)=>bits(XC+dx,fz+z,[1,2,5,4,2,1,5,2,1,5,2][i],CT+.046));
 const PW=.86,PH=1.0,PY=1.5;
 function stall(x,kind){box(PW+.06,PH+.06,.04,white,x,PY,fz+.02);plane(PW,PH,M({map:stallPanel(kind)}),x,PY,fz+.042);plane(PW+.06,.16,M({map:crestT,transparent:true}),x,PY+PH/2+.1,fz+.043)}
 stall(XC,'bileklik');

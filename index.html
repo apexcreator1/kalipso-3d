@@ -258,14 +258,14 @@ function tBar(x,z,ry,y0=CT){const g=grp(x,y0,z,ry);const wm=M({color:0xF6F6F3,ro
  gm(g,new THREE.CylinderGeometry(.006,.006,.3,10),wm,0,.35,0,0,0,PI/2);
  for(let k=0;k<7;k++){const xx=-.13+k*.043,L=.1+(k%3)*.04,c=jc[(k*3)%jc.length];if(k%2){gm(g,new THREE.TorusGeometry(.03,.005,6,18),M({color:c,roughness:.35}),xx,.35-.032,0)}else{gline(g,[[xx,.35,0],[xx,.35-L,0]],0xC9A85A);gm(g,new THREE.SphereGeometry(.008,8,6),M({color:c}),xx,.35-L-.006,0)}}}
 /* jewellery bust: cream (necklaces) or black with head (pearls + hoop earrings) */
-function bust(x,z,ry,black){const g=grp(x,CT,z,ry);const bm=M({color:black?0x1E1E20:0xEDE3D3,roughness:black?.35:.6});gm(g,new THREE.BoxGeometry(.11,.02,.08),bm,0,.01,0);
+function bust(x,z,ry,black,y0=CT){const g=grp(x,y0,z,ry);const bm=M({color:black?0x1E1E20:0xEDE3D3,roughness:black?.35:.6});gm(g,new THREE.BoxGeometry(.11,.02,.08),bm,0,.01,0);
  const body=gm(g,new THREE.CylinderGeometry(.05,.1,.2,24),bm,0,.12,0);body.scale.z=.45;const sh=gm(g,new THREE.SphereGeometry(.1,20,12,0,PI*2,0,PI/2),bm,0,.215,0);sh.scale.set(1,.35,.45);
  gm(g,new THREE.CylinderGeometry(.026,.03,.09,16),bm,0,.29,0);
  if(black){const h=gm(g,new THREE.SphereGeometry(.05,20,14),bm,0,.37,0);h.scale.set(.85,1.15,1);gm(g,new THREE.TorusGeometry(.018,.002,6,20),gold,-.045,.33,0,0,PI/2,0);
   for(let k=0;k<26;k++){const a=PI*.12+k*(PI*.76)/25;gm(g,new THREE.SphereGeometry(.0065,8,6),M({color:0xF4EFE4,roughness:.25}),Math.cos(a)*.055,.27-Math.sin(a)*.09,.03)}}
  else{[[.05,.08],[.065,.13]].forEach(([r,d])=>{const n=gm(g,new THREE.TorusGeometry(r,.0018,6,30,PI),gold,0,.27,.028,0,0,PI);n.scale.y=d/r;gm(g,new THREE.SphereGeometry(.009,10,8),gold,0,.27-d,.032)})}}
 /* grey velvet 12-pillow tray (36 × 24) */
-function pillowTray(x,z,ry){const g=grp(x,CT,z,ry);gm(g,new THREE.BoxGeometry(.36,.035,.24),velvet,0,.0175,0);
+function pillowTray(x,z,ry,y0=CT){const g=grp(x,y0,z,ry);gm(g,new THREE.BoxGeometry(.36,.035,.24),velvet,0,.0175,0);
  for(let i=0;i<4;i++)for(let j=0;j<3;j++){const p=gm(g,new THREE.SphereGeometry(.04,14,8),M({color:0xD6D6D3,roughness:1}),-.135+i*.09,.036,-.075+j*.075);p.scale.set(1,.45,.8);
   gm(g,new THREE.TorusGeometry(.03,.004,6,18),M({color:jc[(i*3+j)%jc.length],roughness:.35,metalness:(i+j)%3?0:.6}),-.135+i*.09,.05,-.075+j*.075,PI/2-.25,0,0)}}
 /* green velvet single bracelet ramps */
@@ -331,10 +331,11 @@ garland(.2,D-.2,3.44,.02,'z');
 const WCX=(WIN0+WIN1)/2,WW=WIN1-WIN0,KCX=(WIN1+WF+DOOR0-DF)/2,KW=(DOOR0-DF)-(WIN1+WF);
 const trim=M({color:0xE9E2D4});box(WW+2*WF,.06,.04,trim,WCX,WTOP+.03,D-.02);[WIN0-WF/2,WIN1+WF/2].forEach(x=>box(WF,WTOP-SILL+.06,.04,trim,x,(SILL+WTOP)/2,D-.02));box(DOOR1-DOOR0+2*DF,.1,.04,trim,(DOOR0+DOOR1)/2,DTOP+.05,D-.02);[DOOR0-DF/2,DOOR1+DF/2].forEach(x=>box(DF,DTOP,.04,trim,x,DTOP/2,D-.02));
 const VT0=.60,VT1=1.25,VTC=(VT0+VT1)/2,VTW=VT1-VT0;
-box(VTW,.04,.38,wood,VTC,SILL-.02,D-.19);[[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([a,c])=>box(.04,SILL-.04,.04,woodD,VTC+a*(VTW/2-.03),(SILL-.04)/2,D-.19+c*.15));box(VTW-.06,.02,.3,woodD,VTC,.2,D-.19);
+box(VTW,.04,.38,woodD,VTC,SILL-.02,D-.19);box(VTW-.04,.05,.32,M({color:0xE2DDD3}),VTC,.025,D-.19);box(VTW-.02,SILL-.09,.36,wood,VTC,.05+(SILL-.09)/2,D-.19);
+[0,1].forEach(i=>plane((VTW-.04)/2-.01,SILL-.14,M({map:doorT}),VT0+.02+(VTW-.04)/4+i*(VTW-.04)/2,.05+(SILL-.09)/2,D-.371,PI));
 box(.26,.03,.24,M({color:0x222222,roughness:1}),VT1-.16,SILL+.015,D-.19);{const d=cyl(.016,.024,.22,M({color:0xB08A5E}),VT1-.16,SILL+.045,D-.19);d.rotation.z=PI/2}
-box(.015,.13,.015,woodD,VT0+.12,SILL+.065,D-.2);disc(.09,nazarM,VT0+.12,SILL+.22,D-.21,PI);
-[VT0+.15,VT1-.15].forEach(x=>{cyl(.09,.07,.06,straw,x,.24,D-.19,14)});
+box(.015,.13,.015,woodD,VT0+.07,SILL+.065,D-.27);disc(.08,nazarM,VT0+.07,SILL+.21,D-.28,PI);
+bust(VT0+.24,D-.17,0,false,SILL);bits(VT1-.22,D-.1,0,SILL+.03);bits(VT1-.1,D-.28,1,SILL+.03);bits(VT0+.08,D-.1,3,SILL);
 /* corner unit (50 cm): closed tall cupboard — mini fridge below, coffee machine and cups behind doors above */
 {const cz=D-.225,white=M({color:0xF2F2F0,roughness:.4});box(.5,2.0,.45,wood,.25,1.0,cz);
  plane(.44,.82,white,.25,.44,D-.451,PI);box(.015,.3,.02,M({color:0x9AA3AE,metalness:.6}),.05,.55,D-.462);plane(.38,.04,M({color:0x333333}),.25,.07,D-.452,PI);
@@ -344,7 +345,7 @@ const glass=M({color:0xBFD9E6,transparent:true,opacity:.14,roughness:.05,metalne
 plane(WW,WTOP-SILL,glass,WCX,(SILL+WTOP)/2,D);
 box(1.55,.03,.22,wood,(WIN0+DOOR0)/2-.05,2.3,D-.11);[.95,1.3,1.65,2.0].forEach((x,i)=>{if(i%2===0){disc(.09,nazarM,x,2.41,D-.12,PI)}else box(.16,.13,.16,straw,x,2.38,D-.11)});
 for(let x=WIN0+.08;x<WIN1-.04;x+=.1){const L=.35+((x*13)%3)*.12;line([[x,WTOP-.03,D-.06],[x,WTOP-.03-L,D-.06]],0x7E9BB0);for(let k=1;k<=3;k++)disc(.026,nazarM,x,WTOP-.03-L*k/3,D-.06,PI)}
-box(KW,.72,.3,wood,KCX,.36,D-.15);
+box(KW,.72,.3,wood,KCX,.36,D-.15);pillowTray(KCX-.1,D-.16,0,.72);bits(KCX+.22,D-.16,5,.72);
 plane(KW,1.15,M({map:rep(slatT,KW,1.15)}),KCX,1.33,D-.004,PI);
 plane(KW-.06,1.1,I('key',()=>keyT(420,880)),KCX,1.33,D-.01,PI);
 plane(KW+.06,.2,B({map:neonT}),KCX,2.05,D-.012,PI);
@@ -384,7 +385,7 @@ capsule(IR+.02,IH,.12,white2,.74);box(.004,.003,IH*2,greigeD,IX+IR+.021,.8,IZ);b
 capsule(IR+.035,IH,.04,beige,CT-.04);
 capsule(IR+.005,IH,.004,ledM,.735);
 plane(.42,.66,I('kelepce',()=>trayT(256,402,'kelepce')),IX,CT+.002,IZ-.07,0,-PI/2);
-box(.36,.012,.18,M({color:0xD9CDB9,roughness:1}),IX,CT+.006,IZ-.53);[[-.11,0xC0C0C0],[0,0xC9A85A],[.11,0xC0C0C0]].forEach(([dx,c])=>ramp(IX+dx,IZ-.53,PI,c,CT+.012));
+[[IX-.1,IZ-.5],[IX+.1,IZ-.5],[IX,IZ-.6]].forEach(([x,z],i)=>bits(x,z,i+7));
 [[IX-.2,IZ+.3],[IX+.2,IZ+.3],[IX-.16,IZ+.58],[IX+.16,IZ+.58]].forEach(([x,z],i)=>bits(x,z,i+2));
 const spiralB=cyl(.15,.15,.5,IT('spiral',spiralT),1.67,CT+.27,IZ+.42,32,true);cyl(.006,.006,.56,brass,1.67,CT+.3,IZ+.42,6);cyl(.1,.1,.01,brass,1.67,CT+.005,IZ+.42);
 const neck=[0xB8913A,0x2C9FB0,0xC93C4B,0xE8A33D,0x1E4FA8,0xFFFFFF,0x3F8F6F,0x2B2B2B];
@@ -503,7 +504,7 @@ const outMag=ctex(512,560,(g,w,h)=>{g.fillStyle='#F4F1EA';g.fillRect(0,0,w,h);g.
 for(let i=0;i<4;i++)plane(.66,CT-.12,M({map:outMag,roughness:.5}),XC-1.05+i*.7,CT/2,fz+.502);
 box(2.86,.04,.54,M({color:0xC9A274}),XC,CT+.02,fz+.25);
 /* outdoor stall top: bracelet baskets plus a few stands like inside — T bar, velvet rolls, two single-bracelet ramps */
-tBar(XC-.55,fz+.25,0,CT+.04);velvetRolls(XC+.55,fz+.25,0,CT+.04);ramp(XC-.33,fz+.3,0,0xC9A85A,CT+.04);ramp(XC+.33,fz+.3,0,0xC0C0C0,CT+.04);
+tBar(XC-.55,fz+.25,0,CT+.04);velvetRolls(XC+.55,fz+.25,0,CT+.04);bits(XC-.3,fz+.34,1,CT+.04);bits(XC+.3,fz+.34,4,CT+.04);
 [-1.1,0,1.1].forEach((dx,i)=>{cyl(.2,.16,.1,straw,XC+dx,CT+.09,fz+.25,18);for(let k=0;k<7;k++){const tr=add(new THREE.Mesh(new THREE.TorusGeometry(.035,.008,6,16),M({color:[0xC0392B,0x1E4FA8,0x2C9FB0,0xE8A33D,0x7CC47F,0xD4537E,0xF5F1EA][(i+k)%7]})));tr.position.set(XC+dx-.12+k*.04,CT+.16,fz+.22+((k%2)*.06));tr.rotation.x=PI/2}});
 const PW=.86,PH=1.0,PY=1.5;
 function stall(x,kind){box(PW+.06,PH+.06,.04,white,x,PY,fz+.02);plane(PW,PH,M({map:stallPanel(kind)}),x,PY,fz+.042);plane(PW+.06,.16,M({map:crestT,transparent:true}),x,PY+PH/2+.1,fz+.043)}
@@ -528,7 +529,7 @@ const views=[
  {id:'sag',name:'Sağ duvar',p:[1.15,1.6,.6],t:[3.3,1.05,2.4],cap:['Sağ duvar','Tezgâh 90 cm, panel 100–200 cm. Tezgâhta: 3 katlı kadife bileklik rulosu, beyaz T askı, krem kolye büstü, 12 bölmeli kadife tepsi; köşede ahşap bileklik kulesi. Kapaklarda magnetler.']},
  {id:'sol',name:'Sol duvar + kasa',p:[2.65,1.6,4.3],t:[0.35,1.15,2.9],cap:['Sol duvar ve kasa','Sol tezgâhta siyah büst (inci kolye, halka küpe) ve ceviz kancalı kolye askısı; kasa arkasındaki rafın altında kancalarda kolyeler. Kasa 100 cm, tezgâha bağlı; laptop, POS, 3 çekmece. Kasanın sağında 50 cm kapalı köşe dolabı: altta mini buzdolabı, üstte kahve makinesi kapaklar ardında.']},
  {id:'ada',name:'Orta ada',p:[2.7,1.8,3.0],t:[1.67,1.2,1.5],cap:['Orta ada','Oval ada 140 × 57 × 90 cm (dip tarafı 90 cm geçiş, yanlarda ~95 cm, kasanın önü açık): bej-gri oluklu gövde (oluklu kapaklar, altı dolap), beyaz bant, bej tepsi üstü, altında sıcak LED; tavandan iki pirinç kolyelik halkası Ø50, 185 cm’de; döner küpe standı kapıya bakan uçta. Adanın kapı ucunda 45 × 45 kare, etrafı kapalı meşe tabure, üstünde lacivert minder.']},
- {id:'on',name:'Ön duvar',p:[1.5,1.45,1.8],t:[1.6,1.3,D],cap:['Ön duvar (içeriden)','Köşede 50 cm kapalı dolap (altta mini buzdolabı, kapaklar ardında kahve makinesi); pencere 70 + kasa, kolon 65, kapı yerine elektrikli kepenk (95 + kasa), girişin üstünde klimanın altında 100 cm hava perdesi; kapının sağında sağ tezgâh girişe kadar uzanıyor (20 cm’den kavisle 45 cm’ye); pencere önünde 65 cm vitrin masası; üstte süs rafı; Kalipso kolonu.']},
+ {id:'on',name:'Ön duvar',p:[1.5,1.45,1.8],t:[1.6,1.3,D],cap:['Ön duvar (içeriden)','Köşede 50 cm kapalı dolap (altta mini buzdolabı, kapaklar ardında kahve makinesi); pencere 70 + kasa, kolon 65, kapı yerine elektrikli kepenk (95 + kasa), girişin üstünde klimanın altında 100 cm hava perdesi; kapının sağında sağ tezgâh girişe kadar uzanıyor (20 cm’den kavisle 45 cm’ye); pencere önünde 65 cm vitrin masası (altı kapalı dolap; üstte krem büst, kumda takılar); kolon dolabının üstünde kadife tepsi; üstte süs rafı; Kalipso kolonu.']},
  {id:'giris',name:'Giriş',p:[2.2,1.55,2.75],t:[2.6,1.75,D],cap:['Giriş (içeriden)','Kepenkli giriş; üstte çalışan hava perdesi (sağ altta kırmızı ışık, girişe inen hava), onun üstünde klima soğutmada 20 °C’ye sabit; ekran ve ışık sağda, kanat sallanıyor. Sağda sağ tezgâh kapıya kadar uzanıyor: girişte 20 cm, kavisle 45 cm’ye genişleyip ana tezgâha bağlanıyor.']},
  {id:'disari',name:'Dışarıdan',p:[2.6,1.7,9.4],t:[2.4,1.2,D],cap:['Sokaktan','Vitrinin solunda kahve masası ve 2 sandalye, pencere önünde sergi rafı; dükkânın ve dış tezgâhın üstünde birer tente, duvarla birleştikleri yerde yağmur pervazı; ahşap kapı yerine elektrikli kepenk; motor kutusu ahşap çıtayla kaplı, üstünde KALİPSO harfleri; vitrin, dış vitrin, sehpa, karo eşik; sağda dış tezgâh.']},
  {id:'dissag',name:'Dış tezgâh',p:[5.0,1.6,7.9],t:[5.0,1.35,D],cap:['Kapının sağındaki dış duvar','90 cm tezgâh, kapaklarında magnetler; üstünde bileklik sepetleri, beyaz T askı, kadife bileklik rulosu ve 2 tekli bileklik rampası; panolara 2 spot; duvarda üç pano (ortada dalgalı tepelik, yanlarda ince çerçeve); tentenin altında hasır lambalar.']},

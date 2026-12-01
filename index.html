@@ -349,7 +349,14 @@ plane(1.05,.5,M({map:tileT}),(DOOR0+DOOR1)/2,.004,fz+.25,0,-PI/2);
 plane(16,9,M({color:0xB9B2A6}),W/2+1.5,0,D+4.5,0,-PI/2);
 cyl(.17,.13,.45,M({color:0xC96F4A}),-.75,.225,fz+.25);for(let k=0;k<6;k++){const s=add(new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),M({color:[0x4E7D46,0x6E9B57,0x3C6B3A][k%3]})));s.position.set(-.75+Math.cos(k)*.1,.55+(k%3)*.12,fz+.25+Math.sin(k)*.1)}
 {const bx=.35,bz=fz+.75,blk=M({color:0x22314F,roughness:.5});cyl(.3,.3,.03,M({color:0xEDE6D9,roughness:.4}),bx,.74,bz,28);cyl(.03,.03,.72,blk,bx,.37,bz,10);cyl(.2,.2,.02,blk,bx,.01,bz,20);
- cyl(.05,.045,.09,M({color:0xFFFFFF}),bx-.08,.8,bz-.05,14);cyl(.05,.045,.09,M({color:0xFFFFFF}),bx+.1,.8,bz+.06,14);
+ /* branded mugs: white, navy rim, nazar + KALİPSO facing the street */
+ const mugT=ctex(512,180,(g,w,h)=>{g.fillStyle='#FFFFFF';g.fillRect(0,0,w,h);g.fillStyle='#1F3B73';g.fillRect(0,0,w,14);
+  const cx=w/2-78,cy=96;[[30,'#1E4FA8'],[20,'#FFFFFF'],[13,'#6FB6E8'],[6,'#0E1A2E']].forEach(([r,c])=>{g.fillStyle=c;g.beginPath();g.arc(cx,cy,r,0,7);g.fill()});
+  g.fillStyle='#1F3B73';g.font='600 38px Fraunces, Georgia, serif';g.textAlign='left';g.textBaseline='middle';g.fillText('KALİPSO',cx+40,cy+2)});
+ const mugM=M({map:mugT,roughness:.3});
+ [[bx-.08,bz-.05,.35],[bx+.1,bz+.06,-.4]].forEach(([x,z,r])=>{const m=cyl(.042,.04,.09,mugM,x,.8,z,24);m.rotation.y=PI+r;
+  const hd=add(new THREE.Mesh(new THREE.TorusGeometry(.025,.007,8,16,PI),M({color:0xFFFFFF,roughness:.3})));hd.position.set(x+Math.cos(r)*.042,.8,z-Math.sin(r)*.042);hd.rotation.set(0,-r,-PI/2);
+  cyl(.036,.036,.004,M({color:0x5A3A22}),x,.84,z,20)});
  [[-1,PI/2],[1,-PI/2]].forEach(([sd,ry])=>{const cx=bx+sd*.5;box(.4,.03,.4,M({color:0x9A6B40}),cx,.45,bz);const bk=box(.03,.38,.38,blk,cx+sd*.19,.66,bz);[[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([a,c])=>box(.025,.45,.025,blk,cx+a*.17,.225,bz+c*.17))})
  /* cushions striped like the awning, a saucer + small white vase with flowers, a nazar coaster */
  const cuT=ctex(128,128,(g)=>{for(let i=0;i<8;i++){g.fillStyle=i%2?'#F3EBDD':'#1F3B73';g.fillRect(i*16,0,16,128)}g.strokeStyle='#E9DFC6';g.lineWidth=6;g.strokeRect(3,3,122,122)}),cuM=M({map:cuT,roughness:.95}),cuS=M({color:0xF3EBDD,roughness:.95});

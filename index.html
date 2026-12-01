@@ -258,8 +258,20 @@ function pillowTray(x,z,ry){const g=grp(x,CT,z,ry);gm(g,new THREE.BoxGeometry(.3
  for(let i=0;i<4;i++)for(let j=0;j<3;j++){const p=gm(g,new THREE.SphereGeometry(.04,14,8),M({color:0xD6D6D3,roughness:1}),-.135+i*.09,.036,-.075+j*.075);p.scale.set(1,.45,.8);
   gm(g,new THREE.TorusGeometry(.03,.004,6,18),M({color:jc[(i*3+j)%jc.length],roughness:.35,metalness:(i+j)%3?0:.6}),-.135+i*.09,.05,-.075+j*.075,PI/2-.25,0,0)}}
 /* green velvet single bracelet ramps */
-function ramp(x,z,ry,c){const g=grp(x,CT,z,ry);gm(g,new THREE.BoxGeometry(.05,.016,.17),M({color:0x1F6B4F,roughness:1}),0,.05,0,.38,0,0);gm(g,new THREE.BoxGeometry(.05,.05,.02),M({color:0x1F6B4F,roughness:1}),0,.025,-.07);
- for(let k=0;k<8;k++)gm(g,new THREE.BoxGeometry(.02,.006,.016),M({color:c,metalness:.7,roughness:.3}),0,.064-k*.0062,-.058+k*.017,.38,0,0)}
+function ramp(x,z,ry,c,y0=CT){const g=grp(x,y0,z,ry);const vg=M({color:0x1F6B4F,roughness:1});gm(g,new THREE.BoxGeometry(.05,.016,.17),vg,0,.05,0,.38,0,0);gm(g,new THREE.BoxGeometry(.05,.05,.02),vg,0,.025,-.07);
+ const b1=gm(g,new THREE.TorusGeometry(.031,.0045,8,28),M({color:c,metalness:.8,roughness:.25}),0,.056,.02,.38,0,0);b1.scale.set(1.15,.62,1);
+ for(let k=0;k<16;k++){const a=k/16*PI*2;const s=gm(g,new THREE.SphereGeometry(.0055,8,6),M({color:[0x1E4FA8,0xFFFFFF,0x6FB6E8,0x0E1A2E][k%4],roughness:.3}),Math.cos(a)*.034,.05+Math.sin(a)*.019*Math.cos(.38),-.035-Math.sin(a)*.019*Math.sin(.38))}}
+/* mixed small jewellery for counter tops, as in the reference shops: ring dishes, bangle stacks, laid chains, ring boxes, earring cards, nazar bead bracelets */
+function bits(x,z,k,y0=CT){const sd=k*7.13;const r=a=>{const v=Math.sin(sd+a*12.9898)*43758.5453;return v-Math.floor(v)};
+ const g=grp(x,y0,z,r(1)*PI*2);const kind=k%6;
+ if(kind===0){gm(g,new THREE.CylinderGeometry(.045,.035,.014,24),M({color:0xFAFAF7,roughness:.25}),0,.007,0);gm(g,new THREE.TorusGeometry(.038,.003,6,24),M({color:0x1F3B73}),0,.0145,0,PI/2,0,0);
+  for(let i=0;i<5;i++)gm(g,new THREE.TorusGeometry(.008,.0022,6,14),M({color:[0xC9A85A,0xC0C0C0,0xC9A85A][i%3],metalness:.8,roughness:.25}),-.02+i*.01,.018,(r(i+2)-.5)*.03,PI/2-.4,0,r(i))}
+ else if(kind===1){for(let i=0;i<5;i++)gm(g,new THREE.TorusGeometry(.032,.0045,6,24),M({color:jc[(k+i*3)%jc.length],metalness:i%2?.7:0,roughness:.35}),0,.005+i*.009,0,PI/2,0,0)}
+ else if(kind===2){const pts=[];for(let i=0;i<=24;i++){const a=i/24*PI*1.6;pts.push([Math.cos(a)*.05,.003,Math.sin(a)*.035])}gline(g,pts,0xC9A85A);gm(g,new THREE.SphereGeometry(.008,10,8),nazarM,Math.cos(PI*.8)*.05,.006,Math.sin(PI*.8)*.035)}
+ else if(kind===3){const bx=M({color:[0x1F3B73,0x8E2B3A,0x1F6B4F][k%3],roughness:.9});gm(g,new THREE.BoxGeometry(.045,.03,.045),bx,0,.015,0);const lid=gm(g,new THREE.BoxGeometry(.045,.008,.045),bx,0,.036,-.03,-.9,0,0);gm(g,new THREE.BoxGeometry(.03,.012,.02),M({color:0xEDE6DA}),0,.031,0);gm(g,new THREE.TorusGeometry(.009,.0025,6,14),M({color:0xC9A85A,metalness:.8,roughness:.2}),0,.042,0)}
+ else if(kind===4){[-.025,.025].forEach((dx,i)=>{const c=gm(g,new THREE.BoxGeometry(.04,.06,.003),M({color:0xFBF8F2}),dx,.035,0,-.25,0,0);gm(g,new THREE.BoxGeometry(.006,.006,.03),M({color:0xD8C3A0}),dx,.004,.012);
+   [-.009,.009].forEach(ex=>gm(g,new THREE.SphereGeometry(.005,8,6),M({color:jc[(k+i)%jc.length],metalness:.4}),dx+ex,.04,.005))})}
+ else{for(let i=0;i<18;i++){const a=i/18*PI*2;gm(g,new THREE.SphereGeometry(.0058,8,6),M({color:i%3?0x1E4FA8:0xFFFFFF,roughness:.3}),Math.cos(a)*.032,.006,Math.sin(a)*.032)}disc(.009,nazarM,x,y0+.008,z,0,-PI/2)}}
 /* walnut bar with brass hooks on two posts (necklaces) */
 function hookBar(x,z,ry,L){const g=grp(x,CT,z,ry);[-1,1].forEach(s=>{gm(g,new THREE.BoxGeometry(.06,.02,.1),walnut,s*(L/2-.03),.01,0);gm(g,new THREE.CylinderGeometry(.009,.009,.34,10),walnut,s*(L/2-.03),.18,0)});
  gm(g,new THREE.BoxGeometry(L,.035,.035),walnut,0,.36,0);const n=Math.round(L/.035);for(let k=0;k<n;k++){const xx=-L/2+.03+k*(L-.06)/(n-1);gm(g,new THREE.BoxGeometry(.003,.003,.02),gold,xx,.345,.025);
@@ -269,7 +281,9 @@ function slotTower(x,z,ry){const g=grp(x,CT,z,ry);const sT=ctex(128,512,(c,w,h)=
  gm(g,new THREE.BoxGeometry(.22,.1,.12),walnut,0,.05,0);gm(g,new THREE.BoxGeometry(.18,.78,.07),M({map:sT,roughness:.6}),0,.49,-.01)}
 /* placements: right counter faces the aisle (-x), left counter faces +x, island stands face the side aisles */
 velvetRolls(W-.25,.78,-PI/2);tBar(W-.24,1.3,-PI/2);bust(W-.25,1.84,-PI/2,false);pillowTray(W-.25,2.42,-PI/2);slotTower(W-.1,.2,-PI/2);
+[[2.98,.55],[3.2,.5],[2.98,.98],[3.18,1.03],[2.97,1.12],[2.97,1.48],[3.2,1.58],[2.99,1.67],[2.97,1.86],[3.2,2.0],[2.99,2.08],[3.18,2.16],[2.98,2.68],[3.2,2.74],[2.99,2.82]].forEach(([x,z],i)=>bits(x,z,i+1));
 bust(.2,1.18,PI/2,true);hookBar(.2,2.16,PI/2,.42);
+[[.33,.98],[.12,1.0],[.34,1.3],[.1,1.3],[.33,1.95],[.33,2.36],[.33,2.84]].forEach(([x,z],i)=>bits(x,z,i+3));
 plane(2.5,1.0,M({map:rep(slatT,2.5,1.0)}),.004,1.5,1.65,PI/2);
 plane(.46,1.06,straw,.008,1.5,2.64,PI/2);plane(.38,.98,mirrorM,.012,1.5,2.64,PI/2);
 plane(1.0,.92,I('kolyeL',()=>kolyeT(1024,940)),.01,1.52,.92,PI/2);
@@ -358,8 +372,9 @@ capsule(IR-.03,IH,.05,greigeD,0);capsule(IR-.02,IH,.7,greige,.05);
 capsule(IR+.02,IH,.12,white2,.74);box(.004,.003,IH*2,greigeD,IX+IR+.021,.8,IZ);box(.004,.003,IH*2,greigeD,IX-IR-.021,.8,IZ);
 capsule(IR+.035,IH,.04,beige,CT-.04);
 capsule(IR+.005,IH,.004,ledM,.735);
-plane(.42,1.1,I('kelepce',()=>trayT(256,470,'kelepce')),IX,CT+.002,IZ-.1,0,-PI/2);
-[[-.13,0xC0C0C0],[0,0xC9A85A],[.13,0xC0C0C0]].forEach(([dx,c])=>ramp(IX+dx,IZ-.55,PI,c));
+plane(.42,.66,I('kelepce',()=>trayT(256,402,'kelepce')),IX,CT+.002,IZ-.07,0,-PI/2);
+box(.36,.012,.18,M({color:0xD9CDB9,roughness:1}),IX,CT+.006,IZ-.53);[[-.11,0xC0C0C0],[0,0xC9A85A],[.11,0xC0C0C0]].forEach(([dx,c])=>ramp(IX+dx,IZ-.53,PI,c,CT+.012));
+[[IX-.2,IZ+.3],[IX+.2,IZ+.3],[IX-.16,IZ+.58],[IX+.16,IZ+.58]].forEach(([x,z],i)=>bits(x,z,i+2));
 const spiralB=cyl(.15,.15,.5,IT('spiral',spiralT),1.67,CT+.27,IZ+.42,32,true);cyl(.006,.006,.56,brass,1.67,CT+.3,IZ+.42,6);cyl(.1,.1,.01,brass,1.67,CT+.005,IZ+.42);
 const neck=[0xB8913A,0x2C9FB0,0xC93C4B,0xE8A33D,0x1E4FA8,0xFFFFFF,0x3F8F6F,0x2B2B2B];
 /* hanging necklace display: two brass rings Ø50 cm side by side over the island (like the ring chandeliers in the reference), 185 cm; necklaces all round */

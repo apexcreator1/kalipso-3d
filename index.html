@@ -181,8 +181,7 @@ const RZ0=.45,RZ1=3.80,RL=RZ1-RZ0,RZ=(RZ0+RZ1)/2;
 box(.45,CT-.03,RL,wood,W-.225,(CT-.03)/2,RZ);
 for(let i=0;i<4;i++)plane(RL/4-.03,.8,M({map:magnetT,roughness:.5}),W-.452,.44,RZ0+RL/4*(i+.5),-PI/2);
 box(.47,.03,RL,tray,W-.235,CT-.015,RZ);box(.02,.012,RL,ledM,W-.465,CT-.035,RZ);
-plane(.36,1.5,I('bilezik',()=>trayT(256,1060,'bilezik')),W-.24,CT+.004,3.0,0,-PI/2);
-[.75,1.3,1.85].forEach(z=>plane(.46,.46,IT('tstand',tStand),W-.25,CT+.24,z,-PI/2));
+plane(.36,.8,I('bilezik',()=>trayT(256,570,'bilezik')),W-.24,CT+.004,3.3,0,-PI/2);
 plane(RL,1.0,M({map:rep(slatT,RL,1.0)}),W-.004,1.5,RZ,-PI/2);
 plane(1.08,.92,I('kolyeR',()=>kolyeT(1024,880)),W-.01,1.52,.97,-PI/2);
 plane(1.08,.9,I('kupeR',()=>kupeT(1024,840)),W-.01,1.5,2.1,-PI/2);
@@ -223,9 +222,47 @@ garland(.2,D-.2,3.44,W-.02,'z');
 box(.4,CT-.03,2.45,wood,.2,(CT-.03)/2,1.675);
 for(let i=0;i<3;i++)plane(.8,.8,M({map:doorT}),.402,.44,.4+2.5/3*(i+.5),PI/2);
 box(.42,.03,2.5,tray,.21,CT-.015,1.65);box(.02,.012,2.5,ledM,.415,CT-.035,1.65);
-plane(.34,.9,I('yuzuk',()=>trayT(256,680,'yuzuk')),.21,CT+.004,2.4,0,-PI/2);
-plane(.34,.7,I('yuzuk2',()=>trayT(256,528,'yuzuk')),.21,CT+.004,1.55,0,-PI/2);
+plane(.34,.42,I('yuzuk',()=>trayT(256,320,'yuzuk')),.21,CT+.004,2.62,0,-PI/2);
+plane(.34,.5,I('yuzuk2',()=>trayT(256,376,'yuzuk')),.21,CT+.004,1.62,0,-PI/2);
 const spiralA=cyl(.13,.13,.42,IT('spiral',spiralT),.2,CT+.23,.75,32,true);cyl(.006,.006,.5,brass,.2,CT+.27,.75,6);cyl(.08,.08,.01,brass,.2,CT+.01,.75);
+/* ---------- counter-top stands from the equipment list (built in 3D; front = local +z) ---------- */
+const jc=[0xC0392B,0x1E4FA8,0x2C9FB0,0xE8A33D,0x7CC47F,0xD4537E,0xFFFFFF,0x2B2B2B,0xB8913A,0xC0C0C0];
+const velvet=M({color:0xC9C9C6,roughness:1}),gold=M({color:0xC9A85A,metalness:.7,roughness:.3}),walnut=M({color:0x6E4A2E,roughness:.55});
+function grp(x,y,z,ry){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;scene.add(g);return g}
+function gm(g,geo,mat,x,y,z,rx=0,ry=0,rz=0){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);g.add(m);return m}
+function gline(g,pts,c){const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(p=>new THREE.Vector3(...p))),new THREE.LineBasicMaterial({color:c}));g.add(l)}
+/* 3-tier velvet bracelet rolls */
+function velvetRolls(x,z,ry){const g=grp(x,CT,z,ry);gm(g,new THREE.BoxGeometry(.16,.025,.1),velvet,0,.012,0);gm(g,new THREE.BoxGeometry(.025,.42,.025),velvet,0,.22,0);
+ [[.12,.32],[.24,.3],[.36,.28]].forEach(([y,L],i)=>{gm(g,new THREE.CylinderGeometry(.034,.034,L,20),velvet,0,y,.0,0,0,PI/2);
+  for(let k=0;k<6;k++){const r=gm(g,new THREE.TorusGeometry(.04,.004,6,20),M({color:jc[(k+i*3)%jc.length],roughness:.35}),-L/2+.04+k*(L-.08)/5,y,0,0,PI/2,0)}})}
+/* white T-bar stand with hanging bracelets and chains */
+function tBar(x,z,ry){const g=grp(x,CT,z,ry);const wm=M({color:0xF6F6F3,roughness:.35});gm(g,new THREE.CylinderGeometry(.07,.07,.012,28),wm,0,.006,0);gm(g,new THREE.CylinderGeometry(.006,.006,.34,10),wm,0,.18,0);
+ gm(g,new THREE.CylinderGeometry(.006,.006,.3,10),wm,0,.35,0,0,0,PI/2);
+ for(let k=0;k<7;k++){const xx=-.13+k*.043,L=.1+(k%3)*.04,c=jc[(k*3)%jc.length];if(k%2){gm(g,new THREE.TorusGeometry(.03,.005,6,18),M({color:c,roughness:.35}),xx,.35-.032,0)}else{gline(g,[[xx,.35,0],[xx,.35-L,0]],0xC9A85A);gm(g,new THREE.SphereGeometry(.008,8,6),M({color:c}),xx,.35-L-.006,0)}}}
+/* jewellery bust: cream (necklaces) or black with head (pearls + hoop earrings) */
+function bust(x,z,ry,black){const g=grp(x,CT,z,ry);const bm=M({color:black?0x1E1E20:0xEDE3D3,roughness:black?.35:.6});gm(g,new THREE.BoxGeometry(.11,.02,.08),bm,0,.01,0);
+ const body=gm(g,new THREE.CylinderGeometry(.05,.1,.2,24),bm,0,.12,0);body.scale.z=.45;const sh=gm(g,new THREE.SphereGeometry(.1,20,12,0,PI*2,0,PI/2),bm,0,.215,0);sh.scale.set(1,.35,.45);
+ gm(g,new THREE.CylinderGeometry(.026,.03,.09,16),bm,0,.29,0);
+ if(black){const h=gm(g,new THREE.SphereGeometry(.05,20,14),bm,0,.37,0);h.scale.set(.85,1.15,1);gm(g,new THREE.TorusGeometry(.018,.002,6,20),gold,-.045,.33,0,0,PI/2,0);
+  for(let k=0;k<26;k++){const a=PI*.12+k*(PI*.76)/25;gm(g,new THREE.SphereGeometry(.0065,8,6),M({color:0xF4EFE4,roughness:.25}),Math.cos(a)*.055,.27-Math.sin(a)*.09,.03)}}
+ else{[[.05,.08],[.065,.13]].forEach(([r,d])=>{const n=gm(g,new THREE.TorusGeometry(r,.0018,6,30,PI),gold,0,.27,.028,0,0,PI);n.scale.y=d/r;gm(g,new THREE.SphereGeometry(.009,10,8),gold,0,.27-d,.032)})}}
+/* grey velvet 12-pillow tray (36 × 24) */
+function pillowTray(x,z,ry){const g=grp(x,CT,z,ry);gm(g,new THREE.BoxGeometry(.36,.035,.24),velvet,0,.0175,0);
+ for(let i=0;i<4;i++)for(let j=0;j<3;j++){const p=gm(g,new THREE.SphereGeometry(.04,14,8),M({color:0xD6D6D3,roughness:1}),-.135+i*.09,.036,-.075+j*.075);p.scale.set(1,.45,.8);
+  gm(g,new THREE.TorusGeometry(.03,.004,6,18),M({color:jc[(i*3+j)%jc.length],roughness:.35,metalness:(i+j)%3?0:.6}),-.135+i*.09,.05,-.075+j*.075,PI/2-.25,0,0)}}
+/* green velvet single bracelet ramps */
+function ramp(x,z,ry,c){const g=grp(x,CT,z,ry);gm(g,new THREE.BoxGeometry(.05,.016,.17),M({color:0x1F6B4F,roughness:1}),0,.05,0,.38,0,0);gm(g,new THREE.BoxGeometry(.05,.05,.02),M({color:0x1F6B4F,roughness:1}),0,.025,-.07);
+ for(let k=0;k<8;k++)gm(g,new THREE.BoxGeometry(.02,.006,.016),M({color:c,metalness:.7,roughness:.3}),0,.064-k*.0062,-.058+k*.017,.38,0,0)}
+/* walnut bar with brass hooks on two posts (necklaces) */
+function hookBar(x,z,ry,L){const g=grp(x,CT,z,ry);[-1,1].forEach(s=>{gm(g,new THREE.BoxGeometry(.06,.02,.1),walnut,s*(L/2-.03),.01,0);gm(g,new THREE.CylinderGeometry(.009,.009,.34,10),walnut,s*(L/2-.03),.18,0)});
+ gm(g,new THREE.BoxGeometry(L,.035,.035),walnut,0,.36,0);const n=Math.round(L/.035);for(let k=0;k<n;k++){const xx=-L/2+.03+k*(L-.06)/(n-1);gm(g,new THREE.BoxGeometry(.003,.003,.02),gold,xx,.345,.025);
+  if(k%2===0){const Lh=.12+(k%3)*.04;gline(g,[[xx,.345,.033],[xx-.012,.345-Lh,.034],[xx+.012,.345-Lh,.034],[xx,.345,.033]],k%4?0xC9A85A:0xD9D9D9);gm(g,new THREE.SphereGeometry(.008,8,6),M({color:jc[k%jc.length]}),xx,.345-Lh-.006,.034)}}}
+/* tall walnut slot tower for cuff bracelets */
+function slotTower(x,z,ry){const g=grp(x,CT,z,ry);const sT=ctex(128,512,(c,w,h)=>{c.fillStyle='#8A6440';c.fillRect(0,0,w,h);for(let r=0;r<30;r++)for(let q=0;q<4;q++){c.fillStyle='#4E3420';c.fillRect(10+q*29,40+r*15,22,6);c.fillStyle=['#C0392B','#E8A33D','#C0C0C0','#B8913A','#2C9FB0'][(r+q)%5];if((r*3+q)%4===0)c.fillRect(12+q*29,36+r*15,18,4)}});
+ gm(g,new THREE.BoxGeometry(.22,.1,.12),walnut,0,.05,0);gm(g,new THREE.BoxGeometry(.18,.78,.07),M({map:sT,roughness:.6}),0,.49,-.01)}
+/* placements: right counter faces the aisle (-x), left counter faces +x, island stands face the side aisles */
+velvetRolls(W-.25,.78,-PI/2);tBar(W-.24,1.3,-PI/2);bust(W-.25,1.84,-PI/2,false);pillowTray(W-.25,2.42,-PI/2);slotTower(W-.1,.2,-PI/2);
+bust(.2,1.18,PI/2,true);hookBar(.2,2.16,PI/2,.42);
 plane(2.5,1.0,M({map:rep(slatT,2.5,1.0)}),.004,1.5,1.65,PI/2);
 plane(.46,1.06,straw,.008,1.5,2.64,PI/2);plane(.38,.98,mirrorM,.012,1.5,2.64,PI/2);
 plane(1.0,.92,I('kolyeL',()=>kolyeT(1024,940)),.01,1.52,.92,PI/2);
@@ -248,6 +285,7 @@ box(.09,.035,.16,black,KX1-.1,KT+.058,KZ+.28);{const sc=plane(.07,.07,M({color:0
  cyl(.025,.025,.38,steel,cx,.26,cz,10);box(.46,.07,.46,chairM,cx,.48,cz);box(.06,.5,.42,chairM,cx-.22,.8,cz);
  [-1,1].forEach(sd=>{box(.24,.03,.05,chairM,cx,.66,cz+sd*.24);box(.03,.15,.03,steel,cx,.58,cz+sd*.24)})}
 /* wall shelves above the seller (left wall, front section) */
+for(let k=0;k<22;k++){const z=3.1+k*.055,L=.08+(k%4)*.03;box(.02,.004,.004,brass,.2,1.53,z);if(k%2===0){line([[.21,1.528,z],[.215,1.528-L,z-.01],[.215,1.528-L,z+.01],[.21,1.528,z]],k%4?0xC9A85A:0xD9D9D9);disc(.009,nazarM,.217,1.522-L,z,PI/2)}}
 [1.55,1.85,2.15].forEach((y,i)=>{box(.24,.03,1.25,wood,.12,y,3.675);
  if(i===0){[3.2,3.55,3.9,4.2].forEach(z=>{const d=disc(.1,nazarM,.1,y+.11,z,PI/2);d.rotation.z=.1})}
  else if(i===1){[3.2,3.53,3.86,4.18].forEach((z,k)=>{box(.18,.14,.22,straw,.12,y+.085,z)})}
@@ -314,6 +352,7 @@ capsule(IR+.02,IH,.12,white2,.74);box(.004,.003,IH*2,greigeD,IX+IR+.021,.8,IZ);b
 capsule(IR+.035,IH,.04,beige,CT-.04);
 capsule(IR+.005,IH,.004,ledM,.735);
 plane(.42,1.1,I('kelepce',()=>trayT(256,470,'kelepce')),IX,CT+.002,IZ-.1,0,-PI/2);
+[[-.13,0xC0C0C0],[0,0xC9A85A],[.13,0xC0C0C0]].forEach(([dx,c])=>ramp(IX+dx,IZ-.55,PI,c));
 const spiralB=cyl(.15,.15,.5,IT('spiral',spiralT),1.67,CT+.27,IZ+.42,32,true);cyl(.006,.006,.56,brass,1.67,CT+.3,IZ+.42,6);cyl(.1,.1,.01,brass,1.67,CT+.005,IZ+.42);
 const neck=[0xB8913A,0x2C9FB0,0xC93C4B,0xE8A33D,0x1E4FA8,0xFFFFFF,0x3F8F6F,0x2B2B2B];
 /* hanging necklace display: two brass rings Ø50 cm side by side over the island (like the ring chandeliers in the reference), 185 cm; necklaces all round */

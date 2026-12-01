@@ -584,8 +584,9 @@ function walkStep(now){const dt=Math.min(.05,(now-lastT)/1000||0);let moving=fal
  AV.g.position.copy(AV.pos);AV.g.rotation.y=yaw;
  const ns=!seated&&!sitAnim&&nearSeat();sitB.hidden=!(seated||ns);sitB.textContent=seated?'Kalk':(ns?'Otur · '+ns.n:'Otur');
  const eye=1.6-.4*AV.sit;
- if(view3){const fx=-Math.sin(yaw),fz=-Math.cos(yaw);let cx=AV.pos.x-fx*1.3,cz=AV.pos.z-fz*1.3;if(AV.pos.z<D){cx=Math.max(.15,Math.min(W-.15,cx));cz=Math.max(.15,Math.min(D-.12,cz))}
-  camera.position.set(cx,eye+.55,cz);camera.lookAt(AV.pos.x+fx*.6,eye-.15+Math.sin(pitch)*.8,AV.pos.z+fz*.6)}
+ if(view3){const fx=-Math.sin(yaw),fz=-Math.cos(yaw),tall=[[0,.5,4.35,D],[3.1,W,3.87,4.67]],inside=AV.pos.z<D;let cx=AV.pos.x,cz=AV.pos.z;
+  for(let d=.1;d<=1.25;d+=.05){const x=AV.pos.x-fx*d,z=AV.pos.z-fz*d;if(inside&&(x<.12||x>W-.12||z<.12||z>D-.1))break;if(!inside&&z<D+.1)break;if(tall.some(([a,b,c,e])=>x>a-.05&&x<b+.05&&z>c-.05&&z<e+.05))break;cx=x;cz=z}
+  camera.position.set(cx,eye+.5,cz);camera.lookAt(AV.pos.x+fx*.6,eye-.15+Math.sin(pitch)*.8,AV.pos.z+fz*.6)}
  else{camera.position.set(AV.pos.x,eye,AV.pos.z);camera.rotation.set(pitch,yaw,0,'YXZ')}}
 function tick(now){requestAnimationFrame(tick);
  if(tw){const k=Math.min(1,(now-tw.t0)/900),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;camera.position.lerpVectors(tw.p0,tw.p1,e);controls.target.lerpVectors(tw.t0v,tw.t1,e);if(k>=1)tw=null}

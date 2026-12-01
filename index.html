@@ -269,7 +269,7 @@ AC.tick=(now)=>{const s=now/1000;AC.flap.rotation.x=.35+Math.sin(s*.9)*.3;AC.led
  box(.94,.02,.06,M({color:0x6E7682,roughness:.5}),cx,cy-.093,cz+.04);[-1,1].forEach(s=>box(.012,.172,.202,M({color:0xBFC3C8}),cx+s*.5,cy,cz))}
 
 /* ---------- center: island 90, necklace bars, armchair ---------- */
-const IZ=1.95,IL=1.2,IX=1.67,IR=.25,IH=(IL-2*(IR+.035))/2;
+const IZ=2.05,IL=1.4,IX=1.67,IR=.25,IH=(IL-2*(IR+.035))/2;
 /* oval island like the references: fluted greige body (doors are fluted too, push-to-open), white band, beige tray top, warm LED under the lip */
 function capsule(r,half,h,mat,y){const s=new THREE.Shape();s.moveTo(-r,-half);s.lineTo(-r,half);s.absarc(0,half,r,PI,0,true);s.lineTo(r,-half);s.absarc(0,-half,r,0,PI,true);
  const m=add(new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:h,bevelEnabled:false,curveSegments:28}),mat));m.rotation.x=-PI/2;m.position.set(IX,y,IZ);return m}
@@ -282,23 +282,24 @@ capsule(IR-.03,IH,.05,greigeD,0);capsule(IR-.02,IH,.7,greige,.05);
 capsule(IR+.02,IH,.12,white2,.74);box(.004,.003,IH*2,greigeD,IX+IR+.021,.8,IZ);box(.004,.003,IH*2,greigeD,IX-IR-.021,.8,IZ);
 capsule(IR+.035,IH,.04,beige,CT-.04);
 capsule(IR+.005,IH,.004,ledM,.735);
-plane(.42,.92,I('kelepce',()=>trayT(256,470,'kelepce')),IX,CT+.002,IZ-.08,0,-PI/2);
+plane(.42,1.1,I('kelepce',()=>trayT(256,470,'kelepce')),IX,CT+.002,IZ-.1,0,-PI/2);
 const spiralB=cyl(.15,.15,.5,IT('spiral',spiralT),1.67,CT+.27,IZ+.42,32,true);cyl(.006,.006,.56,brass,1.67,CT+.3,IZ+.42,6);cyl(.1,.1,.01,brass,1.67,CT+.005,IZ+.42);
 const neck=[0xB8913A,0x2C9FB0,0xC93C4B,0xE8A33D,0x1E4FA8,0xFFFFFF,0x3F8F6F,0x2B2B2B];
 /* hanging necklace display: two brass rings Ø50 cm side by side over the island (like the ring chandeliers in the reference), 185 cm; necklaces all round */
-[-.3,.3].forEach((dz,ri)=>{const rz=IZ+dz,ry=1.85,rr=.25;const ring=add(new THREE.Mesh(new THREE.TorusGeometry(rr,.012,10,64),brass));ring.position.set(1.67,ry,rz);ring.rotation.x=PI/2;
+[-.36,.36].forEach((dz,ri)=>{const rz=IZ+dz,ry=1.85,rr=.25;const ring=add(new THREE.Mesh(new THREE.TorusGeometry(rr,.012,10,64),brass));ring.position.set(1.67,ry,rz);ring.rotation.x=PI/2;
  [0,1,2].forEach(k=>{const a=k*PI*2/3+.5;line([[1.67+rr*Math.cos(a),ry,rz+rr*Math.sin(a)],[1.67,H-.02,rz]],0xB9A27E)});cyl(.04,.04,.02,brass,1.67,H-.01,rz,16);
  const n=22;for(let i=0;i<n;i++){const a=i*PI*2/n,x=1.67+rr*Math.cos(a),z=rz+rr*Math.sin(a),L=.14+((i*7+ri*3)%4)*.045,c=neck[(i+ri)%neck.length],ox=-Math.sin(a)*.012,oz=Math.cos(a)*.012;
   line([[x,ry,z],[x+ox,ry-L,z+oz],[x+2*ox,ry,z+2*oz]],c);const s=add(new THREE.Mesh(new THREE.SphereGeometry(.011,8,8),M({color:c,roughness:.3})));s.position.set(x+ox,ry-L-.01,z+oz)}});
 function dreamcatcher(x,y,z,r){const t=add(new THREE.Mesh(new THREE.TorusGeometry(r,.008,8,40),M({color:0xA8844A})));t.position.set(x,y,z);line([[x,y+r,z],[x,H,z]],0x7A6A58);for(let a=0;a<8;a++)line([[x,y,z],[x+r*Math.cos(a*PI/4),y+r*Math.sin(a*PI/4),z]],0xD9D3C7);[-.6,0,.6].forEach(k=>{line([[x+k*r,y-r*.8,z],[x+k*r,y-r*2.2,z]],0x7A6A58);plane(.03,.1,M({color:0xFFFFFF,side:THREE.DoubleSide}),x+k*r,y-r*2.4,z)})}
 function nazarString(x,y0,z,L){line([[x,y0,z],[x,y0-L,z]],0x7E9BB0);for(let k=1;k<=4;k++){const d=disc(k===4?.05:.028,nazarM,x,y0-L*k/4,z);d.rotation.y=(k*1.3)%PI}}
-dreamcatcher(1.67,3.02,IZ,.12);nazarString(1.67,H,IZ-.62,.5);nazarString(1.67,H,IZ+.62,.42);
+dreamcatcher(1.67,3.02,IZ,.12);nazarString(1.67,H,IZ-.72,.5);nazarString(1.67,H,IZ+.72,.42);
 dreamcatcher(1.0,3.05,.75,.1);dreamcatcher(2.35,3.05,.75,.1);
-/* stool at the island's door end: as wide as the island (57 cm), light oak, navy cushion with zip cover */
-{const SX=1.67,SZ=2.78,SW=.57,SD=.38,oak=M({color:0xC9AE84,roughness:.55}),oakD=M({color:0xB3966B,roughness:.6}),cush=M({color:0x24396B,roughness:.95});
- box(SW,.035,SD,oak,SX,.4,SZ);[[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([a,c])=>box(.04,.39,.04,oak,SX+a*(SW/2-.035),.195,SZ+c*(SD/2-.035)));
- [-1,1].forEach(c=>box(SW-.1,.03,.02,oakD,SX,.12,SZ+c*(SD/2-.035)));box(.02,.03,SD-.1,oakD,SX-SW/2+.035,.12,SZ);box(.02,.03,SD-.1,oakD,SX+SW/2-.035,.12,SZ);
- const cu=box(SW-.02,.06,SD-.02,cush,SX,.448,SZ);box(SW-.03,.004,SD-.03,M({color:0x2F4A85,roughness:.95}),SX,.479,SZ)}
+/* square closed stool at the island's door end: 45 × 45 light-oak box (recessed plinth, framed panels), navy cushion with zip cover */
+{const SX=1.67,SZ=2.995,SW=.45,oak=M({color:0xC9AE84,roughness:.55}),oakD=M({color:0xB3966B,roughness:.6}),cush=M({color:0x24396B,roughness:.95});
+ box(SW-.04,.05,SW-.04,oakD,SX,.025,SZ);box(SW,.36,SW,oak,SX,.23,SZ);
+ [[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,c])=>{const w=SW-.08,pm=M({color:0xBFA275,roughness:.6});const p=box(c?w:.004,.26,a?w:.004,pm,SX+a*(SW/2+.002),.23,SZ+c*(SW/2+.002))});
+ box(SW+.01,.02,SW+.01,oakD,SX,.42,SZ);
+ box(SW-.01,.07,SW-.01,cush,SX,.465,SZ);box(SW-.02,.004,SW-.02,M({color:0x2F4A85,roughness:.95}),SX,.5,SZ)}
 
 /* ---------- lighting ---------- */
 const trackM=M({color:0x1b1b1b,roughness:.4});
@@ -309,7 +310,7 @@ scene.add(new THREE.AmbientLight(0xFFF1DD,.42));scene.add(new THREE.HemisphereLi
 function spot(x,z,tx,ty,tz,int=1.05){const s=new THREE.SpotLight(warm,int,6.5,.62,.55,1.2);s.position.set(x,2.96,z);s.target.position.set(tx,ty,tz);scene.add(s);scene.add(s.target);const h=cyl(.035,.045,.1,trackM,x,2.93,z,12);h.lookAt(tx,ty,tz);h.rotateX(PI/2)}
 spot(.7,1.2,0,1.5,1.2);spot(.7,2.3,0,1.4,2.4);spot(2.65,1.0,W,1.5,1.0);spot(2.65,2.1,W,1.5,2.1);spot(2.65,3.2,W,1.4,3.2);
 spot(1.15,.8,1.15,1.3,0);spot(2.2,.8,2.2,1.3,0);spot(2.65,1.6,1.67,.95,IZ,.9);spot(1.6,4.15,KCX,1.4,D,.9);
-[[.62,KZ],[1.67,2.78]].forEach(([x,z])=>{line([[x,H,z],[x,2.5,z]],0x7A6A58);const sh=add(new THREE.Mesh(new THREE.SphereGeometry(.18,24,16,0,PI*2,0,PI*.62),M({map:strawT,side:THREE.DoubleSide,emissive:0x6b4a1e,emissiveIntensity:.35})));sh.position.set(x,2.46,z);sh.rotation.x=PI;const pl=new THREE.PointLight(0xFFD49A,.55,3.2,1.5);pl.position.set(x,2.34,z);scene.add(pl)});
+[[.62,KZ],[1.67,2.99]].forEach(([x,z])=>{line([[x,H,z],[x,2.5,z]],0x7A6A58);const sh=add(new THREE.Mesh(new THREE.SphereGeometry(.18,24,16,0,PI*2,0,PI*.62),M({map:strawT,side:THREE.DoubleSide,emissive:0x6b4a1e,emissiveIntensity:.35})));sh.position.set(x,2.46,z);sh.rotation.x=PI;const pl=new THREE.PointLight(0xFFD49A,.55,3.2,1.5);pl.position.set(x,2.34,z);scene.add(pl)});
 
 /* ---------- outside ---------- */
 wood=M({color:0x9A6B40,roughness:.7});woodD=M({color:0x6B4A2E,roughness:.7});doorT=doorTW;slatT=slatTW;
@@ -403,7 +404,7 @@ const views=[
  {id:'dip',name:'Nazar duvarı',p:[1.68,1.5,3.1],t:[1.68,1.5,0],cap:['Dip duvar','90 cm dolaplı tezgâh; nazarlar doğrudan lacivert duvara asılı, 100–200 cm; tabaklar ve “Kalipso” üstte.']},
  {id:'sag',name:'Sağ duvar',p:[1.05,1.5,2.2],t:[3.35,1.3,2.1],cap:['Sağ duvar','Tezgâh 90 cm; panel 100–200 cm: kolye, küpe, bileklik. Kapaklarda magnetler.']},
  {id:'sol',name:'Sol duvar + kasa',p:[2.4,1.6,2.2],t:[0,1.3,3.5],cap:['Sol duvar ve kasa','Kasa 100 cm, tezgâha bağlı; laptop, POS, 3 çekmece. Kasanın sağında 50 cm kapalı köşe dolabı: altta mini buzdolabı, üstte kahve makinesi kapaklar ardında.']},
- {id:'ada',name:'Orta ada',p:[2.7,1.8,3.0],t:[1.67,1.2,1.5],cap:['Orta ada','Oval ada 120 × 57 × 90 cm (dip tarafı 90 cm geçiş, yanlarda ~95 cm): bej-gri oluklu gövde (oluklu kapaklar, altı dolap), beyaz bant, bej tepsi üstü, altında sıcak LED; tavandan iki pirinç kolyelik halkası Ø50, 185 cm’de; döner küpe standı kapıya bakan uçta. Adanın kapı ucunda adayla aynı genişlikte (57 cm) açık meşe tabure, lacivert minderli.']},
+ {id:'ada',name:'Orta ada',p:[2.7,1.8,3.0],t:[1.67,1.2,1.5],cap:['Orta ada','Oval ada 140 × 57 × 90 cm (dip tarafı 90 cm geçiş, yanlarda ~95 cm, kasanın önü açık): bej-gri oluklu gövde (oluklu kapaklar, altı dolap), beyaz bant, bej tepsi üstü, altında sıcak LED; tavandan iki pirinç kolyelik halkası Ø50, 185 cm’de; döner küpe standı kapıya bakan uçta. Adanın kapı ucunda 45 × 45 kare, etrafı kapalı meşe tabure, üstünde lacivert minder.']},
  {id:'on',name:'Ön duvar',p:[1.5,1.45,1.8],t:[1.6,1.3,D],cap:['Ön duvar (içeriden)','Köşede 50 cm kapalı dolap (altta mini buzdolabı, kapaklar ardında kahve makinesi); pencere 70 + kasa, kolon 65, kapı yerine elektrikli kepenk (95 + kasa), girişin üstünde klimanın altında 100 cm hava perdesi; kapının arkasındaki eski ölü alanda 25 cm’lik dar raf; pencere önünde 65 cm vitrin masası; üstte süs rafı; Kalipso kolonu.']},
  {id:'giris',name:'Giriş',p:[2.2,1.55,2.75],t:[2.6,1.75,D],cap:['Giriş (içeriden)','Kepenkli giriş; üstte hava perdesi, onun üstünde klima soğutmada: ekranda 18–20 °C, kanat sallanıyor, serin hava aşağı iniyor. Sağda kapının arkasındaki dar raf.']},
  {id:'disari',name:'Dışarıdan',p:[2.6,1.7,9.4],t:[2.4,1.2,D],cap:['Sokaktan','Vitrinin solunda kahve masası ve 2 sandalye, pencere önünde sergi rafı; dükkânın ve dış tezgâhın üstünde birer tente, duvarla birleştikleri yerde yağmur pervazı; ahşap kapı yerine elektrikli kepenk; motor kutusu ahşap çıtayla kaplı, üstünde KALİPSO harfleri; vitrin, dış vitrin, sehpa, karo eşik; sağda dış tezgâh.']},

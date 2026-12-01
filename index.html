@@ -348,7 +348,20 @@ plane(16,9,M({color:0xB9B2A6}),W/2+1.5,0,D+4.5,0,-PI/2);
 cyl(.17,.13,.45,M({color:0xC96F4A}),-.75,.225,fz+.25);for(let k=0;k<6;k++){const s=add(new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),M({color:[0x4E7D46,0x6E9B57,0x3C6B3A][k%3]})));s.position.set(-.75+Math.cos(k)*.1,.55+(k%3)*.12,fz+.25+Math.sin(k)*.1)}
 {const bx=.35,bz=fz+.75,blk=M({color:0x22314F,roughness:.5});cyl(.3,.3,.03,M({color:0xEDE6D9,roughness:.4}),bx,.74,bz,28);cyl(.03,.03,.72,blk,bx,.37,bz,10);cyl(.2,.2,.02,blk,bx,.01,bz,20);
  cyl(.05,.045,.09,M({color:0xFFFFFF}),bx-.08,.8,bz-.05,14);cyl(.05,.045,.09,M({color:0xFFFFFF}),bx+.1,.8,bz+.06,14);
- [[-1,PI/2],[1,-PI/2]].forEach(([sd,ry])=>{const cx=bx+sd*.5;box(.4,.03,.4,M({color:0x9A6B40}),cx,.45,bz);const bk=box(.03,.38,.38,blk,cx+sd*.19,.66,bz);[[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([a,c])=>box(.025,.45,.025,blk,cx+a*.17,.225,bz+c*.17))})}
+ [[-1,PI/2],[1,-PI/2]].forEach(([sd,ry])=>{const cx=bx+sd*.5;box(.4,.03,.4,M({color:0x9A6B40}),cx,.45,bz);const bk=box(.03,.38,.38,blk,cx+sd*.19,.66,bz);[[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([a,c])=>box(.025,.45,.025,blk,cx+a*.17,.225,bz+c*.17))})
+ /* cushions striped like the awning, a saucer + small white vase with flowers, a nazar coaster */
+ const cuT=ctex(128,128,(g)=>{for(let i=0;i<8;i++){g.fillStyle=i%2?'#F3EBDD':'#1F3B73';g.fillRect(i*16,0,16,128)}g.strokeStyle='#E9DFC6';g.lineWidth=6;g.strokeRect(3,3,122,122)}),cuM=M({map:cuT,roughness:.95}),cuS=M({color:0xF3EBDD,roughness:.95});
+ [-1,1].forEach(sd=>{const cx=bx+sd*.5;const c=box(.38,.055,.38,[cuS,cuS,cuM,cuS,cuS,cuS],cx,.49,bz);
+  const b=box(.06,.3,.34,[cuM,cuM,cuS,cuS,cuS,cuS],cx+sd*.15,.68,bz);b.rotation.z=sd*.1;
+  [-1,1].forEach(k=>box(.012,.06,.012,M({color:0xE9DFC6}),cx+sd*.17,.44,bz+k*.17))});
+ cyl(.075,.07,.012,M({color:0xFFFFFF}),bx+.03,.762,bz-.13,24);
+ const vz=bx+.03,vzz=bz-.13;cyl(.03,.042,.1,M({color:0xFAFAF7,roughness:.25}),vz,.818,vzz,20);cyl(.043,.043,.012,M({color:0x1F3B73}),vz,.8,vzz,20);cyl(.018,.03,.03,M({color:0xFAFAF7,roughness:.25}),vz,.882,vzz,16);
+ const fl=[[0,.17,0,0xFFFFFF],[.035,.15,.02,0xF4A7B9],[-.03,.16,-.015,0xFFFFFF],[.015,.19,-.03,0xF6D26B],[-.02,.14,.035,0xB9A3E3]];
+ fl.forEach(([dx,h,dz,c])=>{line([[vz,.89,vzz],[vz+dx,.89+h,vzz+dz]],0x4E7D46);const f=add(new THREE.Mesh(new THREE.SphereGeometry(.022,10,8),M({color:c,roughness:.7})));f.position.set(vz+dx,.89+h,vzz+dz);
+  const ctr=add(new THREE.Mesh(new THREE.SphereGeometry(.009,8,6),M({color:0xE8A33D})));ctr.position.set(vz+dx,.89+h+.016,vzz+dz)});
+ [[.025,.06,.01],[-.03,.05,-.02]].forEach(([dx,h,dz])=>{const lf=add(new THREE.Mesh(new THREE.SphereGeometry(.02,8,6),M({color:0x6E9B57})));lf.scale.set(1,.4,.6);lf.position.set(vz+dx,.89+h,vzz+dz)});
+ [[bx-.08,bz-.05],[bx+.1,bz+.06]].forEach(([x,z])=>{disc(.045,nazarM,x,.757,z,0,-PI/2)});
+}
 for(let x=.1;x<W;x+=.26)if(x<SBX0-.05||x>SBX1+.05)nazarString(x,2.5,fz+.84,.18);
 
 /* exterior right wall: outdoor stall like the reference — louvred cabinet, three crested peg panels (side ones are lockable doors), scalloped eave, wicker lamps */

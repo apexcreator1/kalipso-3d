@@ -28,6 +28,10 @@ html,body{margin:0;height:100%;background:#141d30;color:var(--ink);font:15px/1.5
 .views button{scroll-snap-align:start;flex:none;min-height:44px;padding:0 14px;border-radius:10px;border:0;background:transparent;color:#E6ECF7;font:500 14px Inter,sans-serif;cursor:pointer;white-space:nowrap}
 .views button[aria-pressed=true]{background:#F5F1EA;color:#1F3B73}
 .views button:focus-visible{outline:2px solid #8FE6F2;outline-offset:2px}
+.bar{gap:8px;align-items:center}
+.shut{flex:none;min-height:56px;padding:0 16px;border-radius:14px;border:0;background:var(--panel);color:#E6ECF7;font:500 14px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.shut[aria-pressed=true]{background:#F5F1EA;color:#1F3B73}
+.shut:focus-visible{outline:2px solid #8FE6F2;outline-offset:2px}
 .hint{position:fixed;right:16px;bottom:78px;font-size:12.5px;color:#AEB9CF;background:var(--panel);padding:6px 10px;border-radius:8px}
 .load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font:600 20px Fraunces,serif;color:#F5F1EA;background:#141d30;transition:opacity .6s}
 @media(max-width:640px){.top{flex-direction:column}.cap{max-width:none}.brand h1{font-size:22px}.hint{display:none}}
@@ -37,10 +41,10 @@ html,body{margin:0;height:100%;background:#141d30;color:var(--ink);font:15px/1.5
 <body>
 <div id="stage" aria-label="Kalipso dükkânının etkileşimli 3D modeli" role="img"></div>
 <div class="top">
-  <div class="brand"><h1>Kalipso · 3D</h1><p>335 × 480 cm, tavan 350 cm. Kapı 95 × 200, pencere 70 × 135. Tezgâhlar 90 cm, ürün bandı 100–190 cm.</p></div>
+  <div class="brand"><h1>Kalipso · 3D</h1><p>335 × 480 cm, tavan 350 cm. Elektrikli kepenk 95 × 200, pencere 70 × 135. Tezgâhlar 90 cm, ürün bandı 100–190 cm.</p></div>
   <div class="cap" id="cap" aria-live="polite"><b>Kapıdan bakış</b>İçeri giren müşterinin ilk gördüğü sahne.</div>
 </div>
-<div class="bar"><div class="views" id="views" role="toolbar" aria-label="Görünümler"></div></div>
+<div class="bar"><div class="views" id="views" role="toolbar" aria-label="Görünümler"></div><button type="button" class="shut" id="shut" aria-pressed="false">Kepengi kapat</button></div>
 <div class="hint">Sürükle: döndür · iki parmak / tekerlek: yakınlaş</div>
 <div class="load" id="load">Kalipso yükleniyor…</div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
@@ -176,8 +180,11 @@ plane(1.08,.92,I('kolyeR',()=>kolyeT(1024,880)),W-.01,1.52,.97,-PI/2);
 plane(1.08,.9,I('kupeR',()=>kupeT(1024,840)),W-.01,1.5,2.1,-PI/2);
 plane(1.08,.92,I('rulo',()=>ruloT(800,680,5)),W-.01,1.5,3.23,-PI/2);
 [['KOLYE · NECKLACES',.97],['KÜPE · EARRINGS',2.1],['BİLEKLİK · BRACELETS',3.23]].forEach(([t,z])=>plane(1.05,.12,B({map:textTex(512,64,'#1F3B73',[[t,'600 30px Inter, sans-serif','#F5F1EA',34]])}),W-.012,2.08,z,-PI/2));
-{const leaf=box(.05,DTOP,.95,dark,DOOR1-.03,DTOP/2,D-.5)}
-cyl(.06,.06,.4,M({color:0xC8312F}),W-.08,.45,4.05);
+/* old door dead zone (kepenk now): narrow 25 cm unit on the right wall — closed base, three open shelves */
+{const tz=4.27,tl=.8,tx=W-.125;box(.25,CT,tl,wood,tx,CT/2,tz);[0,1].forEach(i=>plane(tl/2-.03,CT-.1,M({map:doorT}),W-.251,CT/2,tz-tl/4+i*tl/2,-PI/2));box(.27,.03,tl+.02,woodD,tx,CT+.015,tz);
+ box(.02,1.1,tl,wood,W-.01,CT+.55,tz);[1.25,1.6,1.95].forEach((y,i)=>{box(.25,.025,tl,wood,tx,y,tz);[-.25,0,.25].forEach((dz,k)=>{if((i+k)%2===0)disc(.075,nazarM,W-.06,y+.09,tz+dz,-PI/2);else box(.14,.12,.14,straw,tx+.02,y+.072,tz+dz)})});
+ [-.22,.22].forEach(dz=>cyl(.08,.065,.09,straw,tx,CT+.06,tz+dz,14))}
+cyl(.06,.06,.4,M({color:0xC8312F}),W-.08,.2,4.73);
 for(let z=.35;z<4.6;z+=.47){const r=.12+((z*7)%3)*.03;disc(r,straw,W-.012,2.6,z,-PI/2);if(((z*10)|0)%2===0)disc(r*.55,mirrorM,W-.016,2.6,z,-PI/2)}
 garland(.2,D-.2,3.44,W-.02,'z');
 
@@ -274,8 +281,23 @@ const facade=new THREE.Group();scene.add(facade);G=facade;
 const fz=D+.002;
 FRONT.forEach(a=>fw(...a,M({color:0xFBF8F2}),fz,0));
 const wfm=M({color:0x6E8597});box(WW+2*WF,WF,.06,wfm,WCX,WTOP+WF/2,fz+.03);box(WW+2*WF,.05,.06,wfm,WCX,SILL-.025,fz+.03);[WIN0-WF/2,WIN1+WF/2].forEach(x=>box(WF,WTOP-SILL,.06,wfm,x,(SILL+WTOP)/2,fz+.03));
-box(DOOR1-DOOR0+2*DF,.1,.12,M({color:0x8FB4D9}),(DOOR0+DOOR1)/2,DTOP+.05,fz+.06);box(DF,DTOP,.12,M({color:0x8FB4D9}),DOOR0-DF/2,DTOP/2,fz+.06);box(DF,DTOP,.12,M({color:0x8FB4D9}),DOOR1+DF/2,DTOP/2,fz+.06);
-plane(1.6,.4,B({map:textTex(640,160,'#9A6B40',[['KALİPSO','600 84px Fraunces, Georgia, serif','#F5F1EA',70],['HANDMADE JEWELRY · EVIL EYE · MAGNETS','500 22px Inter, sans-serif','#F3E6CF',134]])}),2.55,2.27,fz+.03);
+/* electric roller shutter: white aluminium rails, curtain rolls into the motor box; box clad in wood slats with KALİPSO letters */
+const SBX0=DOOR0-DF-.05,SBX1=DOOR1+DF+.05,KBX=(SBX0+SBX1)/2,KBW=SBX1-SBX0,KB0=DTOP,KB1=2.58,KBD=.32;
+const alu=M({color:0xECEBE6,metalness:.35,roughness:.45});
+[DOOR0-.035,DOOR1+.035].forEach(x=>box(.07,DTOP,.1,alu,x,DTOP/2,fz+.05));
+const kslat=ctex(256,256,(g)=>{g.fillStyle='#A9794A';g.fillRect(0,0,256,256);for(let y=0;y<256;y+=32){g.fillStyle='#5E3F24';g.fillRect(0,y,256,5);g.fillStyle='rgba(255,230,190,.10)';g.fillRect(0,y+5,256,3);for(let x=0;x<256;x+=3){g.fillStyle=`rgba(80,50,25,${(((x*7+y)%11)/110).toFixed(3)})`;g.fillRect(x,y+8,2,22)}}},true);
+const kbM=M({map:rep(kslat,KBW*1.2,(KB1-KB0)*2.6)});
+box(KBW,KB1-KB0,KBD,kbM,KBX,(KB0+KB1)/2,fz+KBD/2);
+box(KBW+.03,.025,KBD+.03,M({color:0x3E2A18}),KBX,KB1+.012,fz+KBD/2);
+const letT=ctex(1024,200,(g,w,h)=>{g.clearRect(0,0,w,h);g.font='600 150px Fraunces, Georgia, serif';g.textAlign='center';g.textBaseline='middle';g.shadowColor='rgba(255,236,190,.95)';g.shadowBlur=26;g.fillStyle='#FFF6E4';g.fillText('KALİPSO',w/2+40,h/2+8);g.shadowBlur=0;g.fillText('KALİPSO',w/2+40,h/2+8);
+ g.beginPath();g.arc(95,h/2,62,0,PI*2);g.fillStyle='#1F3B73';g.fill();g.beginPath();g.arc(95,h/2,44,0,PI*2);g.fillStyle='#F5F1EA';g.fill();g.beginPath();g.arc(95,h/2,30,0,PI*2);g.fillStyle='#2C9FB0';g.fill();g.beginPath();g.arc(95,h/2,15,0,PI*2);g.fillStyle='#10182A';g.fill()});
+plane(KBW-.12,(KBW-.12)*200/1024,B({map:letT,transparent:true}),KBX,(KB0+KB1)/2+.01,fz+KBD+.004);
+const shT=ctex(128,256,(g)=>{g.fillStyle='#F1F0EC';g.fillRect(0,0,128,256);for(let y=0;y<256;y+=16){g.fillStyle='#C9C8C2';g.fillRect(0,y,128,2);g.fillStyle='rgba(255,255,255,.7)';g.fillRect(0,y+3,128,2)}},true);
+const shTex=rep(shT,1,DTOP/.077/16);
+const shutter=plane(DOOR1-DOOR0+.04,DTOP,M({map:shTex,metalness:.2,roughness:.5}),(DOOR0+DOOR1)/2,DTOP/2,fz+.045);
+const shBar=box(DOOR1-DOOR0+.04,.04,.06,alu,(DOOR0+DOOR1)/2,DTOP-.02,fz+.05);
+let shutK=0,shutTo=0;function setShutter(k){shutK=k;const h=Math.max(.001,DTOP*k);shutter.scale.y=h/DTOP;shutter.position.y=DTOP-h/2;shTex.repeat.y=h/.077/16;shutter.visible=k>.005;shBar.position.y=DTOP-h+.02}
+setShutter(0);
 const awT=ctex(256,64,(g)=>{for(let i=0;i<16;i++){g.fillStyle=i%2?'#E9DFC6':'#1F3B73';g.fillRect(i*16,0,16,64)}});
 plane(W+.3,.7,M({map:awT,side:THREE.DoubleSide}),W/2,3.12,fz+.32,0,-PI/2+.55);
 const metal=M({color:0xA7ADB4,metalness:.75,roughness:.35,side:THREE.DoubleSide});
@@ -325,7 +347,7 @@ const views=[
  {id:'sol',name:'Sol duvar + kasa',p:[2.4,1.6,2.2],t:[0,1.3,3.5],cap:['Sol duvar ve kasa','Kasa 100 cm, tezgâha bağlı; laptop, POS, 3 çekmece. Kasanın sağında 50 cm kapalı köşe dolabı: altta mini buzdolabı, üstte kahve makinesi kapaklar ardında.']},
  {id:'ada',name:'Orta ada',p:[2.7,1.8,3.0],t:[1.67,1.2,1.5],cap:['Orta ada','90 × 50 × 90 cm, altı kapaklı dolap; kolyelik çıtaları 185 ve 150 cm’de; döner küpe standı.']},
  {id:'on',name:'Ön duvar',p:[1.5,1.45,1.8],t:[1.6,1.3,D],cap:['Ön duvar (içeriden)','Köşede 50 cm kapalı dolap (altta mini buzdolabı, kapaklar ardında kahve makinesi); pencere 70 + kasa, kolon 65, kapı 95 + kasa; pencere önünde 60 cm vitrin masası; üstte süs rafı; Kalipso kolonu.']},
- {id:'disari',name:'Dışarıdan',p:[2.6,1.7,9.4],t:[2.4,1.2,D],cap:['Sokaktan','Vitrinin solunda kahve masası ve 2 sandalye, pencere önünde sergi rafı; dükkânın ve dış tezgâhın üstünde birer tente, duvarla birleştikleri yerde yağmur pervazı; tabela, vitrin, dış vitrin, sehpa, karo eşik; sağda dış tezgâh.']},
+ {id:'disari',name:'Dışarıdan',p:[2.6,1.7,9.4],t:[2.4,1.2,D],cap:['Sokaktan','Vitrinin solunda kahve masası ve 2 sandalye, pencere önünde sergi rafı; dükkânın ve dış tezgâhın üstünde birer tente, duvarla birleştikleri yerde yağmur pervazı; ahşap kapı yerine elektrikli kepenk; motor kutusu ahşap çıtayla kaplı, üstünde KALİPSO harfleri; vitrin, dış vitrin, sehpa, karo eşik; sağda dış tezgâh.']},
  {id:'dissag',name:'Dış tezgâh',p:[5.0,1.6,7.9],t:[5.0,1.35,D],cap:['Kapının sağındaki dış duvar','90 cm tezgâh, kapaklarında magnetler; duvarda üç pano (ortada dalgalı tepelik, yanlarda ince çerçeve); tentenin altında hasır lambalar.']},
  {id:'kus',name:'Kuşbakışı',p:[2.6,8.5,6.4],t:[2.4,0,2.6],cap:['Kuşbakışı','Tüm yerleşim yukarıdan; sürükleyerek çevir.']},
 ];
@@ -336,6 +358,7 @@ function go(id,instant){const v=views.find(x=>x.id===id)||views[0];bar.querySele
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
  if(instant||reduce){camera.position.set(...v.p);controls.target.set(...v.t);controls.update();tw=null}else tw={t0:performance.now(),p0:camera.position.clone(),t0v:controls.target.clone(),p1:new THREE.Vector3(...v.p),t1:new THREE.Vector3(...v.t)};
  try{history.replaceState(null,'','#'+v.id)}catch(e){}}
+const shutB=document.getElementById('shut');shutB.addEventListener('click',()=>{shutTo=shutTo?0:1;shutB.setAttribute('aria-pressed',!!shutTo);shutB.textContent=shutTo?'Kepengi aç':'Kepengi kapat';if(matchMedia('(prefers-reduced-motion: reduce)').matches)setShutter(shutTo);if(shutTo&&camera.position.z<D)go('disari')});
 bar.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.id)});
 addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const i=views.findIndex(v=>bar.querySelector('[aria-pressed=true]')?.dataset.id===v.id);const n=(i+(e.key==='ArrowRight'?1:-1)+views.length)%views.length;go(views[n].id);bar.querySelector(`[data-id=${views[n].id}]`).scrollIntoView({inline:'nearest',block:'nearest'})});
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<640?72:62;camera.updateProjectionMatrix()}
@@ -343,6 +366,7 @@ new ResizeObserver(resize).observe(stage);resize();
 go((location.hash||'').slice(1)||'kapi',true);
 function tick(now){requestAnimationFrame(tick);
  if(tw){const k=Math.min(1,(now-tw.t0)/900),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;camera.position.lerpVectors(tw.p0,tw.p1,e);controls.target.lerpVectors(tw.t0v,tw.t1,e);if(k>=1)tw=null}
+ if(shutK!==shutTo){const s=.012;setShutter(Math.abs(shutTo-shutK)<s?shutTo:shutK+Math.sign(shutTo-shutK)*s)}
  spiralA.rotation.y+=.004;spiralB.rotation.y+=.004;
  facade.visible=camera.position.y<4.6||camera.position.z<D;
  controls.update();renderer.render(scene,camera)}

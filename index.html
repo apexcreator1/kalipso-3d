@@ -183,7 +183,30 @@ plane(RL,1.0,M({map:rep(slatT,RL,1.0)}),W-.004,1.5,RZ,-PI/2);
 plane(1.08,.92,I('kolyeR',()=>kolyeT(1024,880)),W-.01,1.52,.97,-PI/2);
 plane(1.08,.9,I('kupeR',()=>kupeT(1024,840)),W-.01,1.5,2.1,-PI/2);
 plane(1.08,.92,I('rulo',()=>ruloT(800,680,5)),W-.01,1.5,3.23,-PI/2);
-[['KOLYE · NECKLACES',.97],['KÜPE · EARRINGS',2.1],['BİLEKLİK · BRACELETS',3.23]].forEach(([t,z])=>plane(1.05,.12,B({map:textTex(512,64,'#1F3B73',[[t,'600 30px Inter, sans-serif','#F5F1EA',34]])}),W-.012,2.08,z,-PI/2));
+/* no category labels: decor band above the panels instead — hand-carved wooden masks, vintage model cars on a small oak shelf, wall dreamcatchers */
+function maskT(kind){return ctex(256,384,(g,w,h)=>{g.clearRect(0,0,w,h);const gr=g.createLinearGradient(0,0,w,0);gr.addColorStop(0,'#6B4426');gr.addColorStop(.5,'#A8743F');gr.addColorStop(1,'#6B4426');g.fillStyle=gr;
+ g.beginPath();if(kind===0)g.ellipse(128,196,92,178,0,0,7);else{g.moveTo(128,14);g.bezierCurveTo(250,40,236,250,128,372);g.bezierCurveTo(20,250,6,40,128,14)}g.fill();
+ g.strokeStyle='rgba(60,35,18,.55)';g.lineWidth=3;for(let i=0;i<7;i++){g.beginPath();g.moveTo(70+i*19,40);g.quadraticCurveTo(64+i*20,200,74+i*18,350);g.stroke()}
+ g.fillStyle='#2A1A0E';[[86,150],[170,150]].forEach(([x,y])=>{g.beginPath();g.ellipse(x,y,26,11,kind?.25*(x<128?-1:1):0,0,7);g.fill()});
+ g.fillStyle='#8A5A30';g.beginPath();g.moveTo(128,160);g.lineTo(110,252);g.lineTo(146,252);g.closePath();g.fill();
+ g.fillStyle='#2A1A0E';g.beginPath();g.ellipse(128,300,kind?22:34,kind?16:10,0,0,7);g.fill();
+ g.fillStyle=kind?'#E9E2D4':'#C0392B';for(let i=0;i<5;i++){g.beginPath();g.arc(70+i*29,96,5,0,7);g.fill()}
+ g.strokeStyle=kind?'#2C9FB0':'#E9E2D4';g.lineWidth=5;g.beginPath();g.moveTo(80,200);g.lineTo(100,214);g.moveTo(176,200);g.lineTo(156,214);g.stroke()})}
+const maskM=[0,1].map(k=>M({map:maskT(k),transparent:true,alphaTest:.2,roughness:.6}));
+function wallMask(k,x,y,z,ry){plane(.21,.32,maskM[k],x,y,z,ry)}
+function car(x,y,z,col,ry){const gp=new THREE.Group();const bm=M({color:col,roughness:.35,metalness:.2}),ch=M({color:0xD9DCE0,metalness:.8,roughness:.25}),tyre=M({color:0x1B1B1B});
+ const b=new THREE.Mesh(new THREE.BoxGeometry(.15,.032,.062),bm);b.position.y=.03;gp.add(b);const c=new THREE.Mesh(new THREE.BoxGeometry(.075,.03,.056),bm);c.position.set(-.008,.06,0);gp.add(c);
+ const wdw=new THREE.Mesh(new THREE.BoxGeometry(.077,.018,.058),M({color:0xBFD6E3,roughness:.1}));wdw.position.set(-.008,.062,0);gp.add(wdw);
+ [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([a,c2])=>{const wh=new THREE.Mesh(new THREE.CylinderGeometry(.016,.016,.012,14),tyre);wh.rotation.x=PI/2;wh.position.set(a*.048,.016,c2*.031);gp.add(wh)});
+ [-1,1].forEach(a=>{const bp=new THREE.Mesh(new THREE.BoxGeometry(.006,.008,.064),ch);bp.position.set(a*.077,.022,0);gp.add(bp)});
+ gp.position.set(x,y,z);gp.rotation.y=ry;scene.add(gp);return gp}
+function wallDream(x,y,z,r,ry){const g2=new THREE.Group();const tor=new THREE.Mesh(new THREE.TorusGeometry(r,.007,8,40),M({color:0xA8844A}));g2.add(tor);
+ for(let a=0;a<8;a++){const l=new THREE.Mesh(new THREE.BoxGeometry(.002,r,.002),M({color:0xD9D3C7}));l.position.set(Math.cos(a*PI/4)*r/2,Math.sin(a*PI/4)*r/2,0);l.rotation.z=a*PI/4+PI/2;g2.add(l)}
+ [-.6,0,.6].forEach(k=>{const s=new THREE.Mesh(new THREE.BoxGeometry(.002,r*1.2,.002),M({color:0x7A6A58}));s.position.set(k*r,-r*1.4,0);g2.add(s);const f=new THREE.Mesh(new THREE.PlaneGeometry(.026,.085),M({color:[0xFFFFFF,0x2C9FB0,0xC9A274][(k+1)*1.7|0],side:THREE.DoubleSide}));f.position.set(k*r,-r*2.15,0);g2.add(f)});
+ g2.position.set(x,y,z);g2.rotation.y=ry;scene.add(g2)}
+wallMask(0,W-.012,2.2,.97,-PI/2);
+box(.12,.02,.62,woodD,W-.06,2.07,2.1);[[1.9,0xC0392B],[2.1,0x8FD3C8],[2.3,0xF2D27B]].forEach(([z,c])=>car(W-.065,2.08,z,c,PI/2));
+wallDream(W-.02,2.27,3.23,.1,-PI/2);
 /* old door dead zone (kepenk now): narrow 25 cm unit on the right wall — closed base, three open shelves */
 {const tz=4.27,tl=.8,tx=W-.125;box(.25,CT,tl,wood,tx,CT/2,tz);[0,1].forEach(i=>plane(tl/2-.03,CT-.1,M({map:doorT}),W-.251,CT/2,tz-tl/4+i*tl/2,-PI/2));box(.27,.03,tl+.02,woodD,tx,CT+.015,tz);
  box(.02,1.1,tl,wood,W-.01,CT+.55,tz);[1.25,1.6,1.95].forEach((y,i)=>{box(.25,.025,tl,wood,tx,y,tz);[-.25,0,.25].forEach((dz,k)=>{if((i+k)%2===0)disc(.075,nazarM,W-.06,y+.09,tz+dz,-PI/2);else box(.14,.12,.14,straw,tx+.02,y+.072,tz+dz)})});
@@ -204,6 +227,7 @@ plane(.46,1.06,straw,.008,1.5,2.64,PI/2);plane(.38,.98,mirrorM,.012,1.5,2.64,PI/
 plane(1.0,.92,I('kolyeL',()=>kolyeT(1024,940)),.01,1.52,.92,PI/2);
 plane(.95,.56,I('kupeL',()=>kupeT(1024,600)),.01,1.68,1.92,PI/2);
 plane(.95,.32,I('deri',()=>deriT(1024,345)),.01,1.2,1.92,PI/2);
+wallMask(1,.012,2.2,.75,PI/2);box(.12,.02,.48,woodD,.06,2.07,1.4);[[1.3,0x1F3B73],[1.5,0xE8E2D2]].forEach(([z,c])=>car(.065,2.08,z,c,-PI/2));wallMask(0,.012,2.2,2.05,PI/2);wallDream(.02,2.27,2.64,.09,PI/2);
 /* kasa: joined to the left counter on the back end (closed), raised to 100 cm, entry from the window side; seller desk 75 cm */
 const KT=1.0,KZ0=2.92,KZ1=3.80,KZ=(KZ0+KZ1)/2,KL=KZ1-KZ0,KX0=.55,KX1=1.0;
 box(.22,KT,KL,wood,KX1-.11,KT/2,KZ);plane(KL-.04,KT-.06,M({map:shelvesTex()}),KX1+.001,KT/2,KZ,PI/2);
@@ -322,7 +346,7 @@ const fz=D+.002;
 FRONT.forEach(a=>fw(...a,M({color:0xFBF8F2}),fz,0));
 const wfm=M({color:0x6E8597});box(WW+2*WF,WF,.06,wfm,WCX,WTOP+WF/2,fz+.03);box(WW+2*WF,.05,.06,wfm,WCX,SILL-.025,fz+.03);[WIN0-WF/2,WIN1+WF/2].forEach(x=>box(WF,WTOP-SILL,.06,wfm,x,(SILL+WTOP)/2,fz+.03));
 /* electric roller shutter: white aluminium rails, curtain rolls into the motor box; box clad in wood slats with KALİPSO letters */
-const SBX0=DOOR0-DF-.05,SBX1=DOOR1+DF+.05,KBX=(SBX0+SBX1)/2,KBW=SBX1-SBX0,KB0=DTOP,KB1=2.58,KBD=.32;
+const SBX0=DOOR0-DF-.05,SBX1=DOOR1+DF+.05,KBX=(SBX0+SBX1)/2,KBW=SBX1-SBX0,KB0=DTOP,KB1=2.36,KBD=.3;
 const alu=M({color:0xECEBE6,metalness:.35,roughness:.45});
 [DOOR0-.035,DOOR1+.035].forEach(x=>box(.07,DTOP,.1,alu,x,DTOP/2,fz+.05));
 const kslat=ctex(256,256,(g)=>{g.fillStyle='#A9794A';g.fillRect(0,0,256,256);for(let y=0;y<256;y+=32){g.fillStyle='#5E3F24';g.fillRect(0,y,256,5);g.fillStyle='rgba(255,230,190,.10)';g.fillRect(0,y+5,256,3);for(let x=0;x<256;x+=3){g.fillStyle=`rgba(80,50,25,${(((x*7+y)%11)/110).toFixed(3)})`;g.fillRect(x,y+8,2,22)}}},true);
@@ -331,7 +355,7 @@ box(KBW,KB1-KB0,KBD,kbM,KBX,(KB0+KB1)/2,fz+KBD/2);
 box(KBW+.03,.025,KBD+.03,M({color:0x3E2A18}),KBX,KB1+.012,fz+KBD/2);
 const letT=ctex(1024,200,(g,w,h)=>{g.clearRect(0,0,w,h);g.font='600 150px Fraunces, Georgia, serif';g.textAlign='center';g.textBaseline='middle';g.shadowColor='rgba(255,236,190,.95)';g.shadowBlur=26;g.fillStyle='#FFF6E4';g.fillText('KALİPSO',w/2+40,h/2+8);g.shadowBlur=0;g.fillText('KALİPSO',w/2+40,h/2+8);
  g.beginPath();g.arc(95,h/2,62,0,PI*2);g.fillStyle='#1F3B73';g.fill();g.beginPath();g.arc(95,h/2,44,0,PI*2);g.fillStyle='#F5F1EA';g.fill();g.beginPath();g.arc(95,h/2,30,0,PI*2);g.fillStyle='#2C9FB0';g.fill();g.beginPath();g.arc(95,h/2,15,0,PI*2);g.fillStyle='#10182A';g.fill()});
-plane(KBW-.12,(KBW-.12)*200/1024,B({map:letT,transparent:true}),KBX,(KB0+KB1)/2+.01,fz+KBD+.004);
+plane(.98,.98*200/1024,B({map:letT,transparent:true}),KBX,(KB0+KB1)/2+.005,fz+KBD+.004);
 const shT=ctex(128,256,(g)=>{g.fillStyle='#F1F0EC';g.fillRect(0,0,128,256);for(let y=0;y<256;y+=16){g.fillStyle='#C9C8C2';g.fillRect(0,y,128,2);g.fillStyle='rgba(255,255,255,.7)';g.fillRect(0,y+3,128,2)}},true);
 const shTex=rep(shT,1,DTOP/.077/16);
 const shutter=plane(DOOR1-DOOR0+.04,DTOP,M({map:shTex,metalness:.2,roughness:.5,side:THREE.DoubleSide}),(DOOR0+DOOR1)/2,DTOP/2,fz+.045);
@@ -340,10 +364,10 @@ let shutK=0,shutTo=0;function setShutter(k){shutK=k;const h=Math.max(.001,DTOP*k
 setShutter(0);
 /* awnings: solution-dyed acrylic in tonal navy stripes — no cream, so dirt and rain marks don't show */
 const awT=ctex(256,64,(g)=>{for(let i=0;i<16;i++){g.fillStyle=i%2?'#2A4885':'#1C3364';g.fillRect(i*16,0,16,64)}g.fillStyle='#C9D3E6';g.fillRect(0,61,256,3)});
-/* awnings lowered: outdoor AC units sit higher on the wall. Shop awning meets the wall at 2.80, just clears the shutter box (2.58) and ends at 2.44 */
-plane(W+.3,.7,M({map:awT,side:THREE.DoubleSide}),W/2,2.62,fz+.32,0,-PI/2+.55);
+/* awnings lowered: outdoor AC units sit higher on the wall. Shop awning meets the wall at 2.66, just clears the slim shutter box (2.36) and ends at 2.30 */
+plane(W+.3,.7,M({map:awT,side:THREE.DoubleSide}),W/2,2.48,fz+.32,0,-PI/2+.55);
 const metal=M({color:0xA7ADB4,metalness:.75,roughness:.35,side:THREE.DoubleSide});
-{const f=plane(W+.4,.16,metal,W/2,2.83,fz+.06,0,-PI/2+1.0)}box(W+.4,.012,.012,metal,W/2,2.88,fz+.01);
+{const f=plane(W+.4,.16,metal,W/2,2.69,fz+.06,0,-PI/2+1.0)}box(W+.4,.012,.012,metal,W/2,2.74,fz+.01);
 box(KW-.06,1.5,.14,wood,KCX,1.15,fz+.07);plane(KW-.14,1.42,I('disv',()=>nazarWall(420,1000,['mavi','mine'],4)),KCX,1.15,fz+.142);plane(KW-.14,1.42,glass,KCX,1.15,fz+.15);
 box(WW+.3,.04,.28,wood,WCX,SILL-.02,fz+.14);[WIN0-.1,WIN1+.1].forEach(x=>box(.03,.18,.2,woodD,x,SILL-.13,fz+.1));[WCX-.3,WCX,WCX+.3].forEach((x,i)=>{if(i===1){const d=plane(.26,.26,nazarM,x,SILL+.15,fz+.12);d.geometry=new THREE.CircleGeometry(.13,32);d.rotation.x=-.15}else{cyl(.08,.065,.09,straw,x,SILL+.045,fz+.14,14);for(let k=0;k<3;k++)disc(.022,nazarM,x-.04+k*.04,SILL+.095,fz+.14,0,-PI/2)}});
 box(.6,.62,.38,wood,KCX,.35,fz+.42);[KCX-.17,KCX,KCX+.17].forEach(x=>cyl(.08,.065,.07,straw,x,.7,fz+.42,16));
@@ -375,7 +399,7 @@ cyl(.17,.13,.45,M({color:0xC96F4A}),-.75,.225,fz+.25);for(let k=0;k<6;k++){const
  [[.025,.06,.01],[-.03,.05,-.02]].forEach(([dx,h,dz])=>{const lf=add(new THREE.Mesh(new THREE.SphereGeometry(.02,8,6),M({color:0x6E9B57})));lf.scale.set(1,.4,.6);lf.position.set(vz+dx,.89+h,vzz+dz)});
  [[bx-.08,bz-.05],[bx+.1,bz+.06]].forEach(([x,z])=>{disc(.045,nazarM,x,.757,z,0,-PI/2)});
 }
-for(let x=.1;x<W;x+=.26)if(x<SBX0-.05||x>SBX1+.05)nazarString(x,2.43,fz+.6,.16);
+for(let x=.1;x<W;x+=.26)if(x<SBX0-.05||x>SBX1+.05)nazarString(x,2.29,fz+.6,.12);
 
 /* exterior right wall: outdoor stall like the reference — louvred cabinet, three crested peg panels (side ones are lockable doors), scalloped eave, wicker lamps */
 const XR0=W,XR1=W+3.3,XC=(XR0+XR1)/2;

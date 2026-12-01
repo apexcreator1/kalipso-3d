@@ -292,13 +292,11 @@ function dreamcatcher(x,y,z,r){const t=add(new THREE.Mesh(new THREE.TorusGeometr
 function nazarString(x,y0,z,L){line([[x,y0,z],[x,y0-L,z]],0x7E9BB0);for(let k=1;k<=4;k++){const d=disc(k===4?.05:.028,nazarM,x,y0-L*k/4,z);d.rotation.y=(k*1.3)%PI}}
 dreamcatcher(1.67,3.05,IZ-.4,.11);dreamcatcher(1.67,3.0,IZ+.35,.13);nazarString(1.67,H,IZ-.2,.5);nazarString(1.67,H,IZ+.1,.42);
 dreamcatcher(1.0,3.05,.75,.1);dreamcatcher(2.35,3.05,.75,.1);
-/* armchair with armrests: cognac faux leather (wipe-clean, hides marks), light-oak legs, faces the door; back to the island's door end */
-{const AX=1.67,AZ=2.98,fab=M({color:0x9A5A32,roughness:.5,metalness:.05}),fabD=M({color:0x86492A,roughness:.5,metalness:.05}),oak=M({color:0xC9AE84,roughness:.6});
- [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([a,c])=>cyl(.018,.012,.14,oak,AX+a*.26,.07,AZ+c*.24,10));
- box(.66,.16,.6,fab,AX,.22,AZ);box(.48,.1,.5,fabD,AX,.35,AZ+.03);
- [-1,1].forEach(sd=>{box(.1,.3,.6,fab,AX+sd*.28,.45,AZ);const r=cyl(.05,.05,.6,fab,AX+sd*.28,.6,AZ,16);r.rotation.x=PI/2});
- box(.66,.5,.12,fab,AX,.55,AZ-.25);const tr=cyl(.06,.06,.66,fab,AX,.8,AZ-.25,16);tr.rotation.z=PI/2;
- box(.4,.24,.08,M({color:0x2C9FB0,roughness:.9}),AX,.52,AZ-.17)}
+/* stool at the island's door end: as wide as the island (57 cm), light oak, navy cushion with zip cover */
+{const SX=1.67,SZ=2.78,SW=.57,SD=.38,oak=M({color:0xC9AE84,roughness:.55}),oakD=M({color:0xB3966B,roughness:.6}),cush=M({color:0x24396B,roughness:.95});
+ box(SW,.035,SD,oak,SX,.4,SZ);[[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([a,c])=>box(.04,.39,.04,oak,SX+a*(SW/2-.035),.195,SZ+c*(SD/2-.035)));
+ [-1,1].forEach(c=>box(SW-.1,.03,.02,oakD,SX,.12,SZ+c*(SD/2-.035)));box(.02,.03,SD-.1,oakD,SX-SW/2+.035,.12,SZ);box(.02,.03,SD-.1,oakD,SX+SW/2-.035,.12,SZ);
+ const cu=box(SW-.02,.06,SD-.02,cush,SX,.448,SZ);box(SW-.03,.004,SD-.03,M({color:0x2F4A85,roughness:.95}),SX,.479,SZ)}
 
 /* ---------- lighting ---------- */
 const trackM=M({color:0x1b1b1b,roughness:.4});
@@ -309,7 +307,7 @@ scene.add(new THREE.AmbientLight(0xFFF1DD,.42));scene.add(new THREE.HemisphereLi
 function spot(x,z,tx,ty,tz,int=1.05){const s=new THREE.SpotLight(warm,int,6.5,.62,.55,1.2);s.position.set(x,2.96,z);s.target.position.set(tx,ty,tz);scene.add(s);scene.add(s.target);const h=cyl(.035,.045,.1,trackM,x,2.93,z,12);h.lookAt(tx,ty,tz);h.rotateX(PI/2)}
 spot(.7,1.2,0,1.5,1.2);spot(.7,2.3,0,1.4,2.4);spot(2.65,1.0,W,1.5,1.0);spot(2.65,2.1,W,1.5,2.1);spot(2.65,3.2,W,1.4,3.2);
 spot(1.15,.8,1.15,1.3,0);spot(2.2,.8,2.2,1.3,0);spot(2.65,1.6,1.67,.95,IZ,.9);spot(1.6,4.15,KCX,1.4,D,.9);
-[[.62,KZ],[1.67,2.98]].forEach(([x,z])=>{line([[x,H,z],[x,2.5,z]],0x7A6A58);const sh=add(new THREE.Mesh(new THREE.SphereGeometry(.18,24,16,0,PI*2,0,PI*.62),M({map:strawT,side:THREE.DoubleSide,emissive:0x6b4a1e,emissiveIntensity:.35})));sh.position.set(x,2.46,z);sh.rotation.x=PI;const pl=new THREE.PointLight(0xFFD49A,.55,3.2,1.5);pl.position.set(x,2.34,z);scene.add(pl)});
+[[.62,KZ],[1.67,2.78]].forEach(([x,z])=>{line([[x,H,z],[x,2.5,z]],0x7A6A58);const sh=add(new THREE.Mesh(new THREE.SphereGeometry(.18,24,16,0,PI*2,0,PI*.62),M({map:strawT,side:THREE.DoubleSide,emissive:0x6b4a1e,emissiveIntensity:.35})));sh.position.set(x,2.46,z);sh.rotation.x=PI;const pl=new THREE.PointLight(0xFFD49A,.55,3.2,1.5);pl.position.set(x,2.34,z);scene.add(pl)});
 
 /* ---------- outside ---------- */
 wood=M({color:0x9A6B40,roughness:.7});woodD=M({color:0x6B4A2E,roughness:.7});doorT=doorTW;slatT=slatTW;
@@ -336,9 +334,10 @@ let shutK=0,shutTo=0;function setShutter(k){shutK=k;const h=Math.max(.001,DTOP*k
 setShutter(0);
 /* awnings: solution-dyed acrylic in tonal navy stripes — no cream, so dirt and rain marks don't show */
 const awT=ctex(256,64,(g)=>{for(let i=0;i<16;i++){g.fillStyle=i%2?'#2A4885':'#1C3364';g.fillRect(i*16,0,16,64)}g.fillStyle='#C9D3E6';g.fillRect(0,61,256,3)});
-plane(W+.3,.7,M({map:awT,side:THREE.DoubleSide}),W/2,3.12,fz+.32,0,-PI/2+.55);
+/* awnings lowered: outdoor AC units sit higher on the wall. Shop awning meets the wall at 2.80, just clears the shutter box (2.58) and ends at 2.44 */
+plane(W+.3,.7,M({map:awT,side:THREE.DoubleSide}),W/2,2.62,fz+.32,0,-PI/2+.55);
 const metal=M({color:0xA7ADB4,metalness:.75,roughness:.35,side:THREE.DoubleSide});
-{const f=plane(W+.4,.16,metal,W/2,3.33,fz+.06,0,-PI/2+1.0)}box(W+.4,.012,.012,metal,W/2,3.38,fz+.01);
+{const f=plane(W+.4,.16,metal,W/2,2.83,fz+.06,0,-PI/2+1.0)}box(W+.4,.012,.012,metal,W/2,2.88,fz+.01);
 box(KW-.06,1.5,.14,wood,KCX,1.15,fz+.07);plane(KW-.14,1.42,I('disv',()=>nazarWall(420,1000,['mavi','mine'],4)),KCX,1.15,fz+.142);plane(KW-.14,1.42,glass,KCX,1.15,fz+.15);
 box(WW+.3,.04,.28,wood,WCX,SILL-.02,fz+.14);[WIN0-.1,WIN1+.1].forEach(x=>box(.03,.18,.2,woodD,x,SILL-.13,fz+.1));[WCX-.3,WCX,WCX+.3].forEach((x,i)=>{if(i===1){const d=plane(.26,.26,nazarM,x,SILL+.15,fz+.12);d.geometry=new THREE.CircleGeometry(.13,32);d.rotation.x=-.15}else{cyl(.08,.065,.09,straw,x,SILL+.045,fz+.14,14);for(let k=0;k<3;k++)disc(.022,nazarM,x-.04+k*.04,SILL+.095,fz+.14,0,-PI/2)}});
 box(.6,.62,.38,wood,KCX,.35,fz+.42);[KCX-.17,KCX,KCX+.17].forEach(x=>cyl(.08,.065,.07,straw,x,.7,fz+.42,16));
@@ -363,7 +362,7 @@ cyl(.17,.13,.45,M({color:0xC96F4A}),-.75,.225,fz+.25);for(let k=0;k<6;k++){const
  [[.025,.06,.01],[-.03,.05,-.02]].forEach(([dx,h,dz])=>{const lf=add(new THREE.Mesh(new THREE.SphereGeometry(.02,8,6),M({color:0x6E9B57})));lf.scale.set(1,.4,.6);lf.position.set(vz+dx,.89+h,vzz+dz)});
  [[bx-.08,bz-.05],[bx+.1,bz+.06]].forEach(([x,z])=>{disc(.045,nazarM,x,.757,z,0,-PI/2)});
 }
-for(let x=.1;x<W;x+=.26)if(x<SBX0-.05||x>SBX1+.05)nazarString(x,2.5,fz+.84,.18);
+for(let x=.1;x<W;x+=.26)if(x<SBX0-.05||x>SBX1+.05)nazarString(x,2.43,fz+.6,.16);
 
 /* exterior right wall: outdoor stall like the reference — louvred cabinet, three crested peg panels (side ones are lockable doors), scalloped eave, wicker lamps */
 const XR0=W,XR1=W+3.3,XC=(XR0+XR1)/2;
@@ -381,10 +380,10 @@ function wing(hx,dir,kind,openA){const g=new THREE.Group();g.position.set(hx,0,f
  box(PW+.06,PH+.06,.04,white,dir*(PW+.06)/2,PY,0);plane(PW,PH,M({map:stallPanel(kind)}),dir*(PW+.06)/2,PY,.021);plane(PW+.06,.16,M({map:crestT,transparent:true}),dir*(PW+.06)/2,PY+PH/2+.1,.022);
  plane(PW-.1,PH-.1,mirrorM,dir*(PW+.06)/2,PY,-.021,PI);G=prev;g.rotation.y=-dir*openA;return g}
 [[-1,'kolye'],[1,'nazar']].forEach(([sd,k])=>{const x=XC+sd*(PW+.1);box(PW+.04,PH+.04,.02,white,x,PY,fz+.01);plane(PW,PH,M({map:stallPanel(k)}),x,PY,fz+.022)});
-plane(XR1-XR0+.1,.9,M({map:awT,side:THREE.DoubleSide}),XC,2.78,fz+.4,0,-PI/2+.5);
-plane(XR1-XR0+.1,.12,M({map:scallopT,transparent:true,side:THREE.DoubleSide}),XC,2.5,fz+.81);
-{const f=plane(XR1-XR0+.2,.16,metal,XC,3.0,fz+.06,0,-PI/2+1.0)}box(XR1-XR0+.2,.012,.012,metal,XC,3.05,fz+.01);
-[-1,0,1].forEach(k=>{const x=XC+k*1.0;line([[x,2.62,fz+.42],[x,2.18,fz+.42]],0x7A6A58);const b=add(new THREE.Mesh(new THREE.SphereGeometry(.13,16,12),wickerM));b.position.set(x,2.06,fz+.42);const pl=new THREE.PointLight(0xFFD49A,.45,3,1.5);pl.position.set(x,2.04,fz+.42);G.add(pl)});
+plane(XR1-XR0+.1,.9,M({map:awT,side:THREE.DoubleSide}),XC,2.404,fz+.4,0,-PI/2+.5);
+plane(XR1-XR0+.1,.12,M({map:scallopT,transparent:true,side:THREE.DoubleSide}),XC,2.13,fz+.81);
+{const f=plane(XR1-XR0+.2,.16,metal,XC,2.65,fz+.06,0,-PI/2+1.0)}box(XR1-XR0+.2,.012,.012,metal,XC,2.70,fz+.01);
+[-1,0,1].forEach(k=>{const x=XC+k*1.0;line([[x,2.39,fz+.42],[x,2.14,fz+.42]],0x7A6A58);const b=add(new THREE.Mesh(new THREE.SphereGeometry(.12,16,12),wickerM));b.position.set(x,2.03,fz+.42);const pl=new THREE.PointLight(0xFFD49A,.45,3,1.5);pl.position.set(x,2.01,fz+.42);G.add(pl)});
 nazarString(XC-.3,2.6,fz+.5,.3);nazarString(XC+.3,2.6,fz+.5,.24);
 cyl(.2,.15,.5,M({color:0xC96F4A}),XR1-.12,.25,fz+.35);for(let k=0;k<6;k++){const s=add(new THREE.Mesh(new THREE.SphereGeometry(.14,10,8),M({color:[0x4E7D46,0x6E9B57,0x3C6B3A][k%3]})));s.position.set(XR1-.12+Math.cos(k)*.11,.62+(k%3)*.13,fz+.35+Math.sin(k)*.11)}
 G=scene;
@@ -395,7 +394,7 @@ const views=[
  {id:'dip',name:'Nazar duvarı',p:[1.68,1.5,3.1],t:[1.68,1.5,0],cap:['Dip duvar','90 cm dolaplı tezgâh; nazarlar doğrudan lacivert duvara asılı, 100–200 cm; tabaklar ve “Kalipso” üstte.']},
  {id:'sag',name:'Sağ duvar',p:[1.05,1.5,2.2],t:[3.35,1.3,2.1],cap:['Sağ duvar','Tezgâh 90 cm; panel 100–200 cm: kolye, küpe, bileklik. Kapaklarda magnetler.']},
  {id:'sol',name:'Sol duvar + kasa',p:[2.4,1.6,2.2],t:[0,1.3,3.5],cap:['Sol duvar ve kasa','Kasa 100 cm, tezgâha bağlı; laptop, POS, 3 çekmece. Kasanın sağında 50 cm kapalı köşe dolabı: altta mini buzdolabı, üstte kahve makinesi kapaklar ardında.']},
- {id:'ada',name:'Orta ada',p:[2.7,1.8,3.0],t:[1.67,1.2,1.5],cap:['Orta ada','Oval ada 120 × 57 × 90 cm (dip tarafı 90 cm geçiş, yanlarda ~95 cm): bej-gri oluklu gövde (oluklu kapaklar, altı dolap), beyaz bant, bej tepsi üstü, altında sıcak LED; kolyelik çıtaları 185 ve 150 cm’de; döner küpe standı kapıya bakan uçta. Adanın ucunda kolçaklı taba suni deri koltuk.']},
+ {id:'ada',name:'Orta ada',p:[2.7,1.8,3.0],t:[1.67,1.2,1.5],cap:['Orta ada','Oval ada 120 × 57 × 90 cm (dip tarafı 90 cm geçiş, yanlarda ~95 cm): bej-gri oluklu gövde (oluklu kapaklar, altı dolap), beyaz bant, bej tepsi üstü, altında sıcak LED; kolyelik çıtaları 185 ve 150 cm’de; döner küpe standı kapıya bakan uçta. Adanın kapı ucunda adayla aynı genişlikte (57 cm) açık meşe tabure, lacivert minderli.']},
  {id:'on',name:'Ön duvar',p:[1.5,1.45,1.8],t:[1.6,1.3,D],cap:['Ön duvar (içeriden)','Köşede 50 cm kapalı dolap (altta mini buzdolabı, kapaklar ardında kahve makinesi); pencere 70 + kasa, kolon 65, kapı yerine elektrikli kepenk (95 + kasa), girişin üstünde klimanın altında 100 cm hava perdesi; kapının arkasındaki eski ölü alanda 25 cm’lik dar raf; pencere önünde 65 cm vitrin masası; üstte süs rafı; Kalipso kolonu.']},
  {id:'giris',name:'Giriş',p:[2.2,1.55,2.75],t:[2.6,1.75,D],cap:['Giriş (içeriden)','Kepenkli giriş; üstte hava perdesi, onun üstünde klima soğutmada: ekranda 18–20 °C, kanat sallanıyor, serin hava aşağı iniyor. Sağda kapının arkasındaki dar raf.']},
  {id:'disari',name:'Dışarıdan',p:[2.6,1.7,9.4],t:[2.4,1.2,D],cap:['Sokaktan','Vitrinin solunda kahve masası ve 2 sandalye, pencere önünde sergi rafı; dükkânın ve dış tezgâhın üstünde birer tente, duvarla birleştikleri yerde yağmur pervazı; ahşap kapı yerine elektrikli kepenk; motor kutusu ahşap çıtayla kaplı, üstünde KALİPSO harfleri; vitrin, dış vitrin, sehpa, karo eşik; sağda dış tezgâh.']},

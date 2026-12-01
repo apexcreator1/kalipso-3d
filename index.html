@@ -109,6 +109,8 @@ const lime=M({color:0xF3EEE4}),navy=M({color:0x1F3B73});let wood=M({color:0xF3F1
 const tray=M({color:0xEDE6D9}),dark=M({color:0x1D1D1F,roughness:.5}),black=M({color:0x2B2B2B});
 const brass=M({color:0xB8913A,metalness:.7,roughness:.35}),straw=M({map:strawT,transparent:true,side:THREE.DoubleSide});
 const ledM=B({color:0xFFE2A8}),mirrorM=M({color:0xCFE3EC,metalness:.9,roughness:.08}),turq=M({color:0x2C9FB0});
+const jc=[0xC0392B,0x1E4FA8,0x2C9FB0,0xE8A33D,0x7CC47F,0xD4537E,0xFFFFFF,0x2B2B2B,0xB8913A,0xC0C0C0];
+const velvet=M({color:0xC9C9C6,roughness:1}),gold=M({color:0xC9A85A,metalness:.7,roughness:.3}),walnut=M({color:0x6E4A2E,roughness:.55});
 
 
 /* ---------- product illustrations (drawn, not photos) ---------- */
@@ -244,8 +246,6 @@ plane(.34,.42,I('yuzuk',()=>trayT(256,320,'yuzuk')),.21,CT+.004,2.62,0,-PI/2);
 plane(.34,.5,I('yuzuk2',()=>trayT(256,376,'yuzuk')),.21,CT+.004,1.62,0,-PI/2);
 const spiralA=cyl(.13,.13,.42,IT('spiral',spiralT),.2,CT+.23,.75,32,true);cyl(.006,.006,.5,brass,.2,CT+.27,.75,6);cyl(.08,.08,.01,brass,.2,CT+.01,.75);
 /* ---------- counter-top stands from the equipment list (built in 3D; front = local +z) ---------- */
-const jc=[0xC0392B,0x1E4FA8,0x2C9FB0,0xE8A33D,0x7CC47F,0xD4537E,0xFFFFFF,0x2B2B2B,0xB8913A,0xC0C0C0];
-const velvet=M({color:0xC9C9C6,roughness:1}),gold=M({color:0xC9A85A,metalness:.7,roughness:.3}),walnut=M({color:0x6E4A2E,roughness:.55});
 function grp(x,y,z,ry){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;scene.add(g);return g}
 function gm(g,geo,mat,x,y,z,rx=0,ry=0,rz=0){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);g.add(m);return m}
 function gline(g,pts,c){const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(p=>new THREE.Vector3(...p))),new THREE.LineBasicMaterial({color:c}));g.add(l)}
@@ -308,8 +308,26 @@ box(.27,.04,KL+.02,woodD,KX1-.115,KT+.02,KZ);
 box(KX1-.4,KT,.03,wood,(.4+KX1)/2,KT/2,KZ0+.015);
 box(KX1-KX0-.2,.035,KL,woodD,KX0+(KX1-KX0-.2)/2,.75,KZ);
 {const pz=KZ0+.24;box(.25,.72,.4,woodD,KX0+.125,.36,pz);[0,1,2].forEach(i=>{plane(.36,.21,M({color:0x9A6B40}),KX0-.001,.6-i*.235,pz,-PI/2);box(.01,.015,.12,brass,KX0-.008,.66-i*.235,pz)})}
-box(.24,.015,.32,M({color:0x9AA3AE,metalness:.5,roughness:.4}),KX0+.12,.775,KZ+.14);
-{const s=plane(.32,.22,M({color:0x9AA3AE,metalness:.5,roughness:.4,side:THREE.DoubleSide}),KX0+.24,.88,KZ+.14,-PI/2);s.rotateX(-.2)}
+var LAP;
+/* laptop on the seller desk (space-grey aluminium, thin lid, keyboard + trackpad), live sales screen; white mouse on a pad to its right */
+{const al=M({color:0x8E9298,metalness:.75,roughness:.32}),lx=KX0+.11,ly=.768,lz=KZ+.12;box(.215,.011,.304,al,lx,ly+.0055,lz);
+ const kb=ctex(256,360,(g,w,h)=>{g.fillStyle='#7C8086';g.fillRect(0,0,w,h);g.fillStyle='#1C1D20';for(let r=0;r<6;r++)for(let c=0;c<13;c++){const kw=r===5&&c>3&&c<9?0:15;if(kw)g.fillRect(14+r*24+(r?0:0),18+c*25,20,21)}g.fillRect(14+5*24,18+4*25,20,21*5+16);
+  g.fillStyle='#878B91';g.fillRect(170,95,72,170);g.strokeStyle='#6E7278';g.lineWidth=2;g.strokeRect(170,95,72,170)});
+ plane(.2,.29,M({map:kb,roughness:.5,metalness:.3}),lx+.003,ly+.0115,lz,PI/2,-PI/2);
+ const hinge=new THREE.Group();hinge.position.set(lx+.106,ly+.011,lz);hinge.rotation.z=.27;scene.add(hinge);
+ const lid=new THREE.Mesh(new THREE.BoxGeometry(.006,.205,.304),al);lid.position.y=.1025;hinge.add(lid);
+ const bez=new THREE.Mesh(new THREE.PlaneGeometry(.296,.198),M({color:0x0E0F12,roughness:.4}));bez.position.set(-.0032,.1025,0);bez.rotation.y=-PI/2;hinge.add(bez);
+ const scr=ctex(512,330,()=>{});const scrM=B({map:scr});const sp=new THREE.Mesh(new THREE.PlaneGeometry(.282,.182),scrM);sp.position.set(-.0035,.104,0);sp.rotation.y=-PI/2;hinge.add(sp);
+ const items=[['Nazar bileklik',150],['Gümüş küpe',320],['Magnet seti',90],['Deri bileklik',180],['Kolye · hamsa',260],['Nazar boncuk',60],['Halka küpe',240]];
+ LAP={tex:scr,last:0,k:0,draw(now){const g=scr.image.getContext('2d'),w=512,h=330;g.fillStyle='#F5F1EA';g.fillRect(0,0,w,h);g.fillStyle='#1F3B73';g.fillRect(0,0,w,40);
+  g.fillStyle='#F5F1EA';g.font='600 20px Fraunces, Georgia, serif';g.fillText('Kalipso · Kasa',14,27);const d=new Date();g.font='500 16px Inter, sans-serif';g.textAlign='right';g.fillText(d.toLocaleTimeString('tr-TR'),w-14,26);g.textAlign='left';
+  g.fillStyle='#1B2433';g.font='600 15px Inter, sans-serif';g.fillText('Bugünkü satışlar',16,66);const base=[.42,.55,.38,.7,.62,.8,.5,.66];
+  base.forEach((v,i)=>{const hh=(v+.12*Math.sin(now/600+i))*120;g.fillStyle=i%2?'#2C9FB0':'#1F3B73';g.fillRect(18+i*30,200-hh,20,hh)});g.fillStyle='#C9BFAE';g.fillRect(14,200,250,2);
+  g.fillStyle='#1B2433';g.font='600 15px Inter, sans-serif';g.fillText('Son satışlar',290,66);g.font='14px Inter, sans-serif';
+  for(let r=0;r<6;r++){const it=items[(this.k+r)%items.length];g.fillStyle=r===0?'#2C9FB0':'#3A4456';g.fillText(it[0],290,92+r*26);g.textAlign='right';g.fillText(it[1]+' ₺',w-16,92+r*26);g.textAlign='left'}
+  g.fillStyle='#1F3B73';g.fillRect(14,226,250,86);g.fillStyle='#F5F1EA';g.font='500 13px Inter, sans-serif';g.fillText('Toplam',26,252);g.font='600 30px Inter, sans-serif';g.fillText((4280+this.k*150).toLocaleString('tr-TR')+' ₺',26,292);
+  g.fillStyle='#E8A33D';g.beginPath();g.arc(470+6*Math.sin(now/300),300,6,0,7);g.fill();scr.needsUpdate=true}};LAP.draw(0);
+ box(.2,.003,.22,M({color:0x24396B,roughness:1}),lx,ly+.0015,lz+.27);const ms=add(new THREE.Mesh(new THREE.SphereGeometry(.03,18,12),M({color:0xF4F4F2,roughness:.3})));ms.scale.set(1.9,.55,1.15);ms.position.set(lx+.01,ly+.016,lz+.27);ms.rotation.y=PI/2}
 box(.09,.035,.16,black,KX1-.1,KT+.058,KZ+.28);{const sc=plane(.07,.07,M({color:0x8FE6F2,emissive:0x2C9FB0,emissiveIntensity:.4}),KX1-.1,KT+.078,KZ+.25,0,-PI/2);sc.rotation.z=PI/2}
 /* office chair */
 {const cx=.3,cz=KZ+.17;const chairM=M({color:0x22314F,roughness:.6}),steel=M({color:0x9AA3AE,metalness:.7,roughness:.3});
@@ -606,7 +624,7 @@ function walkStep(now){const dt=Math.min(.05,(now-lastT)/1000||0);
 function tick(now){requestAnimationFrame(tick);
  if(tw){const k=Math.min(1,(now-tw.t0)/900),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;camera.position.lerpVectors(tw.p0,tw.p1,e);controls.target.lerpVectors(tw.t0v,tw.t1,e);if(k>=1)tw=null}
  if(shutK!==shutTo){const s=.012;setShutter(Math.abs(shutTo-shutK)<s?shutTo:shutK+Math.sign(shutTo-shutK)*s)}
- if(!reduceMo)AC.tick(now);
+ if(!reduceMo)AC.tick(now);if(LAP&&now-LAP.last>400){LAP.last=now;if(((now/2500)|0)!==LAP.kk){LAP.kk=(now/2500)|0;LAP.k++}LAP.draw(now)}
  spiralA.rotation.y+=.004;spiralB.rotation.y+=.004;
  facade.visible=camera.position.y<4.6||camera.position.z<D;
  if(walk)walkStep(now);else controls.update();lastT=now;renderer.render(scene,camera)}

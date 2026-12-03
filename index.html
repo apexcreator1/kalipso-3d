@@ -595,8 +595,8 @@ const OPP=new THREE.Group();scene.add(OPP);
  /* the pole with its blue foot */
  cyl(.11,.11,3.1,M({color:0xF2F0EA}),6.78,1.55,D+.74,16);cyl(.116,.116,1.0,tileC(BLUE),6.78,.5,D+.74,16);
  /* 4 steps down past the pole to the lower deck (−60 cm); risers blue, red, white, blue like today, as glazed tiles */
- const dw=1.8,dz=D+.6+dw/2;[[BLUE,6.85],[RED,7.15],[WHT,7.45],[BLUE,7.75]].forEach(([c,xr],i)=>{plane(dw,.15,tileC(c),xr,-.075-.15*i,dz,PI/2);if(i<3){const yt=-.15*(i+1);box(.3,yt+.6,dw,[conc,conc,pM(.3,dw),conc,conc,conc],xr+.15,(yt-.6)/2,dz)}});
- box(.25,.6,dw,conc,6.725,-.3,dz);
+ const dw=1.8,dz=D+.6+dw/2;[[BLUE,6.85],[RED,7.15],[WHT,7.45],[BLUE,7.75]].forEach(([c,xr],i)=>{plane(dw,.15,tileC(c),xr+.004,-.075-.15*i,dz,PI/2);if(i<3){const yt=-.15*(i+1);box(.3,yt+.6,dw,[conc,conc,pM(.3,dw),conc,conc,conc],xr+.15,(yt-.6)/2,dz)}});
+ box(.25,.59,dw,conc,6.725,-.305,dz);
  /* the building juts out 60 cm past the stall: its side wall runs along the steps */
  box(4.55,4.1,.6,M({color:0xFBF8F2,roughness:.9}),8.925,1.45,D+.3);
  const deckT=ctex(256,256,(g,w,h)=>{g.fillStyle='#8A5A3A';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=32){g.fillStyle='#5E3B24';g.fillRect(0,y,w,3);g.fillStyle='rgba(255,220,180,.06)';g.fillRect(0,y+6,w,6)}},true);

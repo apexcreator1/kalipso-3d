@@ -575,14 +575,18 @@ box(.6,.66-OLEG,.38,wood,KCX,OLEG+(.66-OLEG)/2,fz+.42);[[-.21,.3],[.21,.3],[-.21
   for(let k=0;k<5;k++){const x=sx-.08+k*.04;line([[x,y,sz],[x,y-.045,sz]],0xC9B48E);const d=disc(.016,nazarM,x,y-.06,sz+.001);if((k+li)%2){const hh=add(new THREE.Mesh(new THREE.CircleGeometry(.014,12),M({color:0xE8A33D,side:THREE.DoubleSide})));hh.position.set(x,y-.06,sz-.002)}}})}
 G=facade;
 const tileT=ctex(256,128,(g)=>{const c=['#1E4FA8','#2C9FB0','#E8A33D','#F5F1EA','#7E9BB0','#C96F4A','#6FB6E8'];for(let i=0;i<8;i++)for(let j=0;j<4;j++){g.fillStyle=c[(i*3+j*5)%c.length];g.fillRect(i*32+1,j*32+1,30,30)}});
-/* the whole street (and the shop-front platform) is laid in small 10 × 10 outdoor porcelain mosaic, no nazars: mostly cream-white with light blue, turquoise and blue squares scattered */
+/* the whole street (and the shop-front platform) is laid in large 50 × 50 outdoor porcelain, warm travertine look, with glass nazars set into it along both sides*/
 /* the side street, laid out from the photos (sizes estimated): whole street in 2 cm outdoor porcelain 60 × 60, matt anti-slip (R11), warm travertine look; the colourful tile mat at the door stays.
    Left: 15 cm platform in front of window + kolon (red tiled riser, small blue step), then the colourful stairs going up. Right: past the pole 4 steps down to the lower wooden deck, big eucalyptus in a white planter.
    Across the street: a covered terrace under a wooden roof (shown only from inside the street). Linear drain grate along the street in front of the platform. The vitrin stays glass. */
 const OPP=new THREE.Group();scene.add(OPP);
 {const pT=ctex(256,256,(g,w,h)=>{g.fillStyle='#E4D9C5';g.fillRect(0,0,w,h);for(let i=0;i<40;i++){g.fillStyle=`rgba(${150+((i*37)%40)},${130+((i*53)%30)},${100+((i*29)%30)},.10)`;g.fillRect(0,(i*61)%h,w,1+(i%3))}
   for(let i=0;i<90;i++){g.fillStyle='rgba(120,100,75,.18)';g.beginPath();g.arc((i*97)%w,(i*151)%h,1+(i%3)*.6,0,7);g.fill()}g.fillStyle='#BFB29A';g.fillRect(0,0,w,3);g.fillRect(0,0,3,h)},true);
- const mosT=ctex(400,400,(g,w,h)=>{const cs=20,F=['#F6F3EC','#F6F3EC','#F6F3EC','#EFEBE2','#E7EEF3','#CFE3EC','#F6F3EC','#6FB6E8','#2C9FB0','#F6F3EC','#1E4FA8','#E7EEF3'];let s=31;const r=()=>{s=(s*9301+49297)%233280;return s/233280};g.fillStyle='#CFC8BB';g.fillRect(0,0,w,h);for(let i=0;i<20;i++)for(let j=0;j<20;j++){g.fillStyle=F[(r()*F.length)|0];g.fillRect(i*cs+1,j*cs+1,cs-2,cs-2)}},true);
+ /* street floor: large 50 × 50 outdoor porcelain (2 cm, matt anti-slip R11), warm travertine look with soft veins, thin sand grout — no small pool-type mosaic */
+ const mosT=ctex(400,400,(g,w,h)=>{const cs=100,F=['#E9DFCC','#E4D8C2','#EDE4D3','#E1D4BD','#E7DCC8'];let s=31;const r=()=>{s=(s*9301+49297)%233280;return s/233280};g.fillStyle='#CBBFA8';g.fillRect(0,0,w,h);
+  for(let i=0;i<4;i++)for(let j=0;j<4;j++){const x=i*cs+1.5,y=j*cs+1.5,c=cs-3;g.fillStyle=F[(r()*F.length)|0];g.fillRect(x,y,c,c);
+   for(let v=0;v<3;v++){g.strokeStyle=`rgba(${150+((r()*40)|0)},${130+((r()*30)|0)},${100+((r()*30)|0)},.18)`;g.lineWidth=1+r()*1.5;g.beginPath();g.moveTo(x,y+r()*c);g.bezierCurveTo(x+c*.3,y+r()*c,x+c*.7,y+r()*c,x+c,y+r()*c);g.stroke()}
+   for(let d=0;d<14;d++){g.fillStyle='rgba(120,100,75,.12)';g.fillRect(x+r()*c,y+r()*c,1.5,1.5)}}},true);
  const pM=(u,v)=>M({map:rep(mosT,u/2,v/2),roughness:.6});
  plane(11.65,9,pM(11.65,9),1.025,0,D+4.5,0,-PI/2);
  const gr=ctex(256,32,(g,w,h)=>{g.fillStyle='#8E949B';g.fillRect(0,0,w,h);g.fillStyle='#3A3F45';for(let x=4;x<w;x+=10)g.fillRect(x,5,5,h-10)},true);
@@ -593,8 +597,12 @@ const OPP=new THREE.Group();scene.add(OPP);
   const top=M({map:rep(mosT,.5,.5),roughness:.6});const m=add(new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:PL,bevelEnabled:false,curveSegments:16}),[top,tileC(RED)]));m.rotation.x=-PI/2;m.position.y=.001}
  box(.3,.075,.7,[tileC(BLUE),conc,pM(.3,.7),conc,tileC(BLUE),tileC(BLUE)],1.75,.0375,D+1.75);
 
- /* glass nazar beads set flush into the floor in front of the shop with a thin concrete ring, to catch the eye: a big one at the door, a row along the counter, two on the platform */
- {const ringM=M({color:0xA7A39B,roughness:.9});[[2.6,D+.8,.2,0],[3.35,D+.95,.11,0],[4.1,D+.82,.11,0],[4.85,D+.95,.11,0],[5.6,D+.82,.11,0],[6.35,D+.95,.11,0],[-.45,D+1.3,.13,PL],[1.15,D+1.35,.13,PL]].forEach(([x,z,r,y0])=>{disc(r+.03,ringM,x,y0+.004,z,0,-PI/2);disc(r,nazarM,x,y0+.006,z,0,-PI/2)})}
+ /* glass nazar beads set flush into the floor with a thin concrete ring, along the whole street on both sides (every ~75 cm, staggered), a big one at the door */
+ {const ringM=M({color:0xA7A39B,roughness:.9}),NZ=[[2.6,D+.8,.2]];
+  for(let x=-2.85;x<6.6;x+=.75){if(x>1.45&&x<2.15)continue;const k=Math.round((x+2.85)/.75),st=k%2?.08:0;
+   NZ.push([x,x<1.6?D+1.25+st:D+.85+st,x<1.6?.12:.11]);
+   NZ.push([x+.37,x+.37<-.7?D+2.3-st:x+.37<2.1?D+1.85-st:D+2.3-st,.11])}
+  NZ.forEach(([x,z,r])=>{if(x>1.5&&x<2.05)return;const y0=x<1.6||(x<2.0&&z<D+.62)?PL:0;disc(r+.03,ringM,x,y0+.004,z,0,-PI/2);disc(r,nazarM,x,y0+.006,z,0,-PI/2)})}
  /* the narrow stair to the upper street, as in the video and photos: it starts ~4.8 m past the shop door (a wide flat landing in between, one step above the alley), 3 steps, a long concrete ramp, 6 steps, then the cobbled top landing; risers in coloured glazed tiles */
  const ST0=-3.2,stY=u=>u<.9?PL+.17*(Math.floor(u/.3)+1):u<3.9?PL+.51+(u-.9)*.3:u<5.7?PL+1.41+.17*(Math.floor((u-3.9)/.3)+1):PL+2.43;
  {const sw=1.5,sz=D+.75,cols=[BLUE,RED,YEL,GRN,BLUE,RED,YEL,BLUE,RED];let x=ST0,y=PL,ci=0;
@@ -646,28 +654,29 @@ const OPP=new THREE.Group();scene.add(OPP);
  /* across the street (from the video): the old house along the flat landing — whitewashed ground floor with two brown wooden doors and a shuttered, barred window under a wooden upper floor that overhangs on white posts; at the shop end a two-storey white part with the black metal stair along its front up to the upper door (window, satellite dish); a little nook with two armchairs under the stair; white planters with dried branches */
  const om=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);OPP.add(m);return m},whP=M({color:0xF2F0EA,roughness:.7}),brn=M({color:0x5E3B24,roughness:.8}),blk=M({color:0x1B1B1B,roughness:.5,metalness:.3});
  const HF=D+4.0;
- [-3.1,-1.05,1.0].forEach(px=>om(new THREE.BoxGeometry(.12,2.45,.12),whP,px,PL+1.225,D+2.75));om(new THREE.BoxGeometry(4.3,.14,.14),whP,-1.05,PL+2.45,D+2.75);
- om(new THREE.BoxGeometry(2.35,1.5,1.6),M({map:rep(deckT,1.2,2.2),roughness:.85}),-2.05,PL+3.3,D+3.45);om(new THREE.BoxGeometry(2.45,.08,1.65),brn,-2.05,PL+2.55,D+3.45);
- for(let bx=-3.15;bx<-.9;bx+=.45)om(new THREE.BoxGeometry(.08,.14,.14),brn,bx,PL+2.47,D+2.72);
- om(new THREE.BoxGeometry(2.3,2.6,.5),whP,-2.05,PL+1.3,HF+.25);
- om(new THREE.BoxGeometry(2.9,5.0,.6),whP,.55,2.5,HF+.3);
+ [-3.1,-.95].forEach(px=>om(new THREE.BoxGeometry(.12,2.45,.12),whP,px,PL+1.225,D+2.75));om(new THREE.BoxGeometry(2.6,.14,.14),whP,-1.9,PL+2.45,D+2.75);
+ om(new THREE.BoxGeometry(2.6,1.5,1.6),M({map:rep(deckT,1.2,2.2),roughness:.85}),-1.9,PL+3.3,D+3.45);om(new THREE.BoxGeometry(2.7,.08,1.65),brn,-1.9,PL+2.55,D+3.45);
+ for(let bx=-3.15;bx<-.6;bx+=.45)om(new THREE.BoxGeometry(.08,.14,.14),brn,bx,PL+2.47,D+2.72);
+ om(new THREE.BoxGeometry(2.6,2.6,.5),whP,-1.9,PL+1.3,HF+.25);
+ /* the two-storey part juts out: its stair ends on the same line as our middle (blue) step, so the street narrows to ~2.2 m there */
+ const HF2=D+3.0;om(new THREE.BoxGeometry(2.7,5.0,1.6),whP,.75,2.5,HF2+.8);
  [-.25,.25].forEach(dx=>om(new THREE.BoxGeometry(.48,2.1,.05),brn,-2.5+dx,PL+1.05,HF-.02));
  om(new THREE.BoxGeometry(.7,.8,.03),M({color:0x2A2A2C}),-1.4,PL+1.45,HF-.01);[-1,1].forEach(s=>om(new THREE.BoxGeometry(.36,.84,.04),brn,-1.4+s*.54,PL+1.45,HF-.03));for(let k=0;k<5;k++)om(new THREE.BoxGeometry(.012,.8,.012),blk,-1.7+k*.15,PL+1.45,HF-.04);
  /* black metal stair: from the flat landing near our stairs it climbs towards the shop to the upper door; railing on the street side */
- const SX=-.9,SZ=HF-.4;for(let k=0;k<13;k++){const sx=SX+k*.2,sy=.2+k*.185;om(new THREE.BoxGeometry(.22,.03,.75),blk,sx,PL+sy,SZ)}
+ const SX=-.6,SZ=HF2-.4;for(let k=0;k<13;k++){const sx=SX+k*.2,sy=.2+k*.185;om(new THREE.BoxGeometry(.22,.03,.75),blk,sx,PL+sy,SZ)}
  {const a=Math.atan2(2.4,2.6),st=om(new THREE.BoxGeometry(2.9,.06,.04),blk,SX+1.2,PL+1.33,SZ-.38);st.rotation.z=a;const rl=om(new THREE.BoxGeometry(2.9,.03,.03),blk,SX+1.2,PL+2.23,SZ-.38);rl.rotation.z=a;[0,1.2,2.4].forEach(dx=>om(new THREE.BoxGeometry(.03,.9,.03),blk,SX+dx,PL+.2+dx/.2*.185+.45,SZ-.38))}
- om(new THREE.BoxGeometry(.5,.06,.8),blk,1.75,PL+2.6,SZ);om(new THREE.BoxGeometry(.8,1.9,.05),M({color:0x2A2A2C,roughness:.6}),1.6,PL+3.6,HF-.01);
- om(new THREE.BoxGeometry(.6,.7,.03),M({color:0x2A2A2C}),.5,PL+3.7,HF-.01);for(let k=0;k<4;k++)om(new THREE.BoxGeometry(.012,.7,.012),blk,.29+k*.14,PL+3.7,HF-.03);
- {const dsh=om(new THREE.CylinderGeometry(.32,.32,.04,20),M({color:0xE8E8E8,roughness:.5}),.95,PL+4.5,HF-.3);dsh.rotation.set(PI/2-.3,0,.4)}
+ om(new THREE.BoxGeometry(.4,.06,.8),blk,1.95,PL+2.6,SZ);om(new THREE.BoxGeometry(.75,1.9,.05),M({color:0x2A2A2C,roughness:.6}),1.7,PL+3.6,HF2-.01);
+ om(new THREE.BoxGeometry(.6,.7,.03),M({color:0x2A2A2C}),.55,PL+3.7,HF2-.01);for(let k=0;k<4;k++)om(new THREE.BoxGeometry(.012,.7,.012),blk,.34+k*.14,PL+3.7,HF2-.03);
+ {const dsh=om(new THREE.CylinderGeometry(.32,.32,.04,20),M({color:0xE8E8E8,roughness:.5}),1.0,PL+4.5,HF2-.3);dsh.rotation.set(PI/2-.3,0,.4)}
  /* under-stair nook: two armchairs side by side facing the street (light wood frame, cream cushions, navy striped back cushion), a small round table in front */
  {const fr=M({color:0xB08A5E,roughness:.7}),cu=M({color:0xEDE6D9,roughness:.9}),stp=ctex(64,64,(g,w,h)=>{for(let i=0;i<8;i++){g.fillStyle=i%2?'#1F3B73':'#F4F2EE';g.fillRect(i*8,0,8,h)}}),sc=M({map:stp,roughness:.9});
-  [.5,1.18].forEach(cx=>{const y0=PL,cz=SZ;
+  [.68,1.34].forEach(cx=>{const y0=PL,cz=SZ;
    [[-.27,-.24],[.27,-.24],[-.27,.24],[.27,.24]].forEach(([dx,dz])=>om(new THREE.BoxGeometry(.05,.38,.05),fr,cx+dx,y0+.19,cz+dz));
    om(new THREE.BoxGeometry(.6,.06,.54),fr,cx,y0+.38,cz);om(new THREE.BoxGeometry(.52,.12,.48),cu,cx,y0+.47,cz-.02);
    om(new THREE.BoxGeometry(.6,.5,.06),fr,cx,y0+.66,cz+.25);om(new THREE.BoxGeometry(.48,.36,.12),sc,cx,y0+.68,cz+.17);
    [-1,1].forEach(sd=>om(new THREE.BoxGeometry(.06,.24,.52),fr,cx+sd*.29,y0+.55,cz))});
-  om(new THREE.CylinderGeometry(.17,.17,.03,20),fr,.84,PL+.5,SZ-.6);om(new THREE.CylinderGeometry(.025,.025,.48,8),blk,.84,PL+.25,SZ-.6);
-  om(new THREE.CylinderGeometry(.04,.05,.1,12),M({color:0x1E4FA8,roughness:.3}),.84,PL+.565,SZ-.6)}
+  om(new THREE.CylinderGeometry(.17,.17,.03,20),fr,1.01,PL+.5,SZ-.55);om(new THREE.CylinderGeometry(.025,.025,.48,8),blk,1.01,PL+.25,SZ-.55);
+  om(new THREE.CylinderGeometry(.04,.05,.1,12),M({color:0x1E4FA8,roughness:.3}),1.01,PL+.565,SZ-.55)}
  const plnt=(cx,cz,py)=>{om(new THREE.CylinderGeometry(.32,.28,.5,20),whP,cx,py+.25,cz);for(let k=0;k<9;k++){const tw=om(new THREE.CylinderGeometry(.006,.008,.5,4),M({color:0xB59A72}),cx+Math.cos(k*.7)*.12,py+.72,cz+Math.sin(k*.7)*.12);tw.rotation.set(Math.sin(k)*.4,0,Math.cos(k)*.4)}};
  plnt(-1.95,D+3.45,PL);plnt(2.35,D+3.2,0);plnt(5.9,D+3.2,0);
  /* along the stair: rough stone wall with a black iron railing on top, the wooden house above with a white lattice balcony */
@@ -766,8 +775,8 @@ const views=[
  {id:'ada',name:'Orta ada',p:[2.7,1.8,3.0],t:[1.67,1.2,1.5],cap:['Orta ada','Oval ada 140 × 57 × 90 cm (dip tarafı 90 cm geçiş, yanlarda ~95 cm, kasanın önü açık): bej-gri oluklu gövde (oluklu kapaklar, altı dolap), beyaz bant, bej tepsi üstü, altında sıcak LED; tavandan iki pirinç kolyelik halkası Ø50, 185 cm’de; döner küpe standı kapıya bakan uçta. Adanın kapı ucunda 45 × 45 kare, etrafı kapalı meşe tabure, üstünde lacivert minder; kasa ile tabure arası ~53 cm geçiş, sağında 90 cm.']},
  {id:'on',name:'Ön duvar',p:[1.5,1.45,1.8],t:[1.6,1.3,D],cap:['Ön duvar (içeriden)','Köşede 50 cm dolap (altta kapaklı mini buzdolabı, üst yarısı açık raflı: kahve makinesi, KALİPSO kupalar, hediye paketleri); pencere 70 + kasa, kolon 65, kapı yerine elektrikli kepenk (95 + kasa), girişin üstünde klimanın altında 100 cm hava perdesi; kapının sağında sağ tezgâh girişe kadar uzanıyor (20 cm’den kavisle 45 cm’ye); pencere önünden kolona kadar tek parça 140 cm alçak dolap (70 cm, altı kapalı, 4 kapak; üstte krem büst, kumda takılar, kadife tepsi); üstte süs rafı.']},
  {id:'giris',name:'Giriş',p:[2.2,1.55,2.75],t:[2.6,1.75,D],cap:['Giriş (içeriden)','Kepenkli giriş; üstte çalışan hava perdesi (sağ altta kırmızı ışık), onun üstünde klima soğutmada 20 °C’ye sabit; ekran ve ışık sağda, kanat sallanıyor. Sağda sağ tezgâh kapıya kadar uzanıyor: girişte 20 cm, kavisle 45 cm’ye genişleyip ana tezgâha bağlanıyor; üstünde küpe duvarı, sağ duvardaki pano bandının kolona kadar uzanan son bölmesi. Girişte sağ duvarda, pano bandının bittiği yerde ince uzun ayna (meşe çerçeveli, LED’li, ~30 × 134 cm).']},
- {id:'disari',name:'Dışarıdan',p:[2.6,1.7,9.4],t:[2.4,1.2,D],cap:['Sokaktan','Ara sokağın tamamı küçük 10 × 10 dış mekân mozaik karo (kaymaz, epoksi derz), nazarsız: çoğu krem-beyaz, aralarda açık mavi, turkuaz ve mavi kareler. Önünde sokak boyunca ızgaralı su kanalı. Dıştaki dolaplar (dış tezgâh, kolon önü) yerden 15 cm, 316 paslanmaz ağır hizmet ayarlı ayaklarda; önlerinde yerden 2 cm yukarıda duran çıkarılabilir alüminyum baza, su altından akar. Vitrinin solunda kahve masası ve 2 sandalye, pencere önünde sergi rafı; dükkânın ve dış tezgâhın üstünde birer tente, duvarla birleştikleri yerde yağmur pervazı; ahşap kapı yerine elektrikli kepenk; motor kutusu ahşap çıtayla kaplı, üstünde KALİPSO harfleri; vitrin, dış vitrin, sehpa, karo eşik; sağda dış tezgâh.']},
- {id:'sokak',name:'Ara sokak',p:[6.2,1.7,D+2.05],t:[-2.5,1.1,D+1.3],cap:['Ara sokak','Kapının önünde 350 cm (ölçüldü), çatılı yolun önünde ~270. Zemin baştan sona 10 × 10 nazarsız mozaik. Kapının solundan itibaren üst uç 15 cm yüksek, ~5 m düzlük: duvar boyunca alçak beyaz set. Karşıda eski ev: beyaz direkler üstünde ahşap çıkma kat, altında kahverengi kapılar ve kepenkli pencere; dükkân ucunda siyah demir merdiven üst kapıya çıkıyor, altında 2 koltuk. Düzlüğün sonunda dar merdiven: 3 basamak, uzun rampa, 6 basamak; bir yanı yüksek beyaz bina, öbür yanı taş duvar, demir korkuluk ve kafesli balkonlu ahşap ev. Tezgâhın karşısı ağaca kadar siyah direkli, ahşap çatılı yol (fenerli beyaz duvar). Sağ uçta okaliptüs ve 200 cm giriş basamakları. Ölçülerin çoğu tahmini.']},
+ {id:'disari',name:'Dışarıdan',p:[2.6,1.7,9.4],t:[2.4,1.2,D],cap:['Sokaktan','Ara sokağın tamamı büyük 50 × 50 dış mekân porselen karo (2 cm, mat, kaymaz R11, sıcak traverten görünüm); sokak boyunca iki yanda yere betonla gömülü cam nazarlar, kapıda büyük bir tane. Önünde sokak boyunca ızgaralı su kanalı. Dıştaki dolaplar (dış tezgâh, kolon önü) yerden 15 cm, 316 paslanmaz ağır hizmet ayarlı ayaklarda; önlerinde yerden 2 cm yukarıda duran çıkarılabilir alüminyum baza, su altından akar. Vitrinin solunda kahve masası ve 2 sandalye, pencere önünde sergi rafı; dükkânın ve dış tezgâhın üstünde birer tente, duvarla birleştikleri yerde yağmur pervazı; ahşap kapı yerine elektrikli kepenk; motor kutusu ahşap çıtayla kaplı, üstünde KALİPSO harfleri; vitrin, dış vitrin, sehpa, karo eşik; sağda dış tezgâh.']},
+ {id:'sokak',name:'Ara sokak',p:[6.2,1.7,D+2.05],t:[-2.5,1.1,D+1.3],cap:['Ara sokak','Kapının önünde 350 cm (ölçüldü), çatılı yolun önünde ~270. Zemin baştan sona 50 × 50 traverten görünümlü porselen, iki yanda ~75 cm arayla yere gömülü nazarlar. Kapının solundan itibaren üst uç 15 cm yüksek, ~5 m düzlük: duvar boyunca alçak beyaz set. Karşıda eski ev: beyaz direkler üstünde ahşap çıkma kat, altında kahverengi kapılar ve kepenkli pencere; dükkân ucunda iki katlı kısım öne çıkıyor: siyah demir merdiveni bizim mavi orta basamakla aynı hizada bitiyor, sokak orada ~2,2 m’ye daralıyor; merdiven altında 2 koltuk. Düzlüğün sonunda dar merdiven: 3 basamak, uzun rampa, 6 basamak; bir yanı yüksek beyaz bina, öbür yanı taş duvar, demir korkuluk ve kafesli balkonlu ahşap ev. Tezgâhın karşısı ağaca kadar siyah direkli, ahşap çatılı yol (fenerli beyaz duvar). Sağ uçta okaliptüs ve 200 cm giriş basamakları. Ölçülerin çoğu tahmini.']},
  {id:'eskiev',name:'Eski ev',p:[2.3,1.65,D+.85],t:[-1.6,1.3,D+3.4],cap:['Eski ev ve dar merdiven','Kapının solundaki ~5 m düzlükten bakış: karşıda beyaz direkler üstünde ahşap çıkma katlı eski ev (iki kahverengi kapı, kepenkli demirli pencere). Sağda iki katlı beyaz kısım: siyah demir merdiven düzlükten dükkâna doğru üst kapıya çıkıyor, altındaki merdiven altında 2 koltuk ve küçük sehpa. Düzlüğün sonunda dar merdiven yukarı: 3 basamak, uzun beton rampa, 6 basamak; yanında taş duvar, demir korkuluk ve kafes balkonlu ahşap ev (videodan, ölçüler tahmini).']},
  {id:'yol',name:'Yoldan giriş',p:[10.6,1.05,D+1.9],t:[5.5,.7,D+1.2],cap:['Yoldan giriş','Alt seviyedeki yoldan (ahşap deck) sokağa giriş: kalın gövdeli okaliptüs 130 × 130 beyaz saksısında solda, hemen sağında 200 cm genişliğinde 4 basamak yukarı, dükkân önündeki halının renklerinde düz mozaik (nazarsız): basamak üstleri lacivert burunlu, rıhtlar mavi mozaik. Basamakların sağında binanın 60 cm çıkıntısı ve köşesinde ağaca ve yola doğru duran direk. Basamakların başından sokak, dükkânın önüne uzanıyor (ölçüler fotoğraflardan tahmini).']},
  {id:'dissag',name:'Dış tezgâh',p:[5.0,1.6,7.9],t:[5.0,1.35,D],cap:['Kapının sağındaki dış duvar','90 cm tezgâh, kapının hemen yanından başlıyor (320 cm), kapaklarında magnetler; kapı ile ilk pano arasında dikey ince uzun ayna (30 × 106 cm, beyaz çerçeve); üstünde lacivert keçeye yatık bileklik, kolye ve küpeler, beyaz T askı ve kadife bileklik rulosu; panolara 2 spot; duvarda üç pano (ortada dalgalı tepelik, yanlarda ince çerçeve); tentenin altında hasır lambalar.']},
@@ -799,7 +808,7 @@ function gY(x,z){if(z<D+.05)return 0;
  if(x>6.85){if(z<D+.62)return 0;const i=Math.floor((x-6.85)/.3);return i>=3?-.6:-.15*(i+1)}
  if(x<-3.2&&z<D+1.5){const u=-3.2-x;return u<.9?PL+.17*(Math.floor(u/.3)+1):u<3.9?PL+.51+(u-.9)*.3:u<5.7?PL+1.41+.17*(Math.floor((u-3.9)/.3)+1):PL+2.43}
  if(x<1.6||(x<2.0&&z<D+.7))return .15;return 0}
-function blocked(x,z){if(z<D-WR){if(x<WR||x>W-WR||z<WR)return true}else if(z>D+WR){if(x<-11.2||x>8.3||z>D+6||(x>2.0&&x<6.85&&z>D+3.45)||(x>-3.2&&x<=2.0&&z>D+2.55)||(x<=-3.2&&z>D+1.35)||(x>6.85&&z<D+.62))return true}else if(!(shutK<.5&&x>DOOR0+.12&&x<DOOR1-.12))return true;
+function blocked(x,z){if(z<D-WR){if(x<WR||x>W-WR||z<WR)return true}else if(z>D+WR){if(x<-11.2||x>8.3||z>D+6||(x>2.1&&x<6.85&&z>D+3.45)||(x>-3.2&&x<=-.7&&z>D+2.55)||(x>-.7&&x<=2.1&&z>D+2.05)||(x<=-3.2&&z>D+1.35)||(x>6.85&&z<D+.62))return true}else if(!(shutK<.5&&x>DOOR0+.12&&x<DOOR1-.12))return true;
  for(const[a,b,c,d] of solids)if(x>a-WR&&x<b+WR&&z>c-WR&&z<d+WR)return true;return false}
 /* one visitor avatar, 1.70 m, facing -z: lathe-shaped torso, two-part arms and legs, shoes, hair */
 const AV={pos:new THREE.Vector3()};

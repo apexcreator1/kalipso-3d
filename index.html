@@ -660,10 +660,7 @@ const OPP=new THREE.Group();scene.add(OPP);
   om(new THREE.BoxGeometry(1.3,1.0,.7),M({map:rep(lat,3,2),transparent:true,alphaTest:.3,side:THREE.DoubleSide}),-1.7,4.6,D+1.75);
   for(let k=0;k<12;k++){const px=-1.0-k*.45,u=-.9-px,gy=u<1.2?.15+.16*(Math.floor(u/.3)+1):u<2.2?.79:Math.min(2.49,.79+.17*(Math.floor((u-2.2)/.3)+1));om(new THREE.BoxGeometry(.025,.9,.025),blk,px,gy+.45,D+1.52)}
   const rl=om(new THREE.BoxGeometry(5.4,.04,.04),blk,-3.6,1.9,D+1.52);rl.rotation.z=-Math.atan2(1.7,4.6)}
- /* the opposite building past the roof: white wall with two black lanterns and an electric box, the tree planter in front of it */
- om(new THREE.BoxGeometry(3.45,3.9,.2),M({color:0xF4F2EE,roughness:.9}),5.125,1.35,D+3.6);
- [4.6,6.2].forEach(lx=>{om(new THREE.BoxGeometry(.12,.2,.12),M({color:0x1B1B1B}),lx,2.05,D+3.44);om(new THREE.BoxGeometry(.08,.12,.08),B({color:0xFFE2A8}),lx,2.04,D+3.435)});
- om(new THREE.BoxGeometry(.3,.4,.12),M({color:0xE8E6E0}),5.3,1.8,D+3.44);
+ /* the shop across, between the old house and the tree, is left out: the space stays open between the tree and the old house */
 }
 G=PLG;cyl(.17,.13,.45,M({color:0xC96F4A}),-.55,.225,fz+.25);for(let k=0;k<6;k++){const s=add(new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),M({color:[0x4E7D46,0x6E9B57,0x3C6B3A][k%3]})));s.position.set(-.55+Math.cos(k)*.1,.55+(k%3)*.12,fz+.25+Math.sin(k)*.1)}
 {const bx=.35,bz=fz+.75,blk=M({color:0x22314F,roughness:.5});cyl(.3,.3,.03,M({color:0xEDE6D9,roughness:.4}),bx,.74,bz,28);cyl(.03,.03,.72,blk,bx,.37,bz,10);cyl(.2,.2,.02,blk,bx,.01,bz,20);
@@ -776,7 +773,7 @@ function gY(x,z){if(z<D+.05)return 0;
  if(x>6.85){if(z<D+.62)return 0;const i=Math.floor((x-6.85)/.3);return i>=3?-.6:-.15*(i+1)}
  if(x<-.9&&z<D+1.5){const u=-.9-x;if(u<1.2)return .15+.16*(Math.floor(u/.3)+1);if(u<2.2)return .79;const j=Math.floor((u-2.2)/.3);return j>=10?2.49:.79+.17*(j+1)}
  if(x<1.6||(x<2.0&&z<D+.7))return .15;return 0}
-function blocked(x,z){if(z<D-WR){if(x<WR||x>W-WR||z<WR)return true}else if(z>D+WR){if(x<-8.3||x>8.3||z>D+6||(x>3.1&&x<6.85&&z>D+3.35)||(x>-.9&&x<3.1&&z>D+2.55)||(x<=-.9&&z>D+1.35)||(x>6.85&&z<D+.62))return true}else if(!(shutK<.5&&x>DOOR0+.12&&x<DOOR1-.12))return true;
+function blocked(x,z){if(z<D-WR){if(x<WR||x>W-WR||z<WR)return true}else if(z>D+WR){if(x<-8.3||x>8.3||z>D+6||(x>3.1&&x<6.85&&z>D+5.5)||(x>-.9&&x<3.1&&z>D+2.55)||(x<=-.9&&z>D+1.35)||(x>6.85&&z<D+.62))return true}else if(!(shutK<.5&&x>DOOR0+.12&&x<DOOR1-.12))return true;
  for(const[a,b,c,d] of solids)if(x>a-WR&&x<b+WR&&z>c-WR&&z<d+WR)return true;return false}
 /* one visitor avatar, 1.70 m, facing -z: lathe-shaped torso, two-part arms and legs, shoes, hair */
 const AV={pos:new THREE.Vector3()};

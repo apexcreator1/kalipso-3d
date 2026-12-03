@@ -375,8 +375,9 @@ garland(.2,D-.2,3.44,.02,'z');
 const WCX=(WIN0+WIN1)/2,WW=WIN1-WIN0,KCX=(WIN1+WF+DOOR0-DF)/2,KW=(DOOR0-DF)-(WIN1+WF);
 const trim=M({color:0xE9E2D4});box(WW+2*WF,.06,.04,trim,WCX,WTOP+.03,D-.02);[WIN0-WF/2,WIN1+WF/2].forEach(x=>box(WF,WTOP-SILL+.06,.04,trim,x,(SILL+WTOP)/2,D-.02));box(DOOR1-DOOR0+2*DF,.1,.04,trim,(DOOR0+DOOR1)/2,DTOP+.05,D-.02);[DOOR0-DF/2,DOOR1+DF/2].forEach(x=>box(DF,DTOP,.04,trim,x,DTOP/2,D-.02));
 const VT0=.60,VT1=1.25,VTC=(VT0+VT1)/2,VTW=VT1-VT0;
-box(VTW,.04,.38,woodD,VTC,SILL-.02,D-.19);box(VTW-.04,.05,.32,M({color:0xE2DDD3}),VTC,.025,D-.19);box(VTW-.02,SILL-.09,.36,wood,VTC,.05+(SILL-.09)/2,D-.19);
-[0,1].forEach(i=>plane((VTW-.04)/2-.01,SILL-.14,M({map:doorT}),VT0+.02+(VTW-.04)/4+i*(VTW-.04)/2,.05+(SILL-.09)/2,D-.371,PI));
+/* window table and the kolon cabinet joined: one closed unit, 140 × 38 × 70 cm (sill height), light-oak top, four panel doors facing the room */
+{const UX0=VT0,UX1=DOOR0-DF,UW=UX1-UX0,UC=(UX0+UX1)/2;box(UW,.04,.38,woodD,UC,SILL-.02,D-.19);box(UW-.04,.05,.32,M({color:0xE2DDD3}),UC,.025,D-.19);box(UW-.02,SILL-.09,.36,wood,UC,.05+(SILL-.09)/2,D-.19);
+ const dw=(UW-.04)/4;for(let i=0;i<4;i++)plane(dw-.01,SILL-.14,M({map:doorT}),UX0+.02+dw/2+i*dw,.05+(SILL-.09)/2,D-.371,PI);box(UW,.008,.01,ledM,UC,SILL-.045,D-.385)}
 box(.26,.03,.24,M({color:0x222222,roughness:1}),VT1-.16,SILL+.015,D-.19);{const d=cyl(.016,.024,.22,M({color:0xB08A5E}),VT1-.16,SILL+.045,D-.19);d.rotation.z=PI/2}
 box(.015,.13,.015,woodD,VT0+.07,SILL+.065,D-.27);disc(.08,nazarM,VT0+.07,SILL+.21,D-.28,PI);
 bust(VT0+.24,D-.17,0,false,SILL);bits(VT1-.22,D-.1,0,SILL+.03);bits(VT1-.1,D-.28,1,SILL+.03);bits(VT0+.08,D-.1,3,SILL);
@@ -389,7 +390,7 @@ const glass=M({color:0xBFD9E6,transparent:true,opacity:.14,roughness:.05,metalne
 plane(WW,WTOP-SILL,glass,WCX,(SILL+WTOP)/2,D);
 box(1.55,.03,.22,wood,(WIN0+DOOR0)/2-.05,2.3,D-.11);[.95,1.3,1.65,2.0].forEach((x,i)=>{if(i%2===0){disc(.09,nazarM,x,2.41,D-.12,PI)}else box(.16,.13,.16,straw,x,2.38,D-.11)});
 for(let x=WIN0+.08;x<WIN1-.04;x+=.1){const L=.35+((x*13)%3)*.12;line([[x,WTOP-.03,D-.06],[x,WTOP-.03-L,D-.06]],0x7E9BB0);for(let k=1;k<=3;k++)disc(.026,nazarM,x,WTOP-.03-L*k/3,D-.06,PI)}
-box(KW,.72,.3,wood,KCX,.36,D-.15);pillowTray(KCX-.1,D-.16,0,.72);bits(KCX+.22,D-.16,5,.72);
+pillowTray(KCX-.1,D-.18,0,SILL);bits(KCX+.22,D-.2,5,SILL);
 plane(KW,1.15,M({map:rep(slatT,KW,1.15)}),KCX,1.33,D-.004,PI);
 plane(KW-.06,1.1,I('key',()=>keyT(420,880)),KCX,1.33,D-.01,PI);ledFrame('F',KCX,1.33,KW-.08,1.1);
 plane(KW+.06,.2,B({map:neonT}),KCX,2.05,D-.012,PI);
@@ -573,7 +574,7 @@ const views=[
  {id:'sag',name:'Sağ duvar',p:[1.15,1.6,.6],t:[3.3,1.05,2.4],cap:['Sağ duvar','Tezgâh 90 cm, panel 100–200 cm. Tezgâhta: 3 katlı kadife bileklik rulosu, beyaz T askı, krem kolye büstü, 12 bölmeli kadife tepsi; köşede ahşap bileklik kulesi. Kapaklarda magnetler.']},
  {id:'sol',name:'Sol duvar + kasa',p:[2.65,1.6,4.3],t:[0.35,1.15,2.9],cap:['Sol duvar ve kasa','Sol tezgâhta siyah büst (inci kolye, halka küpe) ve ceviz kancalı kolye askısı; kasa arkasındaki rafın altında kancalarda kolyeler. Kasa 100 cm, tezgâha bağlı; laptop, POS, 3 çekmece. Kasanın sağında 50 cm kapalı köşe dolabı: altta mini buzdolabı, üstte kahve makinesi kapaklar ardında.']},
  {id:'ada',name:'Orta ada',p:[2.7,1.8,3.0],t:[1.67,1.2,1.5],cap:['Orta ada','Oval ada 140 × 57 × 90 cm (dip tarafı 90 cm geçiş, yanlarda ~95 cm, kasanın önü açık): bej-gri oluklu gövde (oluklu kapaklar, altı dolap), beyaz bant, bej tepsi üstü, altında sıcak LED; tavandan iki pirinç kolyelik halkası Ø50, 185 cm’de; döner küpe standı kapıya bakan uçta. Adanın kapı ucunda 45 × 45 kare, etrafı kapalı meşe tabure, üstünde lacivert minder.']},
- {id:'on',name:'Ön duvar',p:[1.5,1.45,1.8],t:[1.6,1.3,D],cap:['Ön duvar (içeriden)','Köşede 50 cm kapalı dolap (altta mini buzdolabı, kapaklar ardında kahve makinesi); pencere 70 + kasa, kolon 65, kapı yerine elektrikli kepenk (95 + kasa), girişin üstünde klimanın altında 100 cm hava perdesi; kapının sağında sağ tezgâh girişe kadar uzanıyor (20 cm’den kavisle 45 cm’ye); pencere önünde 65 cm vitrin masası (altı kapalı dolap; üstte krem büst, kumda takılar); kolon dolabının üstünde kadife tepsi; üstte süs rafı; Kalipso kolonu.']},
+ {id:'on',name:'Ön duvar',p:[1.5,1.45,1.8],t:[1.6,1.3,D],cap:['Ön duvar (içeriden)','Köşede 50 cm kapalı dolap (altta mini buzdolabı, kapaklar ardında kahve makinesi); pencere 70 + kasa, kolon 65, kapı yerine elektrikli kepenk (95 + kasa), girişin üstünde klimanın altında 100 cm hava perdesi; kapının sağında sağ tezgâh girişe kadar uzanıyor (20 cm’den kavisle 45 cm’ye); pencere önünden kolona kadar tek parça 140 cm alçak dolap (70 cm, altı kapalı, 4 kapak; üstte krem büst, kumda takılar, kadife tepsi); üstte süs rafı; Kalipso kolonu.']},
  {id:'giris',name:'Giriş',p:[2.2,1.55,2.75],t:[2.6,1.75,D],cap:['Giriş (içeriden)','Kepenkli giriş; üstte çalışan hava perdesi (sağ altta kırmızı ışık), onun üstünde klima soğutmada 20 °C’ye sabit; ekran ve ışık sağda, kanat sallanıyor. Sağda sağ tezgâh kapıya kadar uzanıyor: girişte 20 cm, kavisle 45 cm’ye genişleyip ana tezgâha bağlanıyor; üstünde meşe çerçeveli, LED’li küpe duvarı.']},
  {id:'disari',name:'Dışarıdan',p:[2.6,1.7,9.4],t:[2.4,1.2,D],cap:['Sokaktan','Vitrinin solunda kahve masası ve 2 sandalye, pencere önünde sergi rafı; dükkânın ve dış tezgâhın üstünde birer tente, duvarla birleştikleri yerde yağmur pervazı; ahşap kapı yerine elektrikli kepenk; motor kutusu ahşap çıtayla kaplı, üstünde KALİPSO harfleri; vitrin, dış vitrin, sehpa, karo eşik; sağda dış tezgâh.']},
  {id:'dissag',name:'Dış tezgâh',p:[5.0,1.6,7.9],t:[5.0,1.35,D],cap:['Kapının sağındaki dış duvar','90 cm tezgâh, kapaklarında magnetler; üstünde lacivert keçeye yatık bileklik, kolye ve küpeler, beyaz T askı ve kadife bileklik rulosu; panolara 2 spot; duvarda üç pano (ortada dalgalı tepelik, yanlarda ince çerçeve); tentenin altında hasır lambalar.']},
@@ -597,7 +598,7 @@ new ResizeObserver(resize).observe(stage);new ResizeObserver(resize).observe(doc
 go((location.hash||'').slice(1)||'kapi',true);
 const reduceMo=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* free walk: eye height 1.6 m; drag to look; WASD / arrows or the on-screen stick to move; simple collision with walls and furniture; out through the door only when the shutter is up */
-const solids=[[0,.4,.45,2.9],[0,W,0,.45],[W-.45,W,.45,3.8],[1.385,1.955,1.35,2.75],[1.445,1.895,2.77,3.22],[.55,1.0,2.92,3.8],[0,.5,4.35,D],[.6,1.25,4.42,D],[W-.2,W,3.79,4.78],[W-.45,W,3.79,4.05],[1.35,2.0,4.5,D],
+const solids=[[0,.4,.45,2.9],[0,W,0,.45],[W-.45,W,.45,3.8],[1.385,1.955,1.35,2.75],[1.445,1.895,2.77,3.22],[.55,1.0,2.92,3.8],[0,.5,4.35,D],[.6,2.0,4.42,D],[W-.2,W,3.79,4.78],[W-.45,W,3.79,4.05],
  [KCX-.32,KCX+.32,D,D+.62],[-.4,1.1,D+.5,D+1.0],[.4,1.45,D,D+.3],[W+.2,W+3.1,D,D+.55],[-.95,-.55,D+.05,D+.45]];
 const WR=.18;let yaw=0,pitch=0,jx=0,jy=0,lastT=0;const keys={};
 function blocked(x,z){if(z<D-WR){if(x<WR||x>W-WR||z<WR)return true}else if(z>D+WR){if(x<-2.5||x>W+3.6||z>D+5)return true}else if(!(shutK<.5&&x>DOOR0+.12&&x<DOOR1-.12))return true;

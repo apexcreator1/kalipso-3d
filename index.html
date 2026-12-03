@@ -590,7 +590,7 @@ const OPP=new THREE.Group();scene.add(OPP);
  plane(4.85,.1,M({map:rep(gr,12,1),metalness:.6,roughness:.4}),4.425,.003,D+1.7,0,-PI/2);
  const conc=M({color:0xEDEBE6,roughness:.9}),tileC=c=>M({color:c,roughness:.35}),RED=0xB8323A,BLUE=0x1E4FA8,YEL=0xE8B830,GRN=0x3F9B57,WHT=0xF4F2EE;
  /* upper end raised 15 cm across the whole street (as in the photos): red tiled riser runs across the street just before the door, curving into the door jamb; small blue step in the middle; it carries the coffee corner, the kolon sehpa and, across, the chairs under the wooden roof */
- {const sh=new THREE.Shape(),Y=z=>-z;sh.moveTo(-2.8,Y(D));sh.lineTo(2.0,Y(D));sh.lineTo(2.0,Y(D+.62));sh.quadraticCurveTo(2.0,Y(D+.95),1.6,Y(D+.95));sh.lineTo(1.6,Y(D+4.2));sh.lineTo(-2.8,Y(D+4.2));sh.closePath();
+ {const sh=new THREE.Shape(),Y=z=>-z;sh.moveTo(-2.8,Y(D));sh.lineTo(2.0,Y(D));sh.lineTo(2.0,Y(D+.62));sh.quadraticCurveTo(2.0,Y(D+.95),1.6,Y(D+.95));sh.lineTo(1.6,Y(D+4.7));sh.lineTo(-2.8,Y(D+4.7));sh.closePath();
   const top=M({map:rep(pT,1/.6,1/.6),roughness:.85});const m=add(new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:PL,bevelEnabled:false,curveSegments:16}),[top,tileC(RED)]));m.rotation.x=-PI/2;m.position.y=.001}
  box(.3,.075,.7,[tileC(BLUE),conc,pM(.3,.7),conc,tileC(BLUE),tileC(BLUE)],1.75,.0375,D+1.75);
  /* a small nazar set into the floor, like the one in the photos */
@@ -602,11 +602,11 @@ const OPP=new THREE.Group();scene.add(OPP);
  cyl(.11,.11,3.1,M({color:0xF2F0EA}),6.78,1.55,D+.74,16);cyl(.116,.116,1.0,tileC(BLUE),6.78,.5,D+.74,16);
  /* 4 steps down past the pole to the lower deck (−60 cm); risers blue, red, white, blue like today, as glazed tiles */
  /* entrance steps from the road: plain mosaic in the colours of the shop-front rug, no nazars — treads 10 × 10 with a navy nosing row, risers 5 cm blue mosaic */
- const dw=1.8,dz=D+.6+dw/2,FLD=['#F6F3EC','#F6F3EC','#E7EEF3','#CFE3EC','#6FB6E8','#2C9FB0','#1E4FA8'],BL=['#1E4FA8','#1F3B73','#2C9FB0','#6FB6E8','#1E4FA8'];
+ const dw=2.0,dz=D+.6+dw/2,FLD=['#F6F3EC','#F6F3EC','#E7EEF3','#CFE3EC','#6FB6E8','#2C9FB0','#1E4FA8'],BL=['#1E4FA8','#1F3B73','#2C9FB0','#6FB6E8','#1E4FA8'];
  const naz=(g,cx,cy,r)=>[[1,'#1E4FA8'],[.72,'#FFFFFF'],[.47,'#6FB6E8'],[.23,'#0E1A2E']].forEach(([k,c])=>{g.fillStyle=c;g.beginPath();g.arc(cx,cy,r*k,0,7);g.fill()});
  let sd=11;const rnd=()=>{sd=(sd*9301+49297)%233280;return sd/233280};
- const treadT=ctex(60,360,(g,w,h)=>{const cs=20;g.fillStyle='#D9D4CA';g.fillRect(0,0,w,h);for(let i=0;i<3;i++)for(let j=0;j<18;j++){g.fillStyle=i===2?'#1F3B73':(j===0||j===17?'#1F3B73':FLD[(rnd()*FLD.length)|0]);g.fillRect(i*cs+1,j*cs+1,cs-2,cs-2)}});
- const riserT=ctex(432,36,(g,w,h)=>{const cs=12;g.fillStyle='#D9D4CA';g.fillRect(0,0,w,h);for(let i=0;i<36;i++)for(let j=0;j<3;j++){g.fillStyle=BL[(rnd()*BL.length)|0];g.fillRect(i*cs+1,j*cs+1,cs-2,cs-2)}});
+ const treadT=ctex(60,400,(g,w,h)=>{const cs=20;g.fillStyle='#D9D4CA';g.fillRect(0,0,w,h);for(let i=0;i<3;i++)for(let j=0;j<20;j++){g.fillStyle=i===2?'#1F3B73':(j===0||j===19?'#1F3B73':FLD[(rnd()*FLD.length)|0]);g.fillRect(i*cs+1,j*cs+1,cs-2,cs-2)}});
+ const riserT=ctex(480,36,(g,w,h)=>{const cs=12;g.fillStyle='#D9D4CA';g.fillRect(0,0,w,h);for(let i=0;i<40;i++)for(let j=0;j<3;j++){g.fillStyle=BL[(rnd()*BL.length)|0];g.fillRect(i*cs+1,j*cs+1,cs-2,cs-2)}});
  const trM=M({map:treadT,roughness:.6}),riM=M({map:riserT,roughness:.5});
  [6.85,7.15,7.45,7.75].forEach((xr,i)=>{plane(dw,.15,riM,xr+.004,-.075-.15*i,dz,PI/2);if(i<3){const yt=-.15*(i+1);box(.3,yt+.6,dw,[conc,conc,trM,conc,conc,conc],xr+.15,(yt-.6)/2,dz)}});
  box(.25,.59,dw,conc,6.725,-.305,dz);
@@ -615,21 +615,24 @@ const OPP=new THREE.Group();scene.add(OPP);
  const deckT=ctex(256,256,(g,w,h)=>{g.fillStyle='#8A5A3A';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=32){g.fillStyle='#5E3B24';g.fillRect(0,y,w,3);g.fillStyle='rgba(255,220,180,.06)';g.fillRect(0,y+6,w,6)}},true);
  plane(4.35,9,M({map:rep(deckT,4.35/1.2,9/1.2),roughness:.8}),9.025,-.6,D+4.5,0,-PI/2);
  /* eucalyptus in a white planter at the top of the steps, across from the pole */
- box(1.0,.7,.95,M({color:0xF4F2EE,roughness:.8}),7.35,-.25,D+2.825);
- const bark=M({color:0xD9D2C5,roughness:.9});const tr=new THREE.Mesh(new THREE.CylinderGeometry(.3,.4,6.5,14),bark);tr.position.set(7.35,3.6,D+2.83);tr.rotation.z=.06;OPP.add(tr);
- [[0,7.2,0,1.6],[-.9,6.6,-.6,1.3],[.8,6.5,.4,1.2],[-.3,5.8,-1.1,1.1],[.4,6.0,-.9,1.0]].forEach(([dx,yy,dzz,r])=>{const s=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),M({color:0x6E8F6A,roughness:.9,transparent:true,opacity:.85}));s.position.set(7.35+dx,yy,D+2.6+dzz);s.scale.y=.7;OPP.add(s)});
+ box(1.3,.75,1.3,M({color:0xF4F2EE,roughness:.8}),7.5,-.225,D+3.25);box(1.36,.04,1.36,M({color:0xE9E5DC,roughness:.7}),7.5,.17,D+3.25);
+ const barkT=ctex(256,512,(g,w,h)=>{g.fillStyle='#E4DED2';g.fillRect(0,0,w,h);let s=5;const r=()=>{s=(s*9301+49297)%233280;return s/233280};for(let i=0;i<70;i++){g.fillStyle=['#C9C1B2','#B7AE9E','#F2EEE6','#A49A88','#D8D0C0'][i%5];g.beginPath();g.ellipse(r()*w,r()*h,8+r()*30,14+r()*60,r()*3,0,7);g.fill()}for(let i=0;i<40;i++){g.fillStyle='#5E554A';g.beginPath();g.arc(r()*w,r()*h,1.5+r()*2,0,7);g.fill()}},true);
+ const bark=M({map:rep(barkT,2,3),roughness:.9});const tr=new THREE.Mesh(new THREE.CylinderGeometry(.4,.56,6.6,20),bark);tr.position.set(7.5,3.45,D+3.25);tr.rotation.z=.05;OPP.add(tr);
+ const fl=new THREE.Mesh(new THREE.CylinderGeometry(.56,.66,.35,20),bark);fl.position.set(7.5,.33,D+3.25);OPP.add(fl);
+ [[.9,4.9,-.4,.24,.9],[-.8,5.3,.3,.2,-.8]].forEach(([dx,yy,dzz,r,rz])=>{const b2=new THREE.Mesh(new THREE.CylinderGeometry(r*.7,r,2.6,12),bark);b2.position.set(7.5+dx,yy,D+3.25+dzz);b2.rotation.set(dzz*.5,0,rz);OPP.add(b2)});
+ [[0,7.2,0,1.6],[-.9,6.6,-.6,1.3],[.8,6.5,.4,1.2],[-.3,5.8,-1.1,1.1],[.4,6.0,-.9,1.0]].forEach(([dx,yy,dzz,r])=>{const s=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),M({color:0x6E8F6A,roughness:.9,transparent:true,opacity:.85}));s.position.set(7.5+dx*1.2,yy,D+3.0+dzz);s.scale.y=.7;OPP.add(s)});
  /* across the street: covered terrace with dark wooden posts and roof, white tub chairs */
  const dk=M({color:0x3B2A1E,roughness:.7}),om=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);OPP.add(m);return m};
- [-2.4,-.6,1.2,3.0].forEach(px=>om(new THREE.BoxGeometry(.1,2.5,.1),dk,px,1.25,D+3.0));om(new THREE.BoxGeometry(6.2,.14,.14),dk,.3,2.52,D+3.0);
- for(let bx2=-2.6;bx2<3.4;bx2+=.6)om(new THREE.BoxGeometry(.06,.1,1.9),dk,bx2,2.62,D+3.3);
- const rf=om(new THREE.PlaneGeometry(6.2,1.9),M({map:rep(deckT,5,1.6),side:THREE.DoubleSide,roughness:.8}),.3,2.7,D+3.3);rf.rotation.x=-PI/2+.08;
- const bw=om(new THREE.PlaneGeometry(6.2,3.2),M({color:0xF2F0EA}),.3,1.6,D+4.2);bw.rotation.y=PI;
- const sw2=om(new THREE.PlaneGeometry(.9,3.2),M({color:0xF2F0EA,side:THREE.DoubleSide}),3.4,1.6,D+3.75);sw2.rotation.y=PI/2;
- [-1.6,-.8].forEach(cx=>{const w2=M({color:0xF7F5F0,roughness:.6});om(new THREE.CylinderGeometry(.34,.32,.42,20),w2,cx,PL+.21,D+3.55);const bk=om(new THREE.CylinderGeometry(.36,.36,.36,20,1,true,-PI/2,PI),w2,cx,PL+.6,D+3.55);bk.material.side=THREE.DoubleSide;bk.rotation.y=PI});
+ [-2.4,-.6,1.2,3.0].forEach(px=>om(new THREE.BoxGeometry(.1,2.5,.1),dk,px,1.25,D+3.5));om(new THREE.BoxGeometry(6.2,.14,.14),dk,.3,2.52,D+3.5);
+ for(let bx2=-2.6;bx2<3.4;bx2+=.6)om(new THREE.BoxGeometry(.06,.1,1.9),dk,bx2,2.62,D+3.8);
+ const rf=om(new THREE.PlaneGeometry(6.2,1.9),M({map:rep(deckT,5,1.6),side:THREE.DoubleSide,roughness:.8}),.3,2.7,D+3.8);rf.rotation.x=-PI/2+.08;
+ const bw=om(new THREE.PlaneGeometry(6.2,3.2),M({color:0xF2F0EA}),.3,1.6,D+4.7);bw.rotation.y=PI;
+ const sw2=om(new THREE.PlaneGeometry(1.0,3.2),M({color:0xF2F0EA,side:THREE.DoubleSide}),3.4,1.6,D+4.2);sw2.rotation.y=PI/2;
+ [-1.6,-.8].forEach(cx=>{const w2=M({color:0xF7F5F0,roughness:.6});om(new THREE.CylinderGeometry(.34,.32,.42,20),w2,cx,PL+.21,D+4.05);const bk=om(new THREE.CylinderGeometry(.36,.36,.36,20,1,true,-PI/2,PI),w2,cx,PL+.6,D+4.05);bk.material.side=THREE.DoubleSide;bk.rotation.y=PI});
  /* the opposite building past the roof: white wall with two black lanterns and an electric box, the tree planter in front of it */
- om(new THREE.BoxGeometry(5.6,3.9,.2),M({color:0xF4F2EE,roughness:.9}),6.2,1.35,D+3.4);
- [4.6,6.2].forEach(lx=>{om(new THREE.BoxGeometry(.12,.2,.12),M({color:0x1B1B1B}),lx,2.05,D+3.24);om(new THREE.BoxGeometry(.08,.12,.08),B({color:0xFFE2A8}),lx,2.04,D+3.235)});
- om(new THREE.BoxGeometry(.3,.4,.12),M({color:0xE8E6E0}),5.3,1.8,D+3.24);
+ om(new THREE.BoxGeometry(3.45,3.9,.2),M({color:0xF4F2EE,roughness:.9}),5.125,1.35,D+3.6);
+ [4.6,6.2].forEach(lx=>{om(new THREE.BoxGeometry(.12,.2,.12),M({color:0x1B1B1B}),lx,2.05,D+3.44);om(new THREE.BoxGeometry(.08,.12,.08),B({color:0xFFE2A8}),lx,2.04,D+3.435)});
+ om(new THREE.BoxGeometry(.3,.4,.12),M({color:0xE8E6E0}),5.3,1.8,D+3.44);
 }
 G=PLG;cyl(.17,.13,.45,M({color:0xC96F4A}),-.55,.225,fz+.25);for(let k=0;k<6;k++){const s=add(new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),M({color:[0x4E7D46,0x6E9B57,0x3C6B3A][k%3]})));s.position.set(-.55+Math.cos(k)*.1,.55+(k%3)*.12,fz+.25+Math.sin(k)*.1)}
 {const bx=.35,bz=fz+.75,blk=M({color:0x22314F,roughness:.5});cyl(.3,.3,.03,M({color:0xEDE6D9,roughness:.4}),bx,.74,bz,28);cyl(.03,.03,.72,blk,bx,.37,bz,10);cyl(.2,.2,.02,blk,bx,.01,bz,20);
@@ -707,8 +710,8 @@ const views=[
  {id:'on',name:'Ön duvar',p:[1.5,1.45,1.8],t:[1.6,1.3,D],cap:['Ön duvar (içeriden)','Köşede 50 cm dolap (altta kapaklı mini buzdolabı, üst yarısı açık raflı: kahve makinesi, KALİPSO kupalar, hediye paketleri); pencere 70 + kasa, kolon 65, kapı yerine elektrikli kepenk (95 + kasa), girişin üstünde klimanın altında 100 cm hava perdesi; kapının sağında sağ tezgâh girişe kadar uzanıyor (20 cm’den kavisle 45 cm’ye); pencere önünden kolona kadar tek parça 140 cm alçak dolap (70 cm, altı kapalı, 4 kapak; üstte krem büst, kumda takılar, kadife tepsi); üstte süs rafı.']},
  {id:'giris',name:'Giriş',p:[2.2,1.55,2.75],t:[2.6,1.75,D],cap:['Giriş (içeriden)','Kepenkli giriş; üstte çalışan hava perdesi (sağ altta kırmızı ışık), onun üstünde klima soğutmada 20 °C’ye sabit; ekran ve ışık sağda, kanat sallanıyor. Sağda sağ tezgâh kapıya kadar uzanıyor: girişte 20 cm, kavisle 45 cm’ye genişleyip ana tezgâha bağlanıyor; üstünde küpe duvarı, sağ duvardaki pano bandının kolona kadar uzanan son bölmesi. Girişte sağ duvarda, pano bandının bittiği yerde ince uzun ayna (meşe çerçeveli, LED’li, ~30 × 134 cm).']},
  {id:'disari',name:'Dışarıdan',p:[2.6,1.7,9.4],t:[2.4,1.2,D],cap:['Sokaktan','Ara sokak 2 cm dış mekân porselen karo (60 × 60, mat kaymaz R11, açık traverten görünümlü); dükkânın önü sağ tarafta (kapıdan basamaklara kadar, 160 cm derinlikte) küçük 10 × 10 mozaik karo halı: lacivert bordür, mavi-beyaz-turkuaz zemin, nazar motifleri. Önünde sokak boyunca ızgaralı su kanalı. Dıştaki dolaplar (dış tezgâh, kolon önü) yerden 15 cm, 316 paslanmaz ağır hizmet ayarlı ayaklarda; önlerinde yerden 2 cm yukarıda duran çıkarılabilir alüminyum baza, su altından akar. Vitrinin solunda kahve masası ve 2 sandalye, pencere önünde sergi rafı; dükkânın ve dış tezgâhın üstünde birer tente, duvarla birleştikleri yerde yağmur pervazı; ahşap kapı yerine elektrikli kepenk; motor kutusu ahşap çıtayla kaplı, üstünde KALİPSO harfleri; vitrin, dış vitrin, sehpa, karo eşik; sağda dış tezgâh.']},
- {id:'sokak',name:'Ara sokak',p:[6.3,1.65,D+2.6],t:[-.6,.9,D+.7],cap:['Ara sokak (fotoğraflara göre, ölçüler tahmini)','Sokağın tamamı 2 cm dış mekân porselen karo (60 × 60, R11). Kapının hemen solundan itibaren sokağın üst ucu bütün genişliğiyle 15 cm yüksek: kırmızı karo rıht kapıdan önce sokağı enlemesine geçiyor, kapı pervazına kavisle bağlanıyor, ortasında küçük mavi basamak; üstünde kahve köşesi, kolon önü sehpa ve karşıda ahşap çatının altındaki beyaz koltuklar. Vitrin ve masanın hemen ardından 2 m genişliğinde 4 basamak ve sahanlık, sonra renkli merdiven yukarı çıkıyor (basamak üstleri porselen, rıhtlar renkli karo). Sağ uçta (yoldan girişte) okaliptüsün hemen sağında 4 basamak (dükkân önündeki halının renklerinde düz mozaik, nazarsız: basamak üstleri lacivert burunlu, rıhtlar mavi mozaik) yola, alt seviyedeki ahşap deck’e iner; direk binanın 60 cm çıkıntı yaptığı köşede, ağaca ve yola doğru duruyor. Karşı taraf: üst yarıda ahşap çatı ve direkler, alt yarıda fenerli beyaz bina duvarı ve okaliptüsün saksısı. Platformun önünde sokak boyunca ızgaralı su kanalı. Vitrin camı cam olarak kalıyor.']},
- {id:'yol',name:'Yoldan giriş',p:[10.6,1.05,D+1.9],t:[5.5,.7,D+1.2],cap:['Yoldan giriş','Alt seviyedeki yoldan (ahşap deck) sokağa giriş: okaliptüs beyaz saksısında solda, hemen sağında 4 basamak yukarı, dükkân önündeki halının renklerinde düz mozaik (nazarsız): basamak üstleri lacivert burunlu, rıhtlar mavi mozaik. Basamakların sağında binanın 60 cm çıkıntısı ve köşesinde ağaca ve yola doğru duran direk. Basamakların başından sokak, dükkânın önüne uzanıyor (ölçüler fotoğraflardan tahmini).']},
+ {id:'sokak',name:'Ara sokak',p:[6.3,1.65,D+2.6],t:[-.6,.9,D+.7],cap:['Ara sokak','Sokak kapının önünde 350 cm genişliğinde (ölçüldü). Sokağın tamamı 2 cm dış mekân porselen karo (60 × 60, R11). Kapının hemen solundan itibaren sokağın üst ucu bütün genişliğiyle 15 cm yüksek: kırmızı karo rıht kapıdan önce sokağı enlemesine geçiyor, kapı pervazına kavisle bağlanıyor, ortasında küçük mavi basamak; üstünde kahve köşesi, kolon önü sehpa ve karşıda ahşap çatının altındaki beyaz koltuklar. Vitrin ve masanın hemen ardından 2 m genişliğinde 4 basamak ve sahanlık, sonra renkli merdiven yukarı çıkıyor (basamak üstleri porselen, rıhtlar renkli karo). Sağ uçta (yoldan girişte) okaliptüsün hemen sağında 200 cm genişliğinde 4 basamak (dükkân önündeki halının renklerinde düz mozaik, nazarsız: basamak üstleri lacivert burunlu, rıhtlar mavi mozaik) yola, alt seviyedeki ahşap deck’e iner; direk binanın 60 cm çıkıntı yaptığı köşede, ağaca ve yola doğru duruyor. Karşı taraf: üst yarıda ahşap çatı ve direkler, alt yarıda fenerli beyaz bina duvarı ve okaliptüsün saksısı. Platformun önünde sokak boyunca ızgaralı su kanalı. Vitrin camı cam olarak kalıyor.']},
+ {id:'yol',name:'Yoldan giriş',p:[10.6,1.05,D+1.9],t:[5.5,.7,D+1.2],cap:['Yoldan giriş','Alt seviyedeki yoldan (ahşap deck) sokağa giriş: kalın gövdeli okaliptüs 130 × 130 beyaz saksısında solda, hemen sağında 200 cm genişliğinde 4 basamak yukarı, dükkân önündeki halının renklerinde düz mozaik (nazarsız): basamak üstleri lacivert burunlu, rıhtlar mavi mozaik. Basamakların sağında binanın 60 cm çıkıntısı ve köşesinde ağaca ve yola doğru duran direk. Basamakların başından sokak, dükkânın önüne uzanıyor (ölçüler fotoğraflardan tahmini).']},
  {id:'dissag',name:'Dış tezgâh',p:[5.0,1.6,7.9],t:[5.0,1.35,D],cap:['Kapının sağındaki dış duvar','90 cm tezgâh, kapaklarında magnetler; üstünde lacivert keçeye yatık bileklik, kolye ve küpeler, beyaz T askı ve kadife bileklik rulosu; panolara 2 spot; duvarda üç pano (ortada dalgalı tepelik, yanlarda ince çerçeve); tentenin altında hasır lambalar.']},
  {id:'kus',name:'Kuşbakışı',p:[2.6,8.5,6.4],t:[2.4,0,2.6],cap:['Kuşbakışı','Tüm yerleşim yukarıdan; sürükleyerek çevir.']},
 ];
@@ -734,7 +737,7 @@ const reduceMo=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const solids=[[6.62,6.94,D+.58,D+.9],[0,.4,.45,3.04],[0,W,0,.45],[W-.45,W,.45,3.8],[1.385,1.955,1.47,2.63],[1.5,1.84,1.35,2.75],[1.55,2.0,2.77,3.22],[.4,1.02,3.0,3.92],[0,.5,4.35,D],[.6,2.0,4.42,D],[W-.2,W,3.79,4.78],[W-.45,W,3.79,4.05],
  [KCX-.32,KCX+.32,D,D+.62],[-.4,1.1,D+.5,D+1.0],[.4,1.45,D,D+.3],[W+.2,W+3.1,D,D+.55],[-.95,-.55,D+.05,D+.45]];
 const WR=.15;let yaw=0,pitch=0,jx=0,jy=0,lastT=0;const keys={};
-function blocked(x,z){if(z<D-WR){if(x<WR||x>W-WR||z<WR)return true}else if(z>D+WR){if(x<-.85||x>6.8||z>D+2.85)return true}else if(!(shutK<.5&&x>DOOR0+.12&&x<DOOR1-.12))return true;
+function blocked(x,z){if(z<D-WR){if(x<WR||x>W-WR||z<WR)return true}else if(z>D+WR){if(x<-.85||x>6.8||z>D+3.35)return true}else if(!(shutK<.5&&x>DOOR0+.12&&x<DOOR1-.12))return true;
  for(const[a,b,c,d] of solids)if(x>a-WR&&x<b+WR&&z>c-WR&&z<d+WR)return true;return false}
 /* one visitor avatar, 1.70 m, facing -z: lathe-shaped torso, two-part arms and legs, shoes, hair */
 const AV={pos:new THREE.Vector3()};
@@ -763,7 +766,7 @@ function tick(now){requestAnimationFrame(tick);
  if(shutK!==shutTo){const s=.012;setShutter(Math.abs(shutTo-shutK)<s?shutTo:shutK+Math.sign(shutTo-shutK)*s)}
  if(!reduceMo)AC.tick(now);if(LAP&&now-LAP.last>800){LAP.last=now;if(((now/2500)|0)!==LAP.kk){LAP.kk=(now/2500)|0;LAP.k++}LAP.draw(now)}
  spiralA.rotation.y+=.004;spiralB.rotation.y+=.004;
- facade.visible=camera.position.y<4.6||camera.position.z<D;OPP.visible=camera.position.y<4.6&&camera.position.z<D+2.95;
+ facade.visible=camera.position.y<4.6||camera.position.z<D;OPP.visible=camera.position.y<4.6&&camera.position.z<D+3.45;
  if(walk)walkStep(now);else controls.update();lastT=now;renderer.render(scene,camera)}
 requestAnimationFrame(tick);
 setTimeout(()=>{const l=document.getElementById('load');if(l){l.style.opacity=0;setTimeout(()=>l.remove(),700)}},400);

@@ -234,9 +234,25 @@ wallDream(W-.02,2.27,3.23,.1,-PI/2);
  ex(.06,M({color:0xE2DDD3}),0);ex(CT-.09,wood,.06);ex(.03,tray,CT-.03);
  plane(.3,CT-.16,M({map:doorT}),W-.201,(CT-.03)/2+.03,4.5,-PI/2);
  const led=ex(.008,ledM,CT-.04);led.scale.set(1.004,1,1.004);
- [4.55,4.2].forEach((z,i)=>i?disc(.07,nazarM,W-.2,CT+.04,z,0,-PI/2):cyl(.07,.06,.07,straw,W-.1,CT+.035,z,14));
- /* wall shelves above stay as before */
- const tz=4.27,tl=.8,tx=W-.125;box(.02,1.1,tl,wood,W-.01,CT+.55,tz);[1.25,1.6,1.95].forEach((y,i)=>{box(.25,.025,tl,wood,tx,y,tz);[-.25,0,.25].forEach((dz,k)=>{if((i+k)%2===0)disc(.075,nazarM,W-.06,y+.09,tz+dz,-PI/2);else box(.14,.12,.14,straw,tx+.02,y+.072,tz+dz)})})}
+ bits(W-.12,4.5,4);bits(W-.15,4.22,0);
+ /* earring wall above (reference shops): light-oak frame with a warm LED glow, cream back, 9 brass rails of earring cards */
+ const ez=4.23,ew=.78,ey=1.5,eh=1.0;
+ const earT=ctex(512,656,(g,w,h)=>{g.fillStyle='#F6F1E7';g.fillRect(0,0,w,h);const rows=9,cols=8,cw=w/cols,rh=h/rows;
+  const golds=['#C9A85A','#D8B96A','#B8913A'],cols2=['#1E4FA8','#2C9FB0','#C93C4B','#E8A33D','#7CC47F','#D4537E','#FFFFFF','#0E1A2E'];
+  for(let r=0;r<rows;r++){const y=r*rh+rh*.14;g.fillStyle='#B8913A';g.fillRect(6,y-3,w-12,5);
+   for(let c=0;c<cols;c++){const x=c*cw+cw*.14,cwid=cw*.72,ch=rh*.74;g.fillStyle='#FFFFFF';g.fillRect(x,y+2,cwid,ch);g.strokeStyle='#E6DDCC';g.lineWidth=1.5;g.strokeRect(x,y+2,cwid,ch);
+    g.fillStyle='#C9BFAE';g.beginPath();g.arc(x+cwid/2,y+7,3,0,7);g.fill();const kind=(r*3+c*5)%5,col=cols2[(r+c*2)%cols2.length],gd=golds[(r+c)%3];
+    [x+cwid*.3,x+cwid*.7].forEach(ex=>{const ey2=y+ch*.38;g.lineWidth=3;
+     if(kind===0){g.strokeStyle=gd;g.beginPath();g.arc(ex,ey2+8,cwid*.14,0,7);g.stroke()}
+     else if(kind===1){g.fillStyle='#1E4FA8';g.beginPath();g.arc(ex,ey2+6,7,0,7);g.fill();g.fillStyle='#FFF';g.beginPath();g.arc(ex,ey2+6,4.5,0,7);g.fill();g.fillStyle='#6FB6E8';g.beginPath();g.arc(ex,ey2+6,2.8,0,7);g.fill()}
+     else if(kind===2){g.strokeStyle=gd;g.beginPath();g.moveTo(ex,ey2-4);g.lineTo(ex,ey2+12);g.stroke();g.fillStyle=col;g.beginPath();g.ellipse(ex,ey2+20,5,8,0,0,7);g.fill()}
+     else if(kind===3){g.fillStyle=gd;g.beginPath();g.arc(ex,ey2+4,4,0,7);g.fill();g.fillStyle=col;g.beginPath();g.moveTo(ex,ey2+8);g.lineTo(ex-6,ey2+22);g.lineTo(ex+6,ey2+22);g.closePath();g.fill()}
+     else{g.fillStyle=gd;for(let k=0;k<3;k++){g.beginPath();g.arc(ex,ey2+2+k*8,3.2-k*.5,0,7);g.fill()}g.fillStyle=col;g.beginPath();g.arc(ex,ey2+27,4.5,0,7);g.fill()}})}}});
+ const fr=M({color:0xD8C3A0,roughness:.55});box(.03,eh+.06,ew+.06,fr,W-.015,ey,ez);
+ plane(ew,eh,M({map:earT,roughness:.7}),W-.032,ey,ez,-PI/2);
+ [[ey+eh/2-.008,ew],[ey-eh/2+.008,ew]].forEach(([y,l])=>box(.01,.012,l,ledM,W-.035,y,ez));[ez-ew/2+.008,ez+ew/2-.008].forEach(z=>box(.01,eh,.012,ledM,W-.035,ey,z));
+ for(let r=0;r<9;r++)box(.012,.006,ew-.03,gold,W-.04,ey+eh/2-(r+.14)*eh/9,ez);
+ box(.05,.03,ew+.06,fr,W-.03,ey+eh/2+.045,ez);box(.05,.03,ew+.06,fr,W-.03,ey-eh/2-.045,ez)}
 /* fire extinguisher: on the wall right of the entrance, 110 cm */
 cyl(.06,.06,.36,M({color:0xC8312F}),W-.07,1.2,D-.08);box(.02,.06,.02,M({color:0x2B2B2B}),W-.07,1.41,D-.08);
 for(let z=.35;z<4.6;z+=.47){const r=.12+((z*7)%3)*.03;disc(r,straw,W-.012,2.6,z,-PI/2);if(((z*10)|0)%2===0)disc(r*.55,mirrorM,W-.016,2.6,z,-PI/2)}

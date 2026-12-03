@@ -644,11 +644,12 @@ const OPP=new THREE.Group();scene.add(OPP);
  om(new THREE.BoxGeometry(4.4,1.4,1.9),M({map:rep(deckT,1.2,4),roughness:.85}),1.2,3.32,D+3.6);om(new THREE.BoxGeometry(4.5,.08,2.0),brn,1.2,2.6,D+3.6);
  const bw=om(new THREE.PlaneGeometry(4.4,2.6),M({color:0xF2F0EA}),1.2,1.3,D+4.4);bw.rotation.y=PI;
  const sw2=om(new THREE.PlaneGeometry(.9,3.2),M({color:0xF2F0EA,side:THREE.DoubleSide}),3.4,1.6,D+3.95);sw2.rotation.y=PI/2;
- [-.05,.45].forEach(dx=>om(new THREE.BoxGeometry(.48,2.1,.05),brn,.6+dx,1.05+PL,D+4.37));
- om(new THREE.BoxGeometry(.7,.8,.03),M({color:0x2A2A2C}),2.2,1.6,D+4.38);[-1,1].forEach(s=>om(new THREE.BoxGeometry(.36,.84,.04),brn,2.2+s*.54,1.6,D+4.36));for(let k=0;k<5;k++)om(new THREE.BoxGeometry(.012,.8,.012),blk,1.9+k*.15,1.6,D+4.35);
+ [-.25,.25].forEach(dx=>om(new THREE.BoxGeometry(.48,2.1,.05),brn,2.75+dx,1.05,D+4.37));
+ om(new THREE.BoxGeometry(.7,.8,.03),M({color:0x2A2A2C}),1.0,1.6,D+4.38);[-1,1].forEach(s=>om(new THREE.BoxGeometry(.36,.84,.04),brn,1.0+s*.54,1.6,D+4.36));for(let k=0;k<5;k++)om(new THREE.BoxGeometry(.012,.8,.012),blk,.7+k*.15,1.6,D+4.35);
  /* black metal stair along the house wall up to the wooden floor */
- for(let k=0;k<13;k++){const sx=3.05-k*.2,sy=.2+k*.185;om(new THREE.BoxGeometry(.22,.03,.75),blk,sx,sy,D+3.95)}
- {const st=om(new THREE.BoxGeometry(2.9,.06,.04),blk,1.9,1.33,D+3.56);st.rotation.z=-Math.atan2(2.4,2.6);const rl=om(new THREE.BoxGeometry(2.9,.03,.03),blk,1.9,2.23,D+3.56);rl.rotation.z=-Math.atan2(2.4,2.6);[3.05,1.85,.65].forEach((px,k)=>om(new THREE.BoxGeometry(.03,.9,.03),blk,px,.2+(3.05-px)/.2*.185+.45,D+3.56))}
+ /* it climbs from the upper end of the street towards the shop (as in the video) */
+ for(let k=0;k<13;k++){const sx=-.45+k*.2,sy=.2+k*.185;om(new THREE.BoxGeometry(.22,.03,.75),blk,sx,PL+sy,D+3.95)}
+ {const st=om(new THREE.BoxGeometry(2.9,.06,.04),blk,.75,PL+1.33,D+3.56);st.rotation.z=Math.atan2(2.4,2.6);const rl=om(new THREE.BoxGeometry(2.9,.03,.03),blk,.75,PL+2.23,D+3.56);rl.rotation.z=Math.atan2(2.4,2.6);[-.45,.75,1.95].forEach(px=>om(new THREE.BoxGeometry(.03,.9,.03),blk,px,PL+.2+(px+.45)/.2*.185+.45,D+3.56))}
  [-.3,.5].forEach(cx=>{om(new THREE.CylinderGeometry(.32,.28,.5,20),whP,cx,PL+.25,D+3.4);for(let k=0;k<9;k++){const tw=om(new THREE.CylinderGeometry(.006,.008,.5,4),M({color:0xB59A72}),cx+Math.cos(k*.7)*.12,PL+.72,D+3.4+Math.sin(k*.7)*.12);tw.rotation.set(Math.sin(k)*.4,0,Math.cos(k)*.4)}});
  /* across the stairs: rough stone wall with a black iron railing on top, the old wooden house above with a white lattice balcony */
  {const stT=ctex(256,256,(g,w,h)=>{g.fillStyle='#D8CFC0';g.fillRect(0,0,w,h);let s=9;const r=()=>{s=(s*9301+49297)%233280;return s/233280};for(let i=0;i<120;i++){g.fillStyle=['#C9BFAE','#E6DFD2','#BDB2A0','#D2C8B6'][i%4];g.beginPath();g.ellipse(r()*w,r()*h,10+r()*18,7+r()*12,r()*3,0,7);g.fill()}},true),stM=M({map:rep(stT,3,1.5),roughness:.95});

@@ -616,9 +616,10 @@ const OPP=new THREE.Group();scene.add(OPP);
  [6.85,7.15,7.45,7.75].forEach((xr,i)=>{plane(dw,.15,riM,xr+.004,-.075-.15*i,dz,PI/2);if(i<3){const yt=-.15*(i+1);box(.3,yt+.6,dw,[conc,conc,trM,conc,conc,conc],xr+.15,(yt-.6)/2,dz)}});
  box(.25,.59,dw,conc,6.725,-.305,dz);
  /* the building juts out 60 cm past the stall: its side wall runs along the steps */
- box(4.55,4.1,.6,M({color:0xFBF8F2,roughness:.9}),8.925,1.45,D+.3);
+ box(1.75,4.1,.6,M({color:0xFBF8F2,roughness:.9}),7.525,1.45,D+.3);
+ /* past the tree (lower end) belongs to another shop: not drawn, the model is cut at x 8.4 */
  const deckT=ctex(256,256,(g,w,h)=>{g.fillStyle='#8A5A3A';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=32){g.fillStyle='#5E3B24';g.fillRect(0,y,w,3);g.fillStyle='rgba(255,220,180,.06)';g.fillRect(0,y+6,w,6)}},true);
- plane(4.35,9,M({map:rep(deckT,4.35/1.2,9/1.2),roughness:.8}),9.025,-.6,D+4.5,0,-PI/2);
+ plane(1.55,6,M({map:rep(deckT,1.55/1.2,6/1.2),roughness:.8}),7.625,-.6,D+3,0,-PI/2);
  /* eucalyptus in a white planter at the top of the steps, across from the pole */
  /* the white masonry counter round the tree: wider and longer on both sides (1.5 × 1.8), cream cap, used as a display ledge */
  box(1.5,.75,1.25,M({color:0xF4F2EE,roughness:.8}),7.6,-.225,D+3.225);box(1.56,.05,1.31,M({color:0xE9E5DC,roughness:.7}),7.6,.175,D+3.225);
@@ -775,7 +776,7 @@ function gY(x,z){if(z<D+.05)return 0;
  if(x>6.85){if(z<D+.62)return 0;const i=Math.floor((x-6.85)/.3);return i>=3?-.6:-.15*(i+1)}
  if(x<-.9&&z<D+1.5){const u=-.9-x;if(u<1.2)return .15+.16*(Math.floor(u/.3)+1);if(u<2.2)return .79;const j=Math.floor((u-2.2)/.3);return j>=10?2.49:.79+.17*(j+1)}
  if(x<1.6||(x<2.0&&z<D+.7))return .15;return 0}
-function blocked(x,z){if(z<D-WR){if(x<WR||x>W-WR||z<WR)return true}else if(z>D+WR){if(x<-8.3||x>10.8||z>D+6||(x>3.1&&x<6.85&&z>D+3.35)||(x>-.9&&x<3.1&&z>D+2.55)||(x<=-.9&&z>D+1.35)||(x>6.85&&z<D+.62))return true}else if(!(shutK<.5&&x>DOOR0+.12&&x<DOOR1-.12))return true;
+function blocked(x,z){if(z<D-WR){if(x<WR||x>W-WR||z<WR)return true}else if(z>D+WR){if(x<-8.3||x>8.3||z>D+6||(x>3.1&&x<6.85&&z>D+3.35)||(x>-.9&&x<3.1&&z>D+2.55)||(x<=-.9&&z>D+1.35)||(x>6.85&&z<D+.62))return true}else if(!(shutK<.5&&x>DOOR0+.12&&x<DOOR1-.12))return true;
  for(const[a,b,c,d] of solids)if(x>a-WR&&x<b+WR&&z>c-WR&&z<d+WR)return true;return false}
 /* one visitor avatar, 1.70 m, facing -z: lathe-shaped torso, two-part arms and legs, shoes, hair */
 const AV={pos:new THREE.Vector3()};

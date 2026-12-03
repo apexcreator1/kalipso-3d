@@ -61,7 +61,7 @@ html,body{margin:0;height:100%;background:#141d30;color:var(--ink);font:15px/1.5
   <div class="brand"><h1>Kalipso · 3D</h1><p>335 × 480 cm, tavan 350 cm. Elektrikli kepenk 95 × 200, pencere 70 × 135. İç mekân beyaz: MDF lake panel kapaklar, açık meşe raflar. Tezgâhlar 90 cm.</p></div>
   <div class="cap" id="cap" aria-live="polite"><b>Kapıdan bakış</b>İçeri giren müşterinin ilk gördüğü sahne.</div>
 </div>
-<div class="bar" id="bar"><div class="views" id="views" role="toolbar" aria-label="Görünümler"></div><div class="acts"><button type="button" class="shut" id="shut" aria-pressed="false">Kepengi kapat</button><button type="button" class="shut" id="walk" aria-pressed="false">Gezin</button></div></div>
+<div class="bar" id="bar"><div class="views" id="views" role="toolbar" aria-label="Görünümler"></div><div class="acts"><button type="button" class="shut" id="shut" aria-pressed="false">Kepengi kapat</button><button type="button" class="shut" id="baza" aria-pressed="false">Bazaları çıkar</button><button type="button" class="shut" id="walk" aria-pressed="false">Gezin</button></div></div>
 
 <div class="joy" id="joy" hidden aria-label="Yürüme çubuğu"><div class="knob" id="knob"></div></div>
 <div class="hint">Sürükle: döndür · iki parmak / tekerlek: yakınlaş · “Gezin” ile içeride yürü</div>
@@ -446,6 +446,16 @@ capsule(IR-.02,IH,.64,greige,LEG);[-1,1].forEach(sx=>[-IH-.1,0,IH+.1].forEach(dz
 capsule(IR+.02,IH,.12,white2,.74);box(.004,.003,IH*2,greigeD,IX+IR+.021,.8,IZ);box(.004,.003,IH*2,greigeD,IX-IR-.021,.8,IZ);
 capsule(IR+.035,IH,.04,beige,CT-.04);
 capsule(IR+.005,IH,.004,ledM,.735);
+/* removable clip-on plinths (brushed aluminium, rubber lip): set 4 cm back from the cabinet fronts, clipped onto the steel legs; take them off to mop, clip them back */
+const BZ=new THREE.Group();scene.add(BZ);{const am=M({color:0xBFC4CA,metalness:.7,roughness:.35}),bh=LEG-.006,th=.012,y=bh/2+.003;
+ const pb=(x0,z0,x1,z1)=>{const L=Math.hypot(x1-x0,z1-z0),m=new THREE.Mesh(new THREE.BoxGeometry(L,bh,th),am);m.position.set((x0+x1)/2,y,(z0+z1)/2);m.rotation.y=-Math.atan2(z1-z0,x1-x0);BZ.add(m)};
+ pb(.36,.41,W-.41,.41);pb(.36,.41,.36,2.9);pb(W-.41,.41,W-.41,3.8);
+ const cv=new THREE.CubicBezierCurve(new THREE.Vector2(W-.41,3.8),new THREE.Vector2(W-.41,4.04),new THREE.Vector2(W-.16,4.0),new THREE.Vector2(W-.16,4.32)),cp=cv.getPoints(8);
+ for(let i=0;i<cp.length-1;i++)pb(cp[i].x,cp[i].y,cp[i+1].x,cp[i+1].y);pb(W-.16,4.32,W-.16,4.74);pb(W-.16,4.74,W,4.74);
+ pb(KX1-.04,KZ0+.04,KX1-.04,KZ1-.04);pb(.4,KZ0+.04,KX1-.04,KZ0+.04);
+ pb(VT0+.02,D-.33,DOOR0-DF-.02,D-.33);pb(0,D-.41,.46,D-.41);pb(.46,D-.41,.46,D);
+ const s=new THREE.Shape();const r=IR-.06;s.moveTo(-r,-IH);s.lineTo(-r,IH);s.absarc(0,IH,r,PI,0,true);s.lineTo(r,-IH);s.absarc(0,-IH,r,0,PI,true);
+ const m=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:bh,bevelEnabled:false,curveSegments:24}),am);m.rotation.x=-PI/2;m.position.set(IX,.003,IZ);BZ.add(m)}
 plane(.42,.66,I('kelepce',()=>trayT(256,402,'kelepce')),IX,CT+.002,IZ-.07,0,-PI/2);
 [[IX-.1,IZ-.5],[IX+.1,IZ-.5],[IX,IZ-.6]].forEach(([x,z],i)=>bits(x,z,i+7));
 [[IX-.2,IZ+.3],[IX+.2,IZ+.3],[IX-.16,IZ+.58],[IX+.16,IZ+.58]].forEach(([x,z],i)=>bits(x,z,i+2));
@@ -587,8 +597,8 @@ G=scene;
 /* ---------- views ---------- */
 const views=[
  {id:'kapi',name:'Kapıdan',p:[2.75,1.6,4.5],t:[1.4,1.25,.4],cap:['Kapıdan bakış','Karşıda nazar duvarı, ortada ada ve askılı kolyelikler, sağda kolye-küpe-bileklik paneli.']},
- {id:'dip',name:'Nazar duvarı',p:[1.68,1.5,3.1],t:[1.68,1.5,0],cap:['Dip duvar','90 cm dolaplı tezgâh, 10 cm paslanmaz ayaklar üstünde (altı açık); nazarlar doğrudan lacivert duvara asılı, 100–200 cm; tabaklar ve “Kalipso” üstte. Nazar panosu duvardan duvara meşe çerçeveli, LED’li.']},
- {id:'sag',name:'Sağ duvar',p:[1.15,1.6,.6],t:[3.3,1.05,2.4],cap:['Sağ duvar','Tezgâh 90 cm, 10 cm paslanmaz ayaklı (altı açık, silinebilir); üstünde marangozun yapacağı tek parça pano bandı (105–197 cm): arka köşeden girişteki kolona kadar kesintisiz, meşe çerçeveli ve LED’li, ince meşe kayıtlarla kolye / küpe / bileklik / küpe duvarı bölmelerine ayrılmış. Tezgâhta: 3 katlı kadife bileklik rulosu, beyaz T askı, krem kolye büstü, 12 bölmeli kadife tepsi; köşede ahşap bileklik kulesi. Kapaklarda magnetler.']},
+ {id:'dip',name:'Nazar duvarı',p:[1.68,1.5,3.1],t:[1.68,1.5,0],cap:['Dip duvar','90 cm dolaplı tezgâh, 10 cm paslanmaz ayaklar üstünde, önü klipsli çıkarılabilir alüminyum baza; nazarlar doğrudan lacivert duvara asılı, 100–200 cm; tabaklar ve “Kalipso” üstte. Nazar panosu duvardan duvara meşe çerçeveli, LED’li.']},
+ {id:'sag',name:'Sağ duvar',p:[1.15,1.6,.6],t:[3.3,1.05,2.4],cap:['Sağ duvar','Tezgâh 90 cm, 10 cm paslanmaz ayaklı; önünde klipsli, çıkarılabilir alüminyum baza (silerken çıkar, sonra tak); üstünde marangozun yapacağı tek parça pano bandı (105–197 cm): arka köşeden girişteki kolona kadar kesintisiz, meşe çerçeveli ve LED’li, ince meşe kayıtlarla kolye / küpe / bileklik / küpe duvarı bölmelerine ayrılmış. Tezgâhta: 3 katlı kadife bileklik rulosu, beyaz T askı, krem kolye büstü, 12 bölmeli kadife tepsi; köşede ahşap bileklik kulesi. Kapaklarda magnetler.']},
  {id:'sol',name:'Sol duvar + kasa',p:[2.65,1.6,4.3],t:[0.35,1.15,2.9],cap:['Sol duvar ve kasa','Duvarda tek parça pano bandı: arka köşeden kasaya kadar kesintisiz, meşe çerçeveli ve LED’li (kolye / küpe + deri / ayna bölmeleri). Kasa her yüzüyle stand: önünde içe gömme nişte 3 katlı ince meşe raf (koridora taşmaz), üstünde iki basamaklı takı basamağı, iki yanında (vitrin tarafı ve dip tarafı) LED’li anahtarlık panoları. Sol tezgâhta siyah büst (inci kolye, halka küpe) ve ceviz kancalı kolye askısı; kasa arkasındaki rafın altında kancalarda kolyeler. Kasa 100 cm, tezgâha bağlı; laptop, POS, 3 çekmece. Kasanın sağında 50 cm kapalı köşe dolabı: altta mini buzdolabı, üstte tek kapaklı dolapta kahve makinesi.']},
  {id:'ada',name:'Orta ada',p:[2.7,1.8,3.0],t:[1.67,1.2,1.5],cap:['Orta ada','Oval ada 140 × 57 × 90 cm (dip tarafı 90 cm geçiş, yanlarda ~95 cm, kasanın önü açık): bej-gri oluklu gövde (oluklu kapaklar, altı dolap), beyaz bant, bej tepsi üstü, altında sıcak LED; tavandan iki pirinç kolyelik halkası Ø50, 185 cm’de; döner küpe standı kapıya bakan uçta. Adanın kapı ucunda 45 × 45 kare, etrafı kapalı meşe tabure, üstünde lacivert minder; kasa ile tabure arası ~53 cm geçiş, sağında 90 cm.']},
  {id:'on',name:'Ön duvar',p:[1.5,1.45,1.8],t:[1.6,1.3,D],cap:['Ön duvar (içeriden)','Köşede 50 cm kapalı dolap (altta mini buzdolabı, üstte tek kapaklı dolapta kahve makinesi); pencere 70 + kasa, kolon 65, kapı yerine elektrikli kepenk (95 + kasa), girişin üstünde klimanın altında 100 cm hava perdesi; kapının sağında sağ tezgâh girişe kadar uzanıyor (20 cm’den kavisle 45 cm’ye); pencere önünden kolona kadar tek parça 140 cm alçak dolap (70 cm, altı kapalı, 4 kapak; üstte krem büst, kumda takılar, kadife tepsi); üstte süs rafı.']},
@@ -604,6 +614,7 @@ function go(id,instant){if(walk)setWalk(false);const v=views.find(x=>x.id===id)|
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
  if(instant||reduce){camera.position.set(...v.p);controls.target.set(...v.t);controls.update();tw=null}else tw={t0:performance.now(),p0:camera.position.clone(),t0v:controls.target.clone(),p1:new THREE.Vector3(...v.p),t1:new THREE.Vector3(...v.t)};
  try{history.replaceState(null,'','#'+v.id)}catch(e){}}
+{const bb=document.getElementById('baza');bb.addEventListener('click',()=>{BZ.visible=!BZ.visible;bb.setAttribute('aria-pressed',!BZ.visible);bb.textContent=BZ.visible?'Bazaları çıkar':'Bazaları tak'})}
 const shutB=document.getElementById('shut');shutB.addEventListener('click',()=>{shutTo=shutTo?0:1;shutB.setAttribute('aria-pressed',!!shutTo);shutB.textContent=shutTo?'Kepengi aç':'Kepengi kapat';if(matchMedia('(prefers-reduced-motion: reduce)').matches)setShutter(shutTo);if(shutTo&&camera.position.z<D)go('disari')});
 bar.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.id)});
 addEventListener('keydown',e=>{if(walk||(e.key!=='ArrowRight'&&e.key!=='ArrowLeft'))return;const i=views.findIndex(v=>bar.querySelector('[aria-pressed=true]')?.dataset.id===v.id);const n=(i+(e.key==='ArrowRight'?1:-1)+views.length)%views.length;go(views[n].id);bar.querySelector(`[data-id=${views[n].id}]`).scrollIntoView({inline:'nearest',block:'nearest'})});

@@ -682,16 +682,20 @@ plane(KBW-.06,.02,B({color:0xFFE2A8}),KBX,KB0-.002,fz+KBD-.03,0,PI/2);{const gT=
 const XR0=W,XR1=W+3.3,XC=(XR0+XR1)/2;
 plane(XR1-XR0,H,M({color:0xFBF8F2}),XC,H/2,fz);
 const white=M({color:0xF4F1EA,roughness:.7});
-box(2.8,CT-OLEG,.5,white,XC,OLEG+(CT-OLEG)/2,fz+.25);oLegs(XC-1.4,XC+1.4,fz,fz+.5);oPl(XC-1.4,XC+1.4,fz+.46);
+/* the outdoor counter now starts right at the door frame (3.20 → 6.40) */
+const SX0=DOOR1+DF+.05,SX1=6.4,SXC=(SX0+SX1)/2,SXL=SX1-SX0;
+box(SXL,CT-OLEG,.5,white,SXC,OLEG+(CT-OLEG)/2,fz+.25);oLegs(SX0,SX1,fz,fz+.5);oPl(SX0,SX1,fz+.46);
 const outMag=ctex(512,560,(g,w,h)=>{g.fillStyle='#F4F1EA';g.fillRect(0,0,w,h);g.strokeStyle='#CFC8BB';g.lineWidth=12;g.strokeRect(6,6,w-12,h-12);for(let y=30;y<h-60;y+=46)for(let x=30;x<w-50;){const ww=34+Math.random()*20,hh=28+Math.random()*10;g.fillStyle=magC[(Math.random()*magC.length)|0];g.fillRect(x,y,ww,hh);g.fillStyle='rgba(0,0,0,.12)';g.fillRect(x+4,y+hh-6,ww-8,4);x+=ww+10}ci(g,w-26,h/2,8,'#B8913A')});
-for(let i=0;i<4;i++)plane(.66,CT-.12-OLEG+.04,M({map:outMag,roughness:.5}),XC-1.05+i*.7,OLEG+(CT-OLEG)/2,fz+.502);
-box(2.86,.04,.54,M({color:0xC9A274}),XC,CT+.02,fz+.25);
+for(let i=0;i<4;i++)plane(SXL/4-.04,CT-.12-OLEG+.04,M({map:outMag,roughness:.5}),SX0+SXL/8+i*SXL/4,OLEG+(CT-OLEG)/2,fz+.502);
+box(SXL+.06,.04,.54,M({color:0xC9A274}),SXC,CT+.02,fz+.25);
 /* outdoor stall top: bracelet baskets plus a few stands like inside — T bar, velvet rolls, two single-bracelet ramps */
 tBar(XC-.55,fz+.25,0,CT+.04);velvetRolls(XC+.55,fz+.25,0,CT+.04);bits(XC-.3,fz+.34,1,CT+.04);bits(XC+.3,fz+.34,4,CT+.04);
-box(2.7,.006,.4,M({color:0x24396B,roughness:1}),XC,CT+.043,fz+.25);[[-1.25,.18],[-1.08,.32],[-.9,.2],[-.75,.34],[-.12,.18],[0,.32],[.12,.2],[.75,.32],[.9,.18],[1.08,.33],[1.25,.2]].forEach(([dx,z],i)=>bits(XC+dx,fz+z,[1,2,5,4,2,1,5,2,1,5,2][i],CT+.046));
+box(SXL-.1,.006,.4,M({color:0x24396B,roughness:1}),SXC,CT+.043,fz+.25);bits(SX0+.15,fz+.2,2,CT+.046);bits(SX0+.3,fz+.33,5,CT+.046);[[-1.25,.18],[-1.08,.32],[-.9,.2],[-.75,.34],[-.12,.18],[0,.32],[.12,.2],[.75,.32],[.9,.18],[1.08,.33],[1.25,.2]].forEach(([dx,z],i)=>bits(XC+dx,fz+z,[1,2,5,4,2,1,5,2,1,5,2][i],CT+.046));
 const PW=.86,PH=1.0,PY=1.5;
 function stall(x,kind){box(PW+.06,PH+.06,.04,white,x,PY,fz+.02);plane(PW,PH,M({map:stallPanel(kind)}),x,PY,fz+.042);plane(PW+.06,.16,M({map:crestT,transparent:true}),x,PY+PH/2+.1,fz+.043)}
 stall(XC,'bileklik');
+/* tall slim mirror on the empty wall between the door and the first panel, portrait, white frame like the panels */
+{const mx=SX0+.17;box(.36,1.12,.04,white,mx,PY,fz+.02);plane(.3,1.06,mirrorM,mx,PY,fz+.042)}
 function wing(hx,dir,kind,openA){const g=new THREE.Group();g.position.set(hx,0,fz+.05);G.add(g);const prev=G;G=g;
  box(PW+.06,PH+.06,.04,white,dir*(PW+.06)/2,PY,0);plane(PW,PH,M({map:stallPanel(kind)}),dir*(PW+.06)/2,PY,.021);plane(PW+.06,.16,M({map:crestT,transparent:true}),dir*(PW+.06)/2,PY+PH/2+.1,.022);
  plane(PW-.1,PH-.1,mirrorM,dir*(PW+.06)/2,PY,-.021,PI);G=prev;g.rotation.y=-dir*openA;return g}
@@ -717,7 +721,7 @@ const views=[
  {id:'disari',name:'Dışarıdan',p:[2.6,1.7,9.4],t:[2.4,1.2,D],cap:['Sokaktan','Ara sokak 2 cm dış mekân porselen karo (60 × 60, mat kaymaz R11, açık traverten görünümlü); dükkânın önü 160 cm derinlikte küçük 10 × 10 mozaik karo: sağda (kapıdan basamaklara) lacivert bordürlü, nazar motifli halı; solda (platformun üstünde, merdivenden kapıya) aynı mozaik, nazarsız, lacivert kenar şeritli. Önünde sokak boyunca ızgaralı su kanalı. Dıştaki dolaplar (dış tezgâh, kolon önü) yerden 15 cm, 316 paslanmaz ağır hizmet ayarlı ayaklarda; önlerinde yerden 2 cm yukarıda duran çıkarılabilir alüminyum baza, su altından akar. Vitrinin solunda kahve masası ve 2 sandalye, pencere önünde sergi rafı; dükkânın ve dış tezgâhın üstünde birer tente, duvarla birleştikleri yerde yağmur pervazı; ahşap kapı yerine elektrikli kepenk; motor kutusu ahşap çıtayla kaplı, üstünde KALİPSO harfleri; vitrin, dış vitrin, sehpa, karo eşik; sağda dış tezgâh.']},
  {id:'sokak',name:'Ara sokak',p:[6.3,1.65,D+2.6],t:[-.6,.9,D+.7],cap:['Ara sokak','Sokak kapının önünde 350 cm genişliğinde (ölçüldü). Sokağın tamamı 2 cm dış mekân porselen karo (60 × 60, R11). Kapının hemen solundan itibaren sokağın üst ucu bütün genişliğiyle 15 cm yüksek: kırmızı karo rıht kapıdan önce sokağı enlemesine geçiyor, kapı pervazına kavisle bağlanıyor, ortasında küçük mavi basamak; üstünde kahve köşesi, kolon önü sehpa ve karşıda ahşap çatının altındaki beyaz koltuklar. Vitrin ve masanın hemen ardından 2 m genişliğinde 4 basamak ve sahanlık, sonra renkli merdiven yukarı çıkıyor (basamak üstleri porselen, rıhtlar renkli karo). Sağ uçta (yoldan girişte) okaliptüsün hemen sağında 200 cm genişliğinde 4 basamak (dükkân önündeki halının renklerinde düz mozaik, nazarsız: basamak üstleri lacivert burunlu, rıhtlar mavi mozaik) yola, alt seviyedeki ahşap deck’e iner; direk binanın 60 cm çıkıntı yaptığı köşede, ağaca ve yola doğru duruyor. Karşı taraf: üst yarıda ahşap çatı ve direkler, alt yarıda fenerli beyaz bina duvarı ve okaliptüsün saksısı. Platformun önünde sokak boyunca ızgaralı su kanalı. Vitrin camı cam olarak kalıyor.']},
  {id:'yol',name:'Yoldan giriş',p:[10.6,1.05,D+1.9],t:[5.5,.7,D+1.2],cap:['Yoldan giriş','Alt seviyedeki yoldan (ahşap deck) sokağa giriş: kalın gövdeli okaliptüs 130 × 130 beyaz saksısında solda, hemen sağında 200 cm genişliğinde 4 basamak yukarı, dükkân önündeki halının renklerinde düz mozaik (nazarsız): basamak üstleri lacivert burunlu, rıhtlar mavi mozaik. Basamakların sağında binanın 60 cm çıkıntısı ve köşesinde ağaca ve yola doğru duran direk. Basamakların başından sokak, dükkânın önüne uzanıyor (ölçüler fotoğraflardan tahmini).']},
- {id:'dissag',name:'Dış tezgâh',p:[5.0,1.6,7.9],t:[5.0,1.35,D],cap:['Kapının sağındaki dış duvar','90 cm tezgâh, kapaklarında magnetler; üstünde lacivert keçeye yatık bileklik, kolye ve küpeler, beyaz T askı ve kadife bileklik rulosu; panolara 2 spot; duvarda üç pano (ortada dalgalı tepelik, yanlarda ince çerçeve); tentenin altında hasır lambalar.']},
+ {id:'dissag',name:'Dış tezgâh',p:[5.0,1.6,7.9],t:[5.0,1.35,D],cap:['Kapının sağındaki dış duvar','90 cm tezgâh, kapının hemen yanından başlıyor (320 cm), kapaklarında magnetler; kapı ile ilk pano arasında dikey ince uzun ayna (30 × 106 cm, beyaz çerçeve); üstünde lacivert keçeye yatık bileklik, kolye ve küpeler, beyaz T askı ve kadife bileklik rulosu; panolara 2 spot; duvarda üç pano (ortada dalgalı tepelik, yanlarda ince çerçeve); tentenin altında hasır lambalar.']},
  {id:'kus',name:'Kuşbakışı',p:[2.6,8.5,6.4],t:[2.4,0,2.6],cap:['Kuşbakışı','Tüm yerleşim yukarıdan; sürükleyerek çevir.']},
 ];
 const bar=document.getElementById('views'),cap=document.getElementById('cap');

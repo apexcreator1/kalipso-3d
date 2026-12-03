@@ -492,6 +492,11 @@ spot(1.67,.85,1.67,1.3,0,1.25);spot(2.65,1.6,1.67,.95,IZ,.95);spot(1.6,4.15,KCX,
 wood=M({color:0x9A6B40,roughness:.7});woodD=M({color:0x6B4A2E,roughness:.7});doorT=doorTW;slatT=slatTW;
 const facade=new THREE.Group();scene.add(facade);G=facade;
 const fz=D+.002;
+/* outside the cabinets stand higher: 15 cm heavy-duty adjustable 316 stainless legs (street water runs underneath), removable aluminium plinth kept 2 cm off the ground so water drains */
+const OLEG=.15,oLegGeo=new THREE.CylinderGeometry(.021,.025,OLEG,14),oFoot=new THREE.CylinderGeometry(.034,.034,.01,14);
+function oLegAt(x,z){const l=add(new THREE.Mesh(oLegGeo,steelM));l.position.set(x,OLEG/2,z);const f=add(new THREE.Mesh(oFoot,steelM));f.position.set(x,.005,z)}
+function oLegs(x0,x1,z0,z1,step=.55){const i=.09,n=Math.max(1,Math.ceil((x1-x0-2*i)/step));for(let k=0;k<=n;k++){const x=x0+i+k*(x1-x0-2*i)/n;oLegAt(x,z0+i);oLegAt(x,z1-i)}}
+const BZO=new THREE.Group();G.add(BZO);const oPl=(x0,x1,z)=>{const h=OLEG-.026,m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,h,.012),M({color:0xBFC4CA,metalness:.7,roughness:.35}));m.position.set((x0+x1)/2,.02+h/2,z);BZO.add(m)};
 FRONT.forEach(a=>fw(...a,M({color:0xFBF8F2}),fz,0));
 const wfm=M({color:0x6E8597});box(WW+2*WF,WF,.06,wfm,WCX,WTOP+WF/2,fz+.03);box(WW+2*WF,.05,.06,wfm,WCX,SILL-.025,fz+.03);[WIN0-WF/2,WIN1+WF/2].forEach(x=>box(WF,WTOP-SILL,.06,wfm,x,(SILL+WTOP)/2,fz+.03));
 /* electric roller shutter: white aluminium rails, curtain rolls into the motor box; box clad in wood slats with KALİPSO letters */
@@ -519,7 +524,7 @@ const metal=M({color:0xA7ADB4,metalness:.75,roughness:.35,side:THREE.DoubleSide}
 {const f=plane(W+.4,.16,metal,W/2,2.83,fz+.06,0,-PI/2+1.0)}box(W+.4,.012,.012,metal,W/2,2.88,fz+.01);
 box(KW-.06,1.5,.14,wood,KCX,1.15,fz+.07);plane(KW-.14,1.42,I('disv',()=>nazarWall(420,1000,['mavi','mine'],4)),KCX,1.15,fz+.142);plane(KW-.14,1.42,glass,KCX,1.15,fz+.15);
 box(WW+.3,.04,.28,wood,WCX,SILL-.02,fz+.14);[WIN0-.1,WIN1+.1].forEach(x=>box(.03,.18,.2,woodD,x,SILL-.13,fz+.1));[WCX-.3,WCX,WCX+.3].forEach((x,i)=>{if(i===1){const d=plane(.26,.26,nazarM,x,SILL+.15,fz+.12);d.geometry=new THREE.CircleGeometry(.13,32);d.rotation.x=-.15}else{cyl(.08,.065,.09,straw,x,SILL+.045,fz+.14,14);for(let k=0;k<3;k++)disc(.022,nazarM,x-.04+k*.04,SILL+.095,fz+.14,0,-PI/2)}});
-box(.6,.62,.38,wood,KCX,.35,fz+.42);
+box(.6,.66-OLEG,.38,wood,KCX,OLEG+(.66-OLEG)/2,fz+.42);[[-.21,.3],[.21,.3],[-.21,.54],[.21,.54]].forEach(([dx,dz])=>oLegAt(KCX+dx,fz+dz));oPl(KCX-.3,KCX+.3,fz+.57);
 /* sehpa: cheap bracelets in two baskets + a small keychain stand in the middle */
 {const bc=[0xC0392B,0x1E4FA8,0x2C9FB0,0xE8A33D,0x7CC47F,0xD4537E,0xFFFFFF,0x2B2B2B];[KCX-.18,KCX+.18].forEach((x,bi)=>{cyl(.085,.07,.07,straw,x,.7,fz+.42,16);
   for(let k=0;k<9;k++){const r=add(new THREE.Mesh(new THREE.TorusGeometry(.026,.005,6,20),M({color:bc[(k+bi*3)%bc.length],roughness:.4})));r.position.set(x-.04+(k%3)*.04,.74+((k/3)|0)*.006,fz+.38+((k/3)|0)*.035);r.rotation.set(PI/2-.3+(k%2)*.4,0,k)}});
@@ -571,9 +576,9 @@ plane(KBW-.06,.02,B({color:0xFFE2A8}),KBX,KB0-.002,fz+KBD-.03,0,PI/2);{const gT=
 const XR0=W,XR1=W+3.3,XC=(XR0+XR1)/2;
 plane(XR1-XR0,H,M({color:0xFBF8F2}),XC,H/2,fz);
 const white=M({color:0xF4F1EA,roughness:.7});
-box(2.8,CT,.5,white,XC,CT/2,fz+.25);
+box(2.8,CT-OLEG,.5,white,XC,OLEG+(CT-OLEG)/2,fz+.25);oLegs(XC-1.4,XC+1.4,fz,fz+.5);oPl(XC-1.4,XC+1.4,fz+.46);
 const outMag=ctex(512,560,(g,w,h)=>{g.fillStyle='#F4F1EA';g.fillRect(0,0,w,h);g.strokeStyle='#CFC8BB';g.lineWidth=12;g.strokeRect(6,6,w-12,h-12);for(let y=30;y<h-60;y+=46)for(let x=30;x<w-50;){const ww=34+Math.random()*20,hh=28+Math.random()*10;g.fillStyle=magC[(Math.random()*magC.length)|0];g.fillRect(x,y,ww,hh);g.fillStyle='rgba(0,0,0,.12)';g.fillRect(x+4,y+hh-6,ww-8,4);x+=ww+10}ci(g,w-26,h/2,8,'#B8913A')});
-for(let i=0;i<4;i++)plane(.66,CT-.12,M({map:outMag,roughness:.5}),XC-1.05+i*.7,CT/2,fz+.502);
+for(let i=0;i<4;i++)plane(.66,CT-.12-OLEG+.04,M({map:outMag,roughness:.5}),XC-1.05+i*.7,OLEG+(CT-OLEG)/2,fz+.502);
 box(2.86,.04,.54,M({color:0xC9A274}),XC,CT+.02,fz+.25);
 /* outdoor stall top: bracelet baskets plus a few stands like inside — T bar, velvet rolls, two single-bracelet ramps */
 tBar(XC-.55,fz+.25,0,CT+.04);velvetRolls(XC+.55,fz+.25,0,CT+.04);bits(XC-.3,fz+.34,1,CT+.04);bits(XC+.3,fz+.34,4,CT+.04);
@@ -603,7 +608,7 @@ const views=[
  {id:'ada',name:'Orta ada',p:[2.7,1.8,3.0],t:[1.67,1.2,1.5],cap:['Orta ada','Oval ada 140 × 57 × 90 cm (dip tarafı 90 cm geçiş, yanlarda ~95 cm, kasanın önü açık): bej-gri oluklu gövde (oluklu kapaklar, altı dolap), beyaz bant, bej tepsi üstü, altında sıcak LED; tavandan iki pirinç kolyelik halkası Ø50, 185 cm’de; döner küpe standı kapıya bakan uçta. Adanın kapı ucunda 45 × 45 kare, etrafı kapalı meşe tabure, üstünde lacivert minder; kasa ile tabure arası ~53 cm geçiş, sağında 90 cm.']},
  {id:'on',name:'Ön duvar',p:[1.5,1.45,1.8],t:[1.6,1.3,D],cap:['Ön duvar (içeriden)','Köşede 50 cm kapalı dolap (altta mini buzdolabı, üstte tek kapaklı dolapta kahve makinesi); pencere 70 + kasa, kolon 65, kapı yerine elektrikli kepenk (95 + kasa), girişin üstünde klimanın altında 100 cm hava perdesi; kapının sağında sağ tezgâh girişe kadar uzanıyor (20 cm’den kavisle 45 cm’ye); pencere önünden kolona kadar tek parça 140 cm alçak dolap (70 cm, altı kapalı, 4 kapak; üstte krem büst, kumda takılar, kadife tepsi); üstte süs rafı.']},
  {id:'giris',name:'Giriş',p:[2.2,1.55,2.75],t:[2.6,1.75,D],cap:['Giriş (içeriden)','Kepenkli giriş; üstte çalışan hava perdesi (sağ altta kırmızı ışık), onun üstünde klima soğutmada 20 °C’ye sabit; ekran ve ışık sağda, kanat sallanıyor. Sağda sağ tezgâh kapıya kadar uzanıyor: girişte 20 cm, kavisle 45 cm’ye genişleyip ana tezgâha bağlanıyor; üstünde küpe duvarı, sağ duvardaki pano bandının kolona kadar uzanan son bölmesi.']},
- {id:'disari',name:'Dışarıdan',p:[2.6,1.7,9.4],t:[2.4,1.2,D],cap:['Sokaktan','Vitrinin solunda kahve masası ve 2 sandalye, pencere önünde sergi rafı; dükkânın ve dış tezgâhın üstünde birer tente, duvarla birleştikleri yerde yağmur pervazı; ahşap kapı yerine elektrikli kepenk; motor kutusu ahşap çıtayla kaplı, üstünde KALİPSO harfleri; vitrin, dış vitrin, sehpa, karo eşik; sağda dış tezgâh.']},
+ {id:'disari',name:'Dışarıdan',p:[2.6,1.7,9.4],t:[2.4,1.2,D],cap:['Sokaktan','Dıştaki dolaplar (dış tezgâh, kolon önü) yerden 15 cm, 316 paslanmaz ağır hizmet ayarlı ayaklarda; önlerinde yerden 2 cm yukarıda duran çıkarılabilir alüminyum baza, su altından akar. Vitrinin solunda kahve masası ve 2 sandalye, pencere önünde sergi rafı; dükkânın ve dış tezgâhın üstünde birer tente, duvarla birleştikleri yerde yağmur pervazı; ahşap kapı yerine elektrikli kepenk; motor kutusu ahşap çıtayla kaplı, üstünde KALİPSO harfleri; vitrin, dış vitrin, sehpa, karo eşik; sağda dış tezgâh.']},
  {id:'dissag',name:'Dış tezgâh',p:[5.0,1.6,7.9],t:[5.0,1.35,D],cap:['Kapının sağındaki dış duvar','90 cm tezgâh, kapaklarında magnetler; üstünde lacivert keçeye yatık bileklik, kolye ve küpeler, beyaz T askı ve kadife bileklik rulosu; panolara 2 spot; duvarda üç pano (ortada dalgalı tepelik, yanlarda ince çerçeve); tentenin altında hasır lambalar.']},
  {id:'kus',name:'Kuşbakışı',p:[2.6,8.5,6.4],t:[2.4,0,2.6],cap:['Kuşbakışı','Tüm yerleşim yukarıdan; sürükleyerek çevir.']},
 ];
@@ -614,7 +619,7 @@ function go(id,instant){if(walk)setWalk(false);const v=views.find(x=>x.id===id)|
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
  if(instant||reduce){camera.position.set(...v.p);controls.target.set(...v.t);controls.update();tw=null}else tw={t0:performance.now(),p0:camera.position.clone(),t0v:controls.target.clone(),p1:new THREE.Vector3(...v.p),t1:new THREE.Vector3(...v.t)};
  try{history.replaceState(null,'','#'+v.id)}catch(e){}}
-{const bb=document.getElementById('baza');bb.addEventListener('click',()=>{BZ.visible=!BZ.visible;bb.setAttribute('aria-pressed',!BZ.visible);bb.textContent=BZ.visible?'Bazaları çıkar':'Bazaları tak'})}
+{const bb=document.getElementById('baza');bb.addEventListener('click',()=>{BZ.visible=!BZ.visible;BZO.visible=BZ.visible;bb.setAttribute('aria-pressed',!BZ.visible);bb.textContent=BZ.visible?'Bazaları çıkar':'Bazaları tak'})}
 const shutB=document.getElementById('shut');shutB.addEventListener('click',()=>{shutTo=shutTo?0:1;shutB.setAttribute('aria-pressed',!!shutTo);shutB.textContent=shutTo?'Kepengi aç':'Kepengi kapat';if(matchMedia('(prefers-reduced-motion: reduce)').matches)setShutter(shutTo);if(shutTo&&camera.position.z<D)go('disari')});
 bar.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.id)});
 addEventListener('keydown',e=>{if(walk||(e.key!=='ArrowRight'&&e.key!=='ArrowLeft'))return;const i=views.findIndex(v=>bar.querySelector('[aria-pressed=true]')?.dataset.id===v.id);const n=(i+(e.key==='ArrowRight'?1:-1)+views.length)%views.length;go(views[n].id);bar.querySelector(`[data-id=${views[n].id}]`).scrollIntoView({inline:'nearest',block:'nearest'})});

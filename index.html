@@ -111,6 +111,11 @@ const slatTWhite=ctex(256,256,(g)=>{g.fillStyle='#F2EFE8';g.fillRect(0,0,256,256
 let doorT=doorTWhite,slatT=slatTWhite;
 const lime=M({color:0xF3EEE4}),navy=M({color:0x1F3B73});let wood=M({color:0xF3F1EC,roughness:.45}),woodD=M({color:0xD8C3A0,roughness:.6});
 const tray=M({color:0xEDE6D9}),dark=M({color:0x1D1D1F,roughness:.5}),black=M({color:0x2B2B2B});
+/* all interior cabinets stand on 10 cm brushed stainless (304) adjustable legs, no plinth: the floor under them can be mopped and water runs under */
+const LEG=.1,steelM=M({color:0xC7CBD0,metalness:.85,roughness:.3}),legGeo=new THREE.CylinderGeometry(.016,.019,LEG,12),legFoot=new THREE.CylinderGeometry(.024,.024,.008,12);
+function legAt(x,z){const l=new THREE.Mesh(legGeo,steelM);l.position.set(x,LEG/2,z);scene.add(l);const f=new THREE.Mesh(legFoot,steelM);f.position.set(x,.004,z);scene.add(f)}
+function legs(x0,x1,z0,z1,step=.6){const i=.05,ax=x1-x0>z1-z0,L=ax?x1-x0:z1-z0,n=Math.max(1,Math.ceil((L-2*i)/step));
+ for(let k=0;k<=n;k++){const u=i+k*(L-2*i)/n;if(ax){legAt(x0+u,z0+i);legAt(x0+u,z1-i)}else{legAt(x0+i,z0+u);legAt(x1-i,z0+u)}}}
 const brass=M({color:0xB8913A,metalness:.7,roughness:.35}),straw=M({map:strawT,transparent:true,side:THREE.DoubleSide});
 const ledM=B({color:0xFFE2A8}),mirrorM=M({color:0xCFE3EC,metalness:.9,roughness:.08}),turq=M({color:0x2C9FB0});
 const jc=[0xC0392B,0x1E4FA8,0x2C9FB0,0xE8A33D,0x7CC47F,0xD4537E,0xFFFFFF,0x2B2B2B,0xB8913A,0xC0C0C0];
@@ -185,7 +190,7 @@ box(W,.04,.03,rail,W/2,3.0,.015);box(.03,.04,D,rail,.015,3.0,D/2);box(.03,.04,D,
 /* ---------- dip wall: nazar (products 60–200 cm) ---------- */
 plane(3.2,1.0,I('dipw',()=>nazarWall(2048,640,['mavi','mine','seffaf','renk','hamsa'],3,true)),W/2,1.5,.008);ledFrame('B',W/2,1.5,3.2,1.0);
 [[.55,.15],[1.11,.15],[1.675,.19],[2.24,.15],[2.8,.15]].forEach(([x,r])=>disc(r,nazarM,x,2.3,.015));
-box(W,CT-.03,.45,wood,W/2,(CT-.03)/2,.225);for(let i=0;i<4;i++)plane(W/4-.04,.8,M({map:doorT}),W/8+i*W/4,.44,.452);box(W,.03,.47,tray,W/2,CT-.015,.235);box(W,.012,.02,ledM,W/2,CT-.035,.465);
+box(W,CT-.13,.45,wood,W/2,LEG+(CT-.13)/2,.225);for(let i=0;i<4;i++)plane(W/4-.04,.7,M({map:doorT}),W/8+i*W/4,.49,.452);legs(0,W,0,.45);box(W,.03,.47,tray,W/2,CT-.015,.235);box(W,.012,.02,ledM,W/2,CT-.035,.465);
 [[.6,.24],[.82,.32],[1.02,.2],[1.24,.3],[1.45,.22],[1.9,.22],[2.1,.32],[2.32,.2],[2.54,.3],[2.76,.22],[2.95,.32]].forEach(([x,z],i)=>bits(x,z,i*5+2));bust(1.675,.22,0,false);
 const neonT=textTex(512,128,'#16294F',[['Kalipso','italic 600 84px Fraunces, Georgia, serif','#8FE6F2',66]]);
 plane(1.1,.28,B({map:neonT}),W/2,3.25,.01);
@@ -195,8 +200,8 @@ garland(.1,W-.1,3.44,.02,'x');
 
 /* ---------- right wall: counter 90, panel 100–200 ---------- */
 const RZ0=.45,RZ1=3.80,RL=RZ1-RZ0,RZ=(RZ0+RZ1)/2;
-box(.45,CT-.03,RL,wood,W-.225,(CT-.03)/2,RZ);
-for(let i=0;i<4;i++)plane(RL/4-.03,.8,M({map:magnetT,roughness:.5}),W-.452,.44,RZ0+RL/4*(i+.5),-PI/2);
+box(.45,CT-.13,RL,wood,W-.225,LEG+(CT-.13)/2,RZ);legs(W-.45,W,RZ0+.05,RZ1);
+for(let i=0;i<4;i++)plane(RL/4-.03,.7,M({map:magnetT,roughness:.5}),W-.452,.49,RZ0+RL/4*(i+.5),-PI/2);
 box(.47,.03,RL,tray,W-.235,CT-.015,RZ);box(.02,.012,RL,ledM,W-.465,CT-.035,RZ);
 plane(.36,.8,I('bilezik',()=>trayT(256,570,'bilezik')),W-.24,CT+.004,3.3,0,-PI/2);
 plane(4.23,1.0,M({map:rep(slatT,4.23,1.0)}),W-.004,1.5,2.565,-PI/2);
@@ -239,8 +244,8 @@ wallDream(W-.02,2.27,3.23,.1,-PI/2);
 {const sh=new THREE.Shape(),Y=z=>-z;sh.moveTo(W,Y(4.78));sh.lineTo(W-.1,Y(4.78));sh.quadraticCurveTo(W-.2,Y(4.78),W-.2,Y(4.68));sh.lineTo(W-.2,Y(4.32));
  sh.bezierCurveTo(W-.2,Y(4.02),W-.45,Y(4.06),W-.45,Y(3.82));sh.lineTo(W-.45,Y(3.79));sh.lineTo(W,Y(3.79));sh.closePath();
  const ex=(h,mat,y)=>{const m=add(new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false,curveSegments:24}),mat));m.rotation.x=-PI/2;m.position.y=y;return m};
- ex(.06,M({color:0xE2DDD3}),0);ex(CT-.09,wood,.06);ex(.03,tray,CT-.03);
- plane(.3,CT-.16,M({map:doorT}),W-.201,(CT-.03)/2+.03,4.5,-PI/2);
+ ex(CT-.13,wood,LEG);ex(.03,tray,CT-.03);
+ plane(.3,CT-.2,M({map:doorT}),W-.201,LEG+(CT-.13)/2,4.5,-PI/2);[[W-.1,4.7],[W-.1,4.35],[W-.15,4.0],[W-.33,3.86],[W-.05,3.86],[W-.05,4.7]].forEach(([x,z])=>legAt(x,z));
  const led=ex(.008,ledM,CT-.04);led.scale.set(1.004,1,1.004);
  bits(W-.12,4.5,4);bits(W-.15,4.22,0);
  /* earring wall above (reference shops): light-oak frame with a warm LED glow, cream back, 9 brass rails of earring cards */
@@ -264,8 +269,8 @@ for(let z=.35;z<4.6;z+=.47){const r=.12+((z*7)%3)*.03;disc(r,straw,W-.012,2.6,z,
 garland(.2,D-.2,3.44,W-.02,'z');
 
 /* ---------- left wall: counter 90, panel 100–200, mirror ---------- */
-box(.4,CT-.03,2.45,wood,.2,(CT-.03)/2,1.675);
-for(let i=0;i<3;i++)plane(.8,.8,M({map:doorT}),.402,.44,.4+2.5/3*(i+.5),PI/2);
+box(.4,CT-.13,2.45,wood,.2,LEG+(CT-.13)/2,1.675);legs(0,.4,.5,2.9);
+for(let i=0;i<3;i++)plane(.8,.7,M({map:doorT}),.402,.49,.4+2.5/3*(i+.5),PI/2);
 box(.42,.03,2.5,tray,.21,CT-.015,1.65);box(.02,.012,2.5,ledM,.415,CT-.035,1.65);
 plane(.34,.42,I('yuzuk',()=>trayT(256,320,'yuzuk')),.21,CT+.004,2.62,0,-PI/2);
 plane(.34,.5,I('yuzuk2',()=>trayT(256,376,'yuzuk')),.21,CT+.004,1.62,0,-PI/2);
@@ -330,8 +335,8 @@ wallMask(1,.012,2.2,.75,PI/2);box(.12,.02,.48,woodD,.06,2.07,1.4);[[1.3,0x1F3B73
 /* kasa: joined to the left counter on the back end (closed), raised to 100 cm, entry from the window side; seller desk 75 cm */
 const KT=1.0,KZ0=2.92,KZ1=3.80,KZ=(KZ0+KZ1)/2,KL=KZ1-KZ0,KX0=.55,KX1=1.0;
 /* kasa body with a recessed (gömme) niche on the customer side so nothing sticks out into the aisle */
-box(.1,KT,KL,wood,KX1-.17,KT/2,KZ);box(.12,.2,KL,wood,KX1-.06,.1,KZ);box(.12,.08,KL,wood,KX1-.06,KT-.04,KZ);[KZ0+.02,KZ1-.02].forEach(z=>box(.12,KT,.04,wood,KX1-.06,KT/2,z));
-plane(KL-.08,KT-.28,M({color:0xD8C3A0,roughness:.6}),KX1-.119,.6,KZ,PI/2);box(.11,.008,KL-.08,ledM,KX1-.06,KT-.085,KZ);
+box(.1,KT-LEG,KL,wood,KX1-.17,LEG+(KT-LEG)/2,KZ);box(.12,.1,KL,wood,KX1-.06,LEG+.05,KZ);box(.12,.08,KL,wood,KX1-.06,KT-.04,KZ);[KZ0+.02,KZ1-.02].forEach(z=>box(.12,KT-LEG,.04,wood,KX1-.06,LEG+(KT-LEG)/2,z));legs(KX1-.22,KX1,KZ0,KZ1);
+plane(KL-.08,KT-.24,M({color:0xD8C3A0,roughness:.6}),KX1-.119,.58,KZ,PI/2);box(.11,.008,KL-.08,ledM,KX1-.06,KT-.085,KZ);
 /* kasa front (customer side): three thin stepped oak shelves with small jewellery instead of the painted shelves */
 [[.33,.115],[.56,.115],[.79,.115]].forEach(([y,dp],r)=>{box(dp,.018,KL-.08,woodD,KX1-dp/2,y,KZ);box(.006,.022,KL-.08,woodD,KX1-.004,y+.02,KZ);box(dp,.008,KL-.08,ledM,KX1-dp/2,y-.013,KZ);
  for(let i=0;i<6;i++)bits(KX1-dp/2-.005,KZ0+.1+i*(KL-.2)/5,[4,0,5,1,4,2,3,0,4,5,1,4,2,4,0,5,1,4][r*6+i]+r*6,y+.009)});
@@ -343,9 +348,9 @@ box(.27,.04,KL+.02,woodD,KX1-.115,KT+.02,KZ);
  plane(pw,ph,I('keyK',()=>keyT(240,1040)),px,py,pz,0);[1,-1].forEach(s=>{box(pw+2*b,b,.03,fr,px,py+s*(ph/2+b/2),pz-.005);box(b,ph,.03,fr,px+s*(pw/2+b/2),py,pz-.005);box(pw,.008,.008,ledM,px,py+s*(ph/2-.006),pz+.004);box(.008,ph,.008,ledM,px+s*(pw/2-.006),py,pz+.004)});
  /* the dip-side face of the kasa (seen from the left aisle) gets the same framed LED keychain panel, wider */
  {const qz=KZ0-.012,qx=(.4+KX1)/2,qw=.5;plane(qw,ph,I('keyK2',()=>keyT(700,1040)),qx,py,qz,PI);[1,-1].forEach(s=>{box(qw+2*b,b,.03,fr,qx,py+s*(ph/2+b/2),qz+.005);box(b,ph,.03,fr,qx+s*(qw/2+b/2),py,qz+.005);box(qw,.008,.008,ledM,qx,py+s*(ph/2-.006),qz-.004);box(.008,ph,.008,ledM,qx+s*(qw/2-.006),py,qz-.004)})}}
-box(KX1-.4,KT,.03,wood,(.4+KX1)/2,KT/2,KZ0+.015);
+box(KX1-.4,KT-LEG,.03,wood,(.4+KX1)/2,LEG+(KT-LEG)/2,KZ0+.015);
 box(KX1-KX0-.2,.035,KL,woodD,KX0+(KX1-KX0-.2)/2,.75,KZ);
-{const pz=KZ0+.24;box(.25,.72,.4,woodD,KX0+.125,.36,pz);[0,1,2].forEach(i=>{plane(.36,.21,M({color:0x9A6B40}),KX0-.001,.6-i*.235,pz,-PI/2);box(.01,.015,.12,brass,KX0-.008,.66-i*.235,pz)})}
+{const pz=KZ0+.24;box(.25,.62,.4,woodD,KX0+.125,LEG+.31,pz);[0,1,2].forEach(i=>{plane(.36,.18,M({color:0x9A6B40}),KX0-.001,.62-i*.2,pz,-PI/2);box(.01,.015,.12,brass,KX0-.008,.67-i*.2,pz)});[[KX0+.04,pz-.16],[KX0+.04,pz+.16],[KX0+.21,pz-.16],[KX0+.21,pz+.16]].forEach(([x,z])=>legAt(x,z))}
 var LAP;
 /* laptop on the seller desk (space-grey aluminium, thin lid, keyboard + trackpad), live sales screen; white mouse on a pad to its right */
 {const al=M({color:0x8E9298,metalness:.75,roughness:.32}),lx=KX0+.11,ly=.768,lz=KZ+.12;box(.215,.011,.304,al,lx,ly+.0055,lz);
@@ -388,16 +393,16 @@ const WCX=(WIN0+WIN1)/2,WW=WIN1-WIN0,KCX=(WIN1+WF+DOOR0-DF)/2,KW=(DOOR0-DF)-(WIN
 const trim=M({color:0xE9E2D4});box(WW+2*WF,.06,.04,trim,WCX,WTOP+.03,D-.02);[WIN0-WF/2,WIN1+WF/2].forEach(x=>box(WF,WTOP-SILL+.06,.04,trim,x,(SILL+WTOP)/2,D-.02));box(DOOR1-DOOR0+2*DF,.1,.04,trim,(DOOR0+DOOR1)/2,DTOP+.05,D-.02);[DOOR0-DF/2,DOOR1+DF/2].forEach(x=>box(DF,DTOP,.04,trim,x,DTOP/2,D-.02));
 const VT0=.60,VT1=1.25,VTC=(VT0+VT1)/2,VTW=VT1-VT0;
 /* window table and the kolon cabinet joined: one closed unit, 140 × 38 × 70 cm (sill height), light-oak top, four panel doors facing the room */
-{const UX0=VT0,UX1=DOOR0-DF,UW=UX1-UX0,UC=(UX0+UX1)/2;box(UW,.04,.38,woodD,UC,SILL-.02,D-.19);box(UW-.04,.05,.32,M({color:0xE2DDD3}),UC,.025,D-.19);box(UW-.02,SILL-.09,.36,wood,UC,.05+(SILL-.09)/2,D-.19);
- const dw=(UW-.04)/4;for(let i=0;i<4;i++)plane(dw-.01,SILL-.14,M({map:doorT}),UX0+.02+dw/2+i*dw,.05+(SILL-.09)/2,D-.371,PI);box(UW,.008,.01,ledM,UC,SILL-.045,D-.385)}
+{const UX0=VT0,UX1=DOOR0-DF,UW=UX1-UX0,UC=(UX0+UX1)/2;box(UW,.04,.38,woodD,UC,SILL-.02,D-.19);box(UW-.02,SILL-.14,.36,wood,UC,LEG+(SILL-.14)/2,D-.19);legs(UX0,UX1,D-.37,D-.01);
+ const dw=(UW-.04)/4;for(let i=0;i<4;i++)plane(dw-.01,SILL-.19,M({map:doorT}),UX0+.02+dw/2+i*dw,LEG+(SILL-.14)/2,D-.371,PI);box(UW,.008,.01,ledM,UC,SILL-.045,D-.385)}
 box(.26,.03,.24,M({color:0x222222,roughness:1}),VT1-.16,SILL+.015,D-.19);{const d=cyl(.016,.024,.22,M({color:0xB08A5E}),VT1-.16,SILL+.045,D-.19);d.rotation.z=PI/2}
 box(.015,.13,.015,woodD,VT0+.07,SILL+.065,D-.27);disc(.08,nazarM,VT0+.07,SILL+.21,D-.28,PI);
 bust(VT0+.24,D-.17,0,false,SILL);bits(VT1-.22,D-.1,0,SILL+.03);bits(VT1-.1,D-.28,1,SILL+.03);bits(VT0+.08,D-.1,3,SILL);
 /* corner unit (50 cm): closed tall cupboard — mini fridge below, coffee machine and cups behind doors above */
-{const cz=D-.225,white=M({color:0xF2F2F0,roughness:.4});box(.5,2.0,.45,wood,.25,1.0,cz);
- plane(.44,.82,white,.25,.44,D-.451,PI);box(.015,.3,.02,M({color:0x9AA3AE,metalness:.6}),.05,.55,D-.462);plane(.38,.04,M({color:0x333333}),.25,.07,D-.452,PI);
- box(.48,.02,.43,woodD,.25,.88,cz);
- plane(.46,1.05,M({map:doorT}),.25,1.44,D-.451,PI);box(.012,.16,.015,brass,.445,1.3,D-.46);box(.5,.03,.47,woodD,.25,2.015,cz)}
+{const cz=D-.225,white=M({color:0xF2F2F0,roughness:.4});box(.5,2.0-LEG,.45,wood,.25,LEG+(2.0-LEG)/2,cz);legs(0,.5,D-.45,D);
+ plane(.44,.82,white,.25,.54,D-.451,PI);box(.015,.3,.02,M({color:0x9AA3AE,metalness:.6}),.05,.65,D-.462);plane(.38,.04,M({color:0x333333}),.25,.17,D-.452,PI);
+ box(.48,.02,.43,woodD,.25,.98,cz);
+ plane(.46,.98,M({map:doorT}),.25,1.49,D-.451,PI);box(.012,.16,.015,brass,.445,1.35,D-.46);box(.5,.03,.47,woodD,.25,2.015,cz)}
 const glass=M({color:0xBFD9E6,transparent:true,opacity:.14,roughness:.05,metalness:.1,side:THREE.DoubleSide});
 plane(WW,WTOP-SILL,glass,WCX,(SILL+WTOP)/2,D);
 box(1.55,.03,.22,wood,(WIN0+DOOR0)/2-.05,2.3,D-.11);[.95,1.3,1.65,2.0].forEach((x,i)=>{if(i%2===0){disc(.09,nazarM,x,2.41,D-.12,PI)}else box(.16,.13,.16,straw,x,2.38,D-.11)});
@@ -433,11 +438,11 @@ const IZ=2.05,IL=1.4,IX=1.67,IR=.25,IH=(IL-2*(IR+.035))/2;
 function capsule(r,half,h,mat,y){const s=new THREE.Shape();s.moveTo(-r,-half);s.lineTo(-r,half);s.absarc(0,half,r,PI,0,true);s.lineTo(r,-half);s.absarc(0,-half,r,0,PI,true);
  const m=add(new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:h,bevelEnabled:false,curveSegments:28}),mat));m.rotation.x=-PI/2;m.position.set(IX,y,IZ);return m}
 const greige=M({color:0xC9BFAF,roughness:.55}),greigeD=M({color:0xA99F90,roughness:.6}),white2=M({color:0xF6F4EF,roughness:.4}),beige=M({color:0xE3D5BF,roughness:.6});
-capsule(IR-.03,IH,.05,greigeD,0);capsule(IR-.02,IH,.7,greige,.05);
+capsule(IR-.02,IH,.64,greige,LEG);[-1,1].forEach(sx=>[-IH-.1,0,IH+.1].forEach(dz=>legAt(IX+sx*(IR-.1),IZ+dz)));
 {const fr=.014,step=.032;const pts=[];for(let z=-IH;z<=IH+1e-6;z+=step){pts.push([IR-.012,z],[-(IR-.012),z])}
  for(let a=0;a<=PI+1e-6;a+=step/(IR-.012)){[1,-1].forEach(sd=>pts.push([(IR-.012)*Math.cos(a),sd*(IH+(IR-.012)*Math.sin(a))]))}
- const fg=new THREE.CylinderGeometry(fr,fr,.69,8);pts.forEach(([x,z])=>{const f=new THREE.Mesh(fg,greige);f.position.set(IX+x,.05+.345,IZ-z);scene.add(f)});
- [-1,1].forEach(sd=>[-.1,.1].forEach(dz=>box(.004,.66,.003,greigeD,IX+sd*(IR+.003),.4,IZ+dz)))}
+ const fg=new THREE.CylinderGeometry(fr,fr,.64,8);pts.forEach(([x,z])=>{const f=new THREE.Mesh(fg,greige);f.position.set(IX+x,LEG+.32,IZ-z);scene.add(f)});
+ [-1,1].forEach(sd=>[-.1,.1].forEach(dz=>box(.004,.6,.003,greigeD,IX+sd*(IR+.003),.42,IZ+dz)))}
 capsule(IR+.02,IH,.12,white2,.74);box(.004,.003,IH*2,greigeD,IX+IR+.021,.8,IZ);box(.004,.003,IH*2,greigeD,IX-IR-.021,.8,IZ);
 capsule(IR+.035,IH,.04,beige,CT-.04);
 capsule(IR+.005,IH,.004,ledM,.735);
@@ -582,8 +587,8 @@ G=scene;
 /* ---------- views ---------- */
 const views=[
  {id:'kapi',name:'Kapıdan',p:[2.75,1.6,4.5],t:[1.4,1.25,.4],cap:['Kapıdan bakış','Karşıda nazar duvarı, ortada ada ve askılı kolyelikler, sağda kolye-küpe-bileklik paneli.']},
- {id:'dip',name:'Nazar duvarı',p:[1.68,1.5,3.1],t:[1.68,1.5,0],cap:['Dip duvar','90 cm dolaplı tezgâh; nazarlar doğrudan lacivert duvara asılı, 100–200 cm; tabaklar ve “Kalipso” üstte. Nazar panosu duvardan duvara meşe çerçeveli, LED’li.']},
- {id:'sag',name:'Sağ duvar',p:[1.15,1.6,.6],t:[3.3,1.05,2.4],cap:['Sağ duvar','Tezgâh 90 cm; üstünde marangozun yapacağı tek parça pano bandı (105–197 cm): arka köşeden girişteki kolona kadar kesintisiz, meşe çerçeveli ve LED’li, ince meşe kayıtlarla kolye / küpe / bileklik / küpe duvarı bölmelerine ayrılmış. Tezgâhta: 3 katlı kadife bileklik rulosu, beyaz T askı, krem kolye büstü, 12 bölmeli kadife tepsi; köşede ahşap bileklik kulesi. Kapaklarda magnetler.']},
+ {id:'dip',name:'Nazar duvarı',p:[1.68,1.5,3.1],t:[1.68,1.5,0],cap:['Dip duvar','90 cm dolaplı tezgâh, 10 cm paslanmaz ayaklar üstünde (altı açık); nazarlar doğrudan lacivert duvara asılı, 100–200 cm; tabaklar ve “Kalipso” üstte. Nazar panosu duvardan duvara meşe çerçeveli, LED’li.']},
+ {id:'sag',name:'Sağ duvar',p:[1.15,1.6,.6],t:[3.3,1.05,2.4],cap:['Sağ duvar','Tezgâh 90 cm, 10 cm paslanmaz ayaklı (altı açık, silinebilir); üstünde marangozun yapacağı tek parça pano bandı (105–197 cm): arka köşeden girişteki kolona kadar kesintisiz, meşe çerçeveli ve LED’li, ince meşe kayıtlarla kolye / küpe / bileklik / küpe duvarı bölmelerine ayrılmış. Tezgâhta: 3 katlı kadife bileklik rulosu, beyaz T askı, krem kolye büstü, 12 bölmeli kadife tepsi; köşede ahşap bileklik kulesi. Kapaklarda magnetler.']},
  {id:'sol',name:'Sol duvar + kasa',p:[2.65,1.6,4.3],t:[0.35,1.15,2.9],cap:['Sol duvar ve kasa','Duvarda tek parça pano bandı: arka köşeden kasaya kadar kesintisiz, meşe çerçeveli ve LED’li (kolye / küpe + deri / ayna bölmeleri). Kasa her yüzüyle stand: önünde içe gömme nişte 3 katlı ince meşe raf (koridora taşmaz), üstünde iki basamaklı takı basamağı, iki yanında (vitrin tarafı ve dip tarafı) LED’li anahtarlık panoları. Sol tezgâhta siyah büst (inci kolye, halka küpe) ve ceviz kancalı kolye askısı; kasa arkasındaki rafın altında kancalarda kolyeler. Kasa 100 cm, tezgâha bağlı; laptop, POS, 3 çekmece. Kasanın sağında 50 cm kapalı köşe dolabı: altta mini buzdolabı, üstte tek kapaklı dolapta kahve makinesi.']},
  {id:'ada',name:'Orta ada',p:[2.7,1.8,3.0],t:[1.67,1.2,1.5],cap:['Orta ada','Oval ada 140 × 57 × 90 cm (dip tarafı 90 cm geçiş, yanlarda ~95 cm, kasanın önü açık): bej-gri oluklu gövde (oluklu kapaklar, altı dolap), beyaz bant, bej tepsi üstü, altında sıcak LED; tavandan iki pirinç kolyelik halkası Ø50, 185 cm’de; döner küpe standı kapıya bakan uçta. Adanın kapı ucunda 45 × 45 kare, etrafı kapalı meşe tabure, üstünde lacivert minder; kasa ile tabure arası ~53 cm geçiş, sağında 90 cm.']},
  {id:'on',name:'Ön duvar',p:[1.5,1.45,1.8],t:[1.6,1.3,D],cap:['Ön duvar (içeriden)','Köşede 50 cm kapalı dolap (altta mini buzdolabı, üstte tek kapaklı dolapta kahve makinesi); pencere 70 + kasa, kolon 65, kapı yerine elektrikli kepenk (95 + kasa), girişin üstünde klimanın altında 100 cm hava perdesi; kapının sağında sağ tezgâh girişe kadar uzanıyor (20 cm’den kavisle 45 cm’ye); pencere önünden kolona kadar tek parça 140 cm alçak dolap (70 cm, altı kapalı, 4 kapak; üstte krem büst, kumda takılar, kadife tepsi); üstte süs rafı.']},

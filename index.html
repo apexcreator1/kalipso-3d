@@ -114,7 +114,7 @@ const tray=M({color:0xEDE6D9}),dark=M({color:0x1D1D1F,roughness:.5}),black=M({co
 /* all interior cabinets stand on 10 cm brushed stainless (304) adjustable legs, no plinth: the floor under them can be mopped and water runs under */
 const LEG=.1,steelM=M({color:0xC7CBD0,metalness:.85,roughness:.3}),legGeo=new THREE.CylinderGeometry(.016,.019,LEG,12),legFoot=new THREE.CylinderGeometry(.024,.024,.008,12);
 function legAt(x,z){const l=new THREE.Mesh(legGeo,steelM);l.position.set(x,LEG/2,z);scene.add(l);const f=new THREE.Mesh(legFoot,steelM);f.position.set(x,.004,z);scene.add(f)}
-function legs(x0,x1,z0,z1,step=.6){const i=.05,ax=x1-x0>z1-z0,L=ax?x1-x0:z1-z0,n=Math.max(1,Math.ceil((L-2*i)/step));
+function legs(x0,x1,z0,z1,step=.6){const i=.09,ax=x1-x0>z1-z0,L=ax?x1-x0:z1-z0,n=Math.max(1,Math.ceil((L-2*i)/step));
  for(let k=0;k<=n;k++){const u=i+k*(L-2*i)/n;if(ax){legAt(x0+u,z0+i);legAt(x0+u,z1-i)}else{legAt(x0+i,z0+u);legAt(x1-i,z0+u)}}}
 const brass=M({color:0xB8913A,metalness:.7,roughness:.35}),straw=M({map:strawT,transparent:true,side:THREE.DoubleSide});
 const ledM=B({color:0xFFE2A8}),mirrorM=M({color:0xCFE3EC,metalness:.9,roughness:.08}),turq=M({color:0x2C9FB0});
@@ -245,7 +245,7 @@ wallDream(W-.02,2.27,3.23,.1,-PI/2);
  sh.bezierCurveTo(W-.2,Y(4.02),W-.45,Y(4.06),W-.45,Y(3.82));sh.lineTo(W-.45,Y(3.79));sh.lineTo(W,Y(3.79));sh.closePath();
  const ex=(h,mat,y)=>{const m=add(new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false,curveSegments:24}),mat));m.rotation.x=-PI/2;m.position.y=y;return m};
  ex(CT-.13,wood,LEG);ex(.03,tray,CT-.03);
- plane(.3,CT-.2,M({map:doorT}),W-.201,LEG+(CT-.13)/2,4.5,-PI/2);[[W-.1,4.7],[W-.1,4.35],[W-.15,4.0],[W-.33,3.86],[W-.05,3.86],[W-.05,4.7]].forEach(([x,z])=>legAt(x,z));
+ plane(.3,CT-.2,M({map:doorT}),W-.201,LEG+(CT-.13)/2,4.5,-PI/2);[[W-.08,4.64],[W-.08,4.35],[W-.15,4.0],[W-.33,3.86],[W-.05,3.86],[W-.05,4.7]].forEach(([x,z])=>legAt(x,z));
  const led=ex(.008,ledM,CT-.04);led.scale.set(1.004,1,1.004);
  bits(W-.12,4.5,4);bits(W-.15,4.22,0);
  /* earring wall above (reference shops): light-oak frame with a warm LED glow, cream back, 9 brass rails of earring cards */
@@ -438,7 +438,7 @@ const IZ=2.05,IL=1.4,IX=1.67,IR=.25,IH=(IL-2*(IR+.035))/2;
 function capsule(r,half,h,mat,y){const s=new THREE.Shape();s.moveTo(-r,-half);s.lineTo(-r,half);s.absarc(0,half,r,PI,0,true);s.lineTo(r,-half);s.absarc(0,-half,r,0,PI,true);
  const m=add(new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:h,bevelEnabled:false,curveSegments:28}),mat));m.rotation.x=-PI/2;m.position.set(IX,y,IZ);return m}
 const greige=M({color:0xC9BFAF,roughness:.55}),greigeD=M({color:0xA99F90,roughness:.6}),white2=M({color:0xF6F4EF,roughness:.4}),beige=M({color:0xE3D5BF,roughness:.6});
-capsule(IR-.02,IH,.64,greige,LEG);[-1,1].forEach(sx=>[-IH-.1,0,IH+.1].forEach(dz=>legAt(IX+sx*(IR-.1),IZ+dz)));
+capsule(IR-.02,IH,.64,greige,LEG);[-1,1].forEach(sx=>[-IH-.03,0,IH+.03].forEach(dz=>legAt(IX+sx*(IR-.11),IZ+dz)));
 {const fr=.014,step=.032;const pts=[];for(let z=-IH;z<=IH+1e-6;z+=step){pts.push([IR-.012,z],[-(IR-.012),z])}
  for(let a=0;a<=PI+1e-6;a+=step/(IR-.012)){[1,-1].forEach(sd=>pts.push([(IR-.012)*Math.cos(a),sd*(IH+(IR-.012)*Math.sin(a))]))}
  const fg=new THREE.CylinderGeometry(fr,fr,.64,8);pts.forEach(([x,z])=>{const f=new THREE.Mesh(fg,greige);f.position.set(IX+x,LEG+.32,IZ-z);scene.add(f)});

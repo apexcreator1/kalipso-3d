@@ -270,9 +270,9 @@ for(let z=.35;z<4.6;z+=.47){const r=.12+((z*7)%3)*.03;disc(r,straw,W-.012,2.6,z,
 garland(.2,D-.2,3.44,W-.02,'z');
 
 /* ---------- left wall: counter 90, panel 100–200, mirror ---------- */
-box(.4,CT-.13,2.45,wood,.2,LEG+(CT-.13)/2,1.675);legs(0,.4,.5,2.9);
-for(let i=0;i<3;i++)plane(.8,.7,M({map:doorT}),.402,.49,.4+2.5/3*(i+.5),PI/2);
-box(.42,.03,2.5,tray,.21,CT-.015,1.65);box(.02,.012,2.5,ledM,.415,CT-.035,1.65);
+box(.4,CT-.13,2.59,wood,.2,LEG+(CT-.13)/2,1.745);legs(0,.4,.5,3.04);
+for(let i=0;i<3;i++)plane(2.59/3-.03,.7,M({map:doorT}),.402,.49,.45+2.59/3*(i+.5),PI/2);
+box(.42,.03,2.64,tray,.21,CT-.015,1.72);box(.02,.012,2.64,ledM,.415,CT-.035,1.72);bits(.3,2.97,4);bits(.12,2.96,1);
 plane(.34,.42,I('yuzuk',()=>trayT(256,320,'yuzuk')),.21,CT+.004,2.62,0,-PI/2);
 plane(.34,.5,I('yuzuk2',()=>trayT(256,376,'yuzuk')),.21,CT+.004,1.62,0,-PI/2);
 const spiralA=cyl(.13,.13,.42,IT('spiral',spiralT),.2,CT+.23,.75,32,true);cyl(.006,.006,.5,brass,.2,CT+.27,.75,6);cyl(.08,.08,.01,brass,.2,CT+.01,.75);
@@ -326,15 +326,15 @@ velvetRolls(W-.25,.78,-PI/2);tBar(W-.24,1.3,-PI/2);bust(W-.25,1.84,-PI/2,false);
 [[2.98,.55],[3.2,.5],[2.98,.98],[3.18,1.03],[2.97,1.12],[2.97,1.48],[3.2,1.58],[2.99,1.67],[2.97,1.86],[3.2,2.0],[2.99,2.08],[3.18,2.16],[2.98,2.68],[3.2,2.74],[2.99,2.82]].forEach(([x,z],i)=>bits(x,z,i+1));
 bust(.2,1.18,PI/2,true);hookBar(.2,2.16,PI/2,.42);
 [[.33,.98],[.12,1.0],[.34,1.3],[.1,1.3],[.33,1.95],[.33,2.36],[.33,2.84]].forEach(([x,z],i)=>bits(x,z,i+3));
-plane(2.5,1.0,M({map:rep(slatT,2.5,1.0)}),.004,1.5,1.65,PI/2);
-plane(.45,.92,mirrorM,.012,1.51,2.6475,PI/2);
+plane(2.6,1.0,M({map:rep(slatT,2.6,1.0)}),.004,1.5,1.7,PI/2);
+plane(.55,.92,mirrorM,.012,1.51,2.6975,PI/2);
 plane(.98,.92,I('kolyeL',()=>kolyeT(1024,940)),.01,1.51,.94,PI/2);
 plane(.94,.54,I('kupeL',()=>kupeT(1024,580)),.01,1.69,1.93,PI/2);
 plane(.94,.34,I('deri',()=>deriT(1024,365)),.01,1.22,1.93,PI/2);
-ledFrame('L',(.45+2.88)/2,1.51,2.88-.45,.92);[1.445,2.415].forEach(z=>runCut('L',z,1.51,.92));
+ledFrame('L',(.45+2.98)/2,1.51,2.98-.45,.92);[1.445,2.415].forEach(z=>runCut('L',z,1.51,.92));
 wallMask(1,.012,2.2,.75,PI/2);box(.12,.02,.48,woodD,.06,2.07,1.4);[[1.3,0x1F3B73],[1.5,0xE8E2D2]].forEach(([z,c])=>car(.065,2.08,z,c,-PI/2));wallMask(0,.012,2.2,2.05,PI/2);wallDream(.02,2.27,2.64,.09,PI/2);
 /* kasa: joined to the left counter on the back end (closed), raised to 100 cm, entry from the window side; seller desk 75 cm */
-const KT=1.0,KZ0=2.92,KZ1=3.80,KZ=(KZ0+KZ1)/2,KL=KZ1-KZ0,KX0=.55,KX1=1.0;
+const KT=1.0,KZ0=3.04,KZ1=3.92,KZ=(KZ0+KZ1)/2,KL=KZ1-KZ0,KX0=.55,KX1=1.0;
 /* kasa body with a recessed (gömme) niche on the customer side so nothing sticks out into the aisle */
 box(.1,KT-LEG,KL,wood,KX1-.17,LEG+(KT-LEG)/2,KZ);box(.12,.1,KL,wood,KX1-.06,LEG+.05,KZ);box(.12,.08,KL,wood,KX1-.06,KT-.04,KZ);[KZ0+.02,KZ1-.02].forEach(z=>box(.12,KT-LEG,.04,wood,KX1-.06,LEG+(KT-LEG)/2,z));legs(KX1-.22,KX1,KZ0,KZ1);
 plane(KL-.08,KT-.24,M({color:0xD8C3A0,roughness:.6}),KX1-.119,.58,KZ,PI/2);box(.11,.008,KL-.08,ledM,KX1-.06,KT-.085,KZ);
@@ -354,11 +354,17 @@ box(KX1-KX0-.2,.035,KL,woodD,KX0+(KX1-KX0-.2)/2,.75,KZ);
 {const pz=KZ0+.24;box(.25,.62,.4,woodD,KX0+.125,LEG+.31,pz);[0,1,2].forEach(i=>{plane(.36,.18,M({color:0x9A6B40}),KX0-.001,.62-i*.2,pz,-PI/2);box(.01,.015,.12,brass,KX0-.008,.67-i*.2,pz)});[[KX0+.04,pz-.16],[KX0+.04,pz+.16],[KX0+.21,pz-.16],[KX0+.21,pz+.16]].forEach(([x,z])=>legAt(x,z))}
 var LAP;
 /* laptop on the seller desk (space-grey aluminium, thin lid, keyboard + trackpad), live sales screen; white mouse on a pad to its right */
-{const al=M({color:0x8E9298,metalness:.75,roughness:.32}),lx=KX0+.11,ly=.768,lz=KZ+.12;box(.215,.011,.304,al,lx,ly+.0055,lz);
+{const al=M({color:0x8E9298,metalness:.75,roughness:.32}),lx=KX0+.11,ly=.768,lz=KZ-.06,th=.22,hc=.045;
+ /* aluminium laptop stand: back raised, keyboard sloping down towards the seller, screen higher */
+ const LG=new THREE.Group();LG.position.set(lx,ly+hc,lz);LG.rotation.z=th;scene.add(LG);
+ const lgm=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);LG.add(m);return m};
+ lgm(new THREE.BoxGeometry(.22,.005,.26),M({color:0xB9BDC2,metalness:.7,roughness:.3}),0,-.0025,0);
+ [-1,1].forEach(s=>[[.095,hc+.095*Math.sin(th)-.005],[-.095,hc-.095*Math.sin(th)-.005]].forEach(([dx,h])=>box(.012,h,.012,M({color:0xB9BDC2,metalness:.7,roughness:.3}),lx+dx*Math.cos(th),ly+h/2,lz+s*.11)));
+ lgm(new THREE.BoxGeometry(.215,.011,.304),al,0,.0055,0);
  const kb=ctex(256,360,(g,w,h)=>{g.fillStyle='#7C8086';g.fillRect(0,0,w,h);g.fillStyle='#1C1D20';for(let r=0;r<6;r++)for(let c=0;c<13;c++){const kw=r===5&&c>3&&c<9?0:15;if(kw)g.fillRect(14+r*24+(r?0:0),18+c*25,20,21)}g.fillRect(14+5*24,18+4*25,20,21*5+16);
   g.fillStyle='#878B91';g.fillRect(170,95,72,170);g.strokeStyle='#6E7278';g.lineWidth=2;g.strokeRect(170,95,72,170)});
- plane(.2,.29,M({map:kb,roughness:.5,metalness:.3}),lx+.003,ly+.0115,lz,PI/2,-PI/2);
- const hinge=new THREE.Group();hinge.position.set(lx+.106,ly+.011,lz);hinge.rotation.z=.27;scene.add(hinge);
+ const kp=lgm(new THREE.PlaneGeometry(.2,.29),M({map:kb,roughness:.5,metalness:.3}),.003,.0115,0);kp.rotation.set(-PI/2,PI/2,0);
+ const hinge=new THREE.Group();hinge.position.set(.106,.011,0);hinge.rotation.z=-.15-th;LG.add(hinge);
  const lid=new THREE.Mesh(new THREE.BoxGeometry(.006,.205,.304),al);lid.position.y=.1025;hinge.add(lid);
  const bez=new THREE.Mesh(new THREE.PlaneGeometry(.296,.198),M({color:0x0E0F12,roughness:.4}));bez.position.set(-.0032,.1025,0);bez.rotation.y=-PI/2;hinge.add(bez);
  const scr=ctex(512,330,()=>{});const scrM=B({map:scr});const sp=new THREE.Mesh(new THREE.PlaneGeometry(.282,.182),scrM);sp.position.set(-.0035,.104,0);sp.rotation.y=-PI/2;hinge.add(sp);
@@ -371,7 +377,9 @@ var LAP;
   for(let r=0;r<6;r++){const it=items[(this.k+r)%items.length];g.fillStyle=r===0?'#2C9FB0':'#3A4456';g.fillText(it[0],290,92+r*26);g.textAlign='right';g.fillText(it[1]+' ₺',w-16,92+r*26);g.textAlign='left'}
   g.fillStyle='#1F3B73';g.fillRect(14,226,250,86);g.fillStyle='#F5F1EA';g.font='500 13px Inter, sans-serif';g.fillText('Toplam',26,252);g.font='600 30px Inter, sans-serif';g.fillText((4280+this.k*150).toLocaleString('tr-TR')+' ₺',26,292);
   g.fillStyle='#E8A33D';g.beginPath();g.arc(470+6*Math.sin(now/300),300,6,0,7);g.fill();scr.needsUpdate=true}};LAP.draw(0);
- box(.2,.003,.22,M({color:0x24396B,roughness:1}),lx,ly+.0015,lz+.27);const ms=add(new THREE.Mesh(new THREE.SphereGeometry(.03,18,12),M({color:0xF4F4F2,roughness:.3})));ms.scale.set(1.9,.55,1.15);ms.position.set(lx+.01,ly+.016,lz+.27);ms.rotation.y=PI/2}
+ /* mouse pad (navy felt, rounded) with a white mouse, right of the laptop */
+ box(.2,.003,.2,M({color:0x24396B,roughness:1}),lx-.005,ly+.0015,lz+.31);const ms=add(new THREE.Mesh(new THREE.SphereGeometry(.03,18,12),M({color:0xF4F4F2,roughness:.3})));ms.scale.set(1.9,.55,1.15);ms.position.set(lx-.01,ly+.016,lz+.3);ms.rotation.y=PI/2;
+ box(.004,.002,.04,M({color:0xD9D9D6}),lx+.015,ly+.033,lz+.3)}
 box(.09,.035,.16,black,KX1-.1,KT+.058,KZ+.28);{const sc=plane(.07,.07,M({color:0x8FE6F2,emissive:0x2C9FB0,emissiveIntensity:.4}),KX1-.1,KT+.078,KZ+.25,0,-PI/2);sc.rotation.z=PI/2}
 /* office chair */
 {const cx=.3,cz=KZ+.17;const chairM=M({color:0x22314F,roughness:.6}),steel=M({color:0x9AA3AE,metalness:.7,roughness:.3});
@@ -469,7 +477,7 @@ capsule(IR+.005,IH,.004,ledM,.735);
 /* removable clip-on plinths (brushed aluminium, rubber lip): set 4 cm back from the cabinet fronts, clipped onto the steel legs; take them off to mop, clip them back */
 const BZ=new THREE.Group();scene.add(BZ);{const am=M({color:0xBFC4CA,metalness:.7,roughness:.35}),bh=LEG-.006,th=.012,y=bh/2+.003;
  const pb=(x0,z0,x1,z1)=>{const L=Math.hypot(x1-x0,z1-z0),m=new THREE.Mesh(new THREE.BoxGeometry(L,bh,th),am);m.position.set((x0+x1)/2,y,(z0+z1)/2);m.rotation.y=-Math.atan2(z1-z0,x1-x0);BZ.add(m)};
- pb(.36,.41,W-.41,.41);pb(.36,.41,.36,2.9);pb(W-.41,.41,W-.41,3.8);
+ pb(.36,.41,W-.41,.41);pb(.36,.41,.36,3.04);pb(W-.41,.41,W-.41,3.8);
  const cv=new THREE.CubicBezierCurve(new THREE.Vector2(W-.41,3.8),new THREE.Vector2(W-.41,4.04),new THREE.Vector2(W-.16,4.0),new THREE.Vector2(W-.16,4.32)),cp=cv.getPoints(8);
  for(let i=0;i<cp.length-1;i++)pb(cp[i].x,cp[i].y,cp[i+1].x,cp[i+1].y);pb(W-.16,4.32,W-.16,4.74);pb(W-.16,4.74,W,4.74);
  pb(KX1-.04,KZ0+.04,KX1-.04,KZ1-.04);pb(.4,KZ0+.04,KX1-.04,KZ0+.04);
@@ -624,7 +632,7 @@ const views=[
  {id:'kapi',name:'Kapıdan',p:[2.75,1.6,4.5],t:[1.4,1.25,.4],cap:['Kapıdan bakış','Karşıda nazar duvarı, ortada ada ve askılı kolyelikler, sağda kolye-küpe-bileklik paneli.']},
  {id:'dip',name:'Nazar duvarı',p:[1.68,1.5,3.1],t:[1.68,1.5,0],cap:['Dip duvar','90 cm dolaplı tezgâh, 10 cm paslanmaz ayaklar üstünde, önü klipsli çıkarılabilir alüminyum baza; nazarlar doğrudan lacivert duvara asılı, 100–200 cm; tabaklar ve “Kalipso” üstte. Nazar panosu duvardan duvara meşe çerçeveli, LED’li.']},
  {id:'sag',name:'Sağ duvar',p:[1.15,1.6,.6],t:[3.3,1.05,2.4],cap:['Sağ duvar','Tezgâh 90 cm, 10 cm paslanmaz ayaklı; önünde klipsli, çıkarılabilir alüminyum baza (silerken çıkar, sonra tak); üstünde marangozun yapacağı tek parça pano bandı (105–197 cm): arka köşeden girişteki kolona kadar kesintisiz, meşe çerçeveli ve LED’li, ince meşe kayıtlarla kolye / küpe / bileklik / küpe duvarı bölmelerine ayrılmış. Tezgâhta: 3 katlı kadife bileklik rulosu, beyaz T askı, krem kolye büstü, 12 bölmeli kadife tepsi; köşede ahşap bileklik kulesi. Kapaklarda magnetler.']},
- {id:'sol',name:'Sol duvar + kasa',p:[2.65,1.6,4.3],t:[0.35,1.15,2.9],cap:['Sol duvar ve kasa','Duvarda tek parça pano bandı: arka köşeden kasaya kadar kesintisiz, meşe çerçeveli ve LED’li (kolye / küpe + deri / ayna bölmeleri). Kasa her yüzüyle stand: önünde içe gömme nişte 3 katlı ince meşe raf (koridora taşmaz), üstünde iki basamaklı takı basamağı, iki yanında (vitrin tarafı ve dip tarafı) LED’li anahtarlık panoları. Sol tezgâhta siyah büst (inci kolye, halka küpe) ve ceviz kancalı kolye askısı; kasa arkasındaki rafın altında kancalarda kolyeler. Kasa 100 cm, tezgâha bağlı; laptop, POS, 3 çekmece. Kasanın sağında 50 cm kapalı köşe dolabı: altta mini buzdolabı, üst yarısı açık raflı (kapak duvar raflarına çarpıyordu): kahve makinesi, KALİPSO kupalar, hediye poşet ve kutuları. Kasanın arkasında 3 yüzer meşe raf (155 / 185 / 215 cm, altlarında LED), köşe dolabının raflarıyla aynı hizada; en üstteki ön duvara kadar uzanıyor: model arabalar, hediye kutuları, maskeler, düş kapanı, bitkiler, hasır kutular.']},
+ {id:'sol',name:'Sol duvar + kasa',p:[2.65,1.6,4.3],t:[0.35,1.15,2.9],cap:['Sol duvar ve kasa','Duvarda tek parça pano bandı: arka köşeden kasaya kadar kesintisiz, meşe çerçeveli ve LED’li (kolye / küpe + deri / ayna bölmeleri). Kasa her yüzüyle stand: önünde içe gömme nişte 3 katlı ince meşe raf (koridora taşmaz), üstünde iki basamaklı takı basamağı, iki yanında (vitrin tarafı ve dip tarafı) LED’li anahtarlık panoları. Sol tezgâhta siyah büst (inci kolye, halka küpe) ve ceviz kancalı kolye askısı; kasa arkasındaki rafın altında kancalarda kolyeler. Kasa 100 cm, vitrine 12 cm yaklaştırıldı (satıcı geçişi ~43 cm), sol tezgâh ve duvar panosu kasaya kadar uzatıldı; satıcı masasında eğimli alüminyum stand üstünde MacBook, yanında mouse pad ve mouse, POS, 3 çekmece. Kasanın sağında 50 cm kapalı köşe dolabı: altta mini buzdolabı, üst yarısı açık raflı (kapak duvar raflarına çarpıyordu): kahve makinesi, KALİPSO kupalar, hediye poşet ve kutuları. Kasanın arkasında 3 yüzer meşe raf (155 / 185 / 215 cm, altlarında LED), köşe dolabının raflarıyla aynı hizada; en üstteki ön duvara kadar uzanıyor: model arabalar, hediye kutuları, maskeler, düş kapanı, bitkiler, hasır kutular.']},
  {id:'ada',name:'Orta ada',p:[2.7,1.8,3.0],t:[1.67,1.2,1.5],cap:['Orta ada','Oval ada 140 × 57 × 90 cm (dip tarafı 90 cm geçiş, yanlarda ~95 cm, kasanın önü açık): bej-gri oluklu gövde (oluklu kapaklar, altı dolap), beyaz bant, bej tepsi üstü, altında sıcak LED; tavandan iki pirinç kolyelik halkası Ø50, 185 cm’de; döner küpe standı kapıya bakan uçta. Adanın kapı ucunda 45 × 45 kare, etrafı kapalı meşe tabure, üstünde lacivert minder; kasa ile tabure arası ~53 cm geçiş, sağında 90 cm.']},
  {id:'on',name:'Ön duvar',p:[1.5,1.45,1.8],t:[1.6,1.3,D],cap:['Ön duvar (içeriden)','Köşede 50 cm dolap (altta kapaklı mini buzdolabı, üst yarısı açık raflı: kahve makinesi, KALİPSO kupalar, hediye paketleri); pencere 70 + kasa, kolon 65, kapı yerine elektrikli kepenk (95 + kasa), girişin üstünde klimanın altında 100 cm hava perdesi; kapının sağında sağ tezgâh girişe kadar uzanıyor (20 cm’den kavisle 45 cm’ye); pencere önünden kolona kadar tek parça 140 cm alçak dolap (70 cm, altı kapalı, 4 kapak; üstte krem büst, kumda takılar, kadife tepsi); üstte süs rafı.']},
  {id:'giris',name:'Giriş',p:[2.2,1.55,2.75],t:[2.6,1.75,D],cap:['Giriş (içeriden)','Kepenkli giriş; üstte çalışan hava perdesi (sağ altta kırmızı ışık), onun üstünde klima soğutmada 20 °C’ye sabit; ekran ve ışık sağda, kanat sallanıyor. Sağda sağ tezgâh kapıya kadar uzanıyor: girişte 20 cm, kavisle 45 cm’ye genişleyip ana tezgâha bağlanıyor; üstünde küpe duvarı, sağ duvardaki pano bandının kolona kadar uzanan son bölmesi. Girişte sağ duvarda, pano bandının bittiği yerde ince uzun ayna (meşe çerçeveli, LED’li, ~30 × 134 cm).']},
@@ -651,7 +659,7 @@ new ResizeObserver(resize).observe(stage);new ResizeObserver(resize).observe(doc
 go((location.hash||'').slice(1)||'kapi',true);
 const reduceMo=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* free walk: eye height 1.6 m; drag to look; WASD / arrows or the on-screen stick to move; simple collision with walls and furniture; out through the door only when the shutter is up */
-const solids=[[0,.4,.45,2.9],[0,W,0,.45],[W-.45,W,.45,3.8],[1.385,1.955,1.47,2.63],[1.5,1.84,1.35,2.75],[1.55,2.0,2.77,3.22],[.4,1.02,2.88,3.8],[0,.5,4.35,D],[.6,2.0,4.42,D],[W-.2,W,3.79,4.78],[W-.45,W,3.79,4.05],
+const solids=[[0,.4,.45,3.04],[0,W,0,.45],[W-.45,W,.45,3.8],[1.385,1.955,1.47,2.63],[1.5,1.84,1.35,2.75],[1.55,2.0,2.77,3.22],[.4,1.02,3.0,3.92],[0,.5,4.35,D],[.6,2.0,4.42,D],[W-.2,W,3.79,4.78],[W-.45,W,3.79,4.05],
  [KCX-.32,KCX+.32,D,D+.62],[-.4,1.1,D+.5,D+1.0],[.4,1.45,D,D+.3],[W+.2,W+3.1,D,D+.55],[-.95,-.55,D+.05,D+.45]];
 const WR=.15;let yaw=0,pitch=0,jx=0,jy=0,lastT=0;const keys={};
 function blocked(x,z){if(z<D-WR){if(x<WR||x>W-WR||z<WR)return true}else if(z>D+WR){if(x<-2.5||x>W+3.6||z>D+5)return true}else if(!(shutK<.5&&x>DOOR0+.12&&x<DOOR1-.12))return true;

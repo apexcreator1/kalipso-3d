@@ -660,7 +660,7 @@ const OPP=new THREE.Group();scene.add(OPP);
  /* across the street: the old house on the upper landing — whitewashed ground floor with two brown wooden doors and a shuttered, barred window under a wooden upper floor that overhangs on white posts; beside our 4 steps its tall white part with the black metal stair: it starts on the landing on the same line as the top of our steps and climbs back towards the shop to the upper door (window, satellite dish); in the low space under it two white tub armchairs, one with dried branches */
  const om=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);OPP.add(m);return m},whP=M({color:0xF2F0EA,roughness:.7}),brn=M({color:0x5E3B24,roughness:.8}),blk=M({color:0x1B1B1B,roughness:.5,metalness:.3});
  const HF=D+4.0,HX=(NS0+MS1)/2,HW=MS1-NS0;
- [NS0+.1,HX,MS1-.15].forEach(px=>om(new THREE.BoxGeometry(.12,2.45,.12),whP,px,FL+1.225,D+2.75));om(new THREE.BoxGeometry(HW,.14,.14),whP,HX,FL+2.45,D+2.75);
+ [NS0+.1].forEach(px=>om(new THREE.BoxGeometry(.12,2.45,.12),whP,px,FL+1.225,D+2.75));om(new THREE.BoxGeometry(HW,.14,.14),whP,HX,FL+2.45,D+2.75);
  om(new THREE.BoxGeometry(HW,1.5,1.6),M({map:rep(deckT,1.6,2.2),roughness:.85}),HX,FL+3.3,D+3.45);om(new THREE.BoxGeometry(HW+.1,.08,1.65),brn,HX,FL+2.55,D+3.45);
  for(let bx=NS0+.05;bx<MS1;bx+=.45)om(new THREE.BoxGeometry(.08,.14,.14),brn,bx,FL+2.47,D+2.72);
  om(new THREE.BoxGeometry(HW,2.6,.5),whP,HX,FL+1.3,HF+.25);

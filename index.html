@@ -641,17 +641,24 @@ const OPP=new THREE.Group();scene.add(OPP);
  /* eucalyptus in a white planter at the top of the steps, across from the pole */
  /* the white masonry counter round the tree: wider and longer on both sides (1.5 × 1.8), cream cap, used as a display ledge */
  box(1.5,.75,1.25,M({color:0xF4F2EE,roughness:.8}),7.6,-.225,D+3.225);box(1.56,.05,1.31,M({color:0xE9E5DC,roughness:.7}),7.6,.175,D+3.225);
- /* the whole counter top covered with necklaces and bracelets, all round the trunk */
- {let k=0;for(let bx=6.97;bx<8.3;bx+=.19)for(let bz=D+2.68;bz<D+3.82;bz+=.17){if(Math.hypot(bx-7.5,bz-(D+3.25))<.66)continue;bits(bx,bz,(k++*7)%23,.2)}}
+ /* the counter top round the tree laid full with bracelets (two layers, all colours), two T-bars of bangles at the front corners */
+ {const bc=[0xC0392B,0x1E4FA8,0x2C9FB0,0xE8A33D,0x7CC47F,0xD4537E,0xFFFFFF,0x2B2B2B,0x6FB6E8,0xC9A274,0x8E44AD,0xF5D76E];const tg=new THREE.TorusGeometry(.034,.0075,6,16),pos=[];
+  for(let bx=6.9;bx<8.32;bx+=.075)for(let bz=D+2.64;bz<D+3.83;bz+=.075){if(Math.hypot(bx-7.5,bz-(D+3.25))<.7)continue;pos.push([bx,bz,0]);if(((bx*40|0)+(bz*40|0))%2)pos.push([bx+.03,bz+.02,1])}
+  const im=new THREE.InstancedMesh(tg,M({roughness:.35,metalness:.1}),pos.length),o=new THREE.Object3D(),c=new THREE.Color();let sd=7;const r=()=>{sd=(sd*9301+49297)%233280;return sd/233280};
+  pos.forEach(([x,z,l],i)=>{o.position.set(x+(r()-.5)*.02,.207+l*.014,z+(r()-.5)*.02);o.rotation.set(PI/2+(r()-.5)*.35,0,(r()-.5)*.35);o.updateMatrix();im.setMatrixAt(i,o.matrix);im.setColorAt(i,c.setHex(bc[(r()*bc.length)|0]))});
+  im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;OPP.add(im)}
  tBar(6.98,D+2.72,PI/2,.2);tBar(8.22,D+2.72,PI/2,.2);
- /* necklace hangers round the trunk: an iron ring on three arms with hooks and hanging necklaces */
- {const ir=M({color:0x2B2B2B,metalness:.6,roughness:.4}),ring=new THREE.Mesh(new THREE.TorusGeometry(.95,.012,6,48),ir);ring.rotation.x=PI/2;ring.position.set(7.5,1.85,D+3.25);OPP.add(ring);
-  [0,2.09,4.19].forEach(a=>{const arm=new THREE.Mesh(new THREE.BoxGeometry(.5,.02,.02),ir);arm.position.set(7.5+Math.cos(a)*.7,1.85,D+3.25+Math.sin(a)*.7);arm.rotation.y=-a;OPP.add(arm)});
-  const nc=[0x1E4FA8,0xE8A33D,0xC0392B,0x2C9FB0,0xFFFFFF,0x7CC47F,0xD4537E,0x1F3B73];
-  for(let k=0;k<44;k++){const a=k/44*PI*2,x=7.5+Math.cos(a)*.95,z=D+3.25+Math.sin(a)*.95,L=.22+(k%3)*.09;
-   const pts=[];for(let s=0;s<=10;s++){const u=s/10,w=Math.sin(u*PI)*.05;pts.push(new THREE.Vector3(x+Math.cos(a+PI/2)*w,1.84-Math.sin(u*PI)*L,z+Math.sin(a+PI/2)*w))}
-   OPP.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:nc[k%nc.length]})));
-   const pd=new THREE.Mesh(new THREE.SphereGeometry(.018,8,6),M({color:nc[(k+3)%nc.length],roughness:.3}));pd.position.set(x,1.84-L,z);OPP.add(pd)}}
+ /* necklaces all round the trunk, plenty of them: three iron hanger rings (at 1.40, 1.85 and 2.30 m) full of necklaces, and more strands hung straight on the bark above */
+ {const ir=M({color:0x2B2B2B,metalness:.6,roughness:.4}),nc=[0x1E4FA8,0xE8A33D,0xC0392B,0x2C9FB0,0xFFFFFF,0x7CC47F,0xD4537E,0x1F3B73,0xC9A274,0x6FB6E8,0xF5D76E];
+  const lineMs=nc.map(c=>new THREE.LineBasicMaterial({color:c})),pdG=new THREE.SphereGeometry(.018,8,6),pdMs=nc.map(c=>M({color:c,roughness:.3})),pts=[],pc=[];
+  [[1.40,.92,64],[1.85,.98,72],[2.30,.86,60]].forEach(([y,R,n],ri)=>{const ring=new THREE.Mesh(new THREE.TorusGeometry(R,.012,6,56),ir);ring.rotation.x=PI/2;ring.position.set(7.5,y,D+3.25);OPP.add(ring);
+   [0,2.09,4.19].forEach(a=>{const arm=new THREE.Mesh(new THREE.BoxGeometry(R-.4,.02,.02),ir);arm.position.set(7.5+Math.cos(a+ri)*(R+.4)/2,y,D+3.25+Math.sin(a+ri)*(R+.4)/2);arm.rotation.y=-(a+ri);OPP.add(arm)});
+   for(let k=0;k<n;k++){const a=k/n*PI*2+ri*.05,x=7.5+Math.cos(a)*R,z=D+3.25+Math.sin(a)*R,L=.18+((k*7+ri*3)%4)*.07,ci=(k+ri*4)%nc.length;
+    const pp=[];for(let s2=0;s2<=10;s2++){const u=s2/10,w=Math.sin(u*PI)*.05;pp.push(new THREE.Vector3(x+Math.cos(a+PI/2)*w,y-.01-Math.sin(u*PI)*L,z+Math.sin(a+PI/2)*w))}
+    OPP.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pp),lineMs[ci]));const pd=new THREE.Mesh(pdG,pdMs[(ci+3)%nc.length]);pd.position.set(x,y-.01-L,z);OPP.add(pd)}});
+  for(let k=0;k<48;k++){const a=k/48*PI*2,y=2.75+(k%3)*.28,R=.44-(k%3)*.01,x=7.5+Math.cos(a)*R,z=D+3.25+Math.sin(a)*R,L=.25+(k%4)*.08,ci=k%nc.length;
+   const pp=[];for(let s2=0;s2<=8;s2++){const u=s2/8,w=Math.sin(u*PI)*.06;pp.push(new THREE.Vector3(x+Math.cos(a)*.02*Math.sin(u*PI)+Math.cos(a+PI/2)*w,y-Math.sin(u*PI)*L,z+Math.sin(a)*.02*Math.sin(u*PI)+Math.sin(a+PI/2)*w))}
+   OPP.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pp),lineMs[ci]));const pd=new THREE.Mesh(pdG,pdMs[(ci+5)%nc.length]);pd.position.set(x+Math.cos(a)*.03,y-L,z+Math.sin(a)*.03);OPP.add(pd)}}
  const barkT=ctex(256,512,(g,w,h)=>{g.fillStyle='#E4DED2';g.fillRect(0,0,w,h);let s=5;const r=()=>{s=(s*9301+49297)%233280;return s/233280};for(let i=0;i<70;i++){g.fillStyle=['#C9C1B2','#B7AE9E','#F2EEE6','#A49A88','#D8D0C0'][i%5];g.beginPath();g.ellipse(r()*w,r()*h,8+r()*30,14+r()*60,r()*3,0,7);g.fill()}for(let i=0;i<40;i++){g.fillStyle='#5E554A';g.beginPath();g.arc(r()*w,r()*h,1.5+r()*2,0,7);g.fill()}},true);
  const bark=M({map:rep(barkT,2,3),roughness:.9});const tr=new THREE.Mesh(new THREE.CylinderGeometry(.4,.56,6.6,20),bark);tr.position.set(7.5,3.45,D+3.25);tr.rotation.z=.05;OPP.add(tr);
  const fl=new THREE.Mesh(new THREE.CylinderGeometry(.56,.66,.35,20),bark);fl.position.set(7.5,.33,D+3.25);OPP.add(fl);
@@ -686,12 +693,12 @@ const OPP=new THREE.Group();scene.add(OPP);
   om(new THREE.BoxGeometry(1.3,1.0,.7),M({map:rep(lat,3,2),transparent:true,alphaTest:.3,side:THREE.DoubleSide}),NS0-1.7,FL+3.3,D+1.75);
   const tops=[];for(let k=0;k<8;k++){const px=NS0-.15-k*.45,gy=Math.max(FL+1.2,stY(NS0-px))+.85;tops.push([px,gy]);om(new THREE.BoxGeometry(.025,gy-FL-1.2,.025),blk,px,(gy+FL+1.2)/2,D+1.52)}
   for(let k=0;k<7;k++){const[x1,y1]=tops[k],[x2,y2]=tops[k+1],r=om(new THREE.BoxGeometry(Math.hypot(x2-x1,y2-y1),.04,.04),blk,(x1+x2)/2,(y1+y2)/2,D+1.52);r.rotation.z=Math.atan2(y2-y1,x2-x1)}}
- /* across from our stall, from the tall part to the tree: covered walkway — dark slatted wooden roof on two black posts, white wall behind (its stall is built after our own stall) */
+ /* across from our stall, from the tall part to the tree: covered walkway — dark slatted wooden roof on two dark wooden posts, white wall behind (its stall is built after our own stall) */
  om(new THREE.BoxGeometry(5.9,3.3,1.0),M({color:0xF4F2EE,roughness:.9}),3.95,1.65,D+4.1);
  {const rfT=ctex(256,64,(g,w,h)=>{g.fillStyle='#2E241C';g.fillRect(0,0,w,h);g.fillStyle='#4A3A2D';for(let y=0;y<h;y+=8)g.fillRect(0,y,w,4)},true);
   const rf=om(new THREE.PlaneGeometry(5.95,.95),M({map:rep(rfT,5,1),side:THREE.DoubleSide,roughness:.8}),3.95,2.58,D+3.12);rf.rotation.x=-PI/2;
-  om(new THREE.BoxGeometry(5.95,.06,1.0),M({color:0x3B2A1E,roughness:.8}),3.95,2.65,D+3.12);om(new THREE.BoxGeometry(5.95,.12,.1),blk,3.95,2.52,D+2.7);
-  [1.1,2.95].forEach(px=>om(new THREE.BoxGeometry(.1,2.52,.1),blk,px,1.26,D+2.7))}
+  om(new THREE.BoxGeometry(5.95,.06,1.0),M({color:0x3B2A1E,roughness:.8}),3.95,2.65,D+3.12);om(new THREE.BoxGeometry(5.95,.12,.1),M({color:0x4A3426,roughness:.8}),3.95,2.52,D+2.7);
+  const wdP=M({color:0x4A3426,roughness:.8});[1.1,2.95].forEach(px=>om(new THREE.BoxGeometry(.12,2.52,.12),wdP,px,1.26,D+2.7))}
 }
 G=PLG;cyl(.17,.13,.45,M({color:0xC96F4A}),-.55,.225,fz+.25);for(let k=0;k<6;k++){const s=add(new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),M({color:[0x4E7D46,0x6E9B57,0x3C6B3A][k%3]})));s.position.set(-.55+Math.cos(k)*.1,.55+(k%3)*.12,fz+.25+Math.sin(k)*.1)}
 {const bx=.35,bz=fz+.75,blk=M({color:0x22314F,roughness:.5});cyl(.3,.3,.03,M({color:0xEDE6D9,roughness:.4}),bx,.74,bz,28);cyl(.03,.03,.72,blk,bx,.37,bz,10);cyl(.2,.2,.02,blk,bx,.01,bz,20);

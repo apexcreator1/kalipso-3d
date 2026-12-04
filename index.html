@@ -688,7 +688,7 @@ const OPP=new THREE.Group();scene.add(OPP);
  {const rfT=ctex(256,64,(g,w,h)=>{g.fillStyle='#2E241C';g.fillRect(0,0,w,h);g.fillStyle='#4A3A2D';for(let y=0;y<h;y+=8)g.fillRect(0,y,w,4)},true);
   const rf=om(new THREE.PlaneGeometry(5.95,.95),M({map:rep(rfT,5,1),side:THREE.DoubleSide,roughness:.8}),3.95,2.58,D+3.12);rf.rotation.x=-PI/2;
   om(new THREE.BoxGeometry(5.95,.06,1.0),M({color:0x3B2A1E,roughness:.8}),3.95,2.65,D+3.12);om(new THREE.BoxGeometry(5.95,.12,.1),blk,3.95,2.52,D+2.7);
-  [1.1,2.95,4.8].forEach(px=>om(new THREE.BoxGeometry(.1,2.52,.1),blk,px,1.26,D+2.7))}
+  [1.1,2.95].forEach(px=>om(new THREE.BoxGeometry(.1,2.52,.1),blk,px,1.26,D+2.7))}
 }
 G=PLG;cyl(.17,.13,.45,M({color:0xC96F4A}),-.55,.225,fz+.25);for(let k=0;k<6;k++){const s=add(new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),M({color:[0x4E7D46,0x6E9B57,0x3C6B3A][k%3]})));s.position.set(-.55+Math.cos(k)*.1,.55+(k%3)*.12,fz+.25+Math.sin(k)*.1)}
 {const bx=.35,bz=fz+.75,blk=M({color:0x22314F,roughness:.5});cyl(.3,.3,.03,M({color:0xEDE6D9,roughness:.4}),bx,.74,bz,28);cyl(.03,.03,.72,blk,bx,.37,bz,10);cyl(.2,.2,.02,blk,bx,.01,bz,20);
@@ -812,7 +812,7 @@ new ResizeObserver(resize).observe(stage);new ResizeObserver(resize).observe(doc
 go((location.hash||'').slice(1)||'kapi',true);
 const reduceMo=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* free walk: eye height 1.6 m; drag to look; WASD / arrows or the on-screen stick to move; simple collision with walls and furniture; out through the door only when the shutter is up */
-const solids=[[6.62,6.94,D+.58,D+.9],[-6.6,-2.2,D,D+.32],[1.05,1.15,D+2.63,D+2.77],[2.9,3.0,D+2.63,D+2.77],[4.75,4.85,D+2.63,D+2.77],[6.85,8.35,D+2.6,D+3.85],[0,.4,.45,3.04],[0,W,0,.45],[W-.45,W,.45,3.8],[1.385,1.955,1.47,2.63],[1.5,1.84,1.35,2.75],[1.55,2.0,2.77,3.22],[.4,1.02,3.0,3.92],[0,.5,4.35,D],[.6,2.0,4.42,D],[W-.2,W,3.79,4.78],[W-.45,W,3.79,4.05],
+const solids=[[6.62,6.94,D+.58,D+.9],[-6.6,-2.2,D,D+.32],[1.05,1.15,D+2.63,D+2.77],[2.9,3.0,D+2.63,D+2.77],[6.85,8.35,D+2.6,D+3.85],[0,.4,.45,3.04],[0,W,0,.45],[W-.45,W,.45,3.8],[1.385,1.955,1.47,2.63],[1.5,1.84,1.35,2.75],[1.55,2.0,2.77,3.22],[.4,1.02,3.0,3.92],[0,.5,4.35,D],[.6,2.0,4.42,D],[W-.2,W,3.79,4.78],[W-.45,W,3.79,4.05],
  [KCX-.32,KCX+.32,D,D+.62],[-.4,1.1,D+.5,D+1.0],[.4,1.45,D,D+.3],[W+.2,W+3.1,D,D+.55],[-.95,-.55,D+.05,D+.45]];
 const WR=.15;let yaw=0,pitch=0,jx=0,jy=0,lastT=0;const keys={};
 function gY(x,z){if(z<D+.05)return 0;

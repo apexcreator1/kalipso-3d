@@ -178,14 +178,16 @@ function embS(g,ox,oy,s,col,ok,bg){g.save();g.translate(ox,oy);g.scale(s,s);cons
 function kword(g,x,y,fs,col,ok,bg,measure){g.save();g.font=`500 ${fs}px Jost, Inter, sans-serif`;g.textBaseline='alphabetic';g.textAlign='left';const sp=fs*.06,L='KALIPSO';let w=0;const ws=[...L].map(c=>g.measureText(c).width);w=ws.reduce((a,b)=>a+b,0)+sp*(L.length-1);
  if(!measure){let px=x;[...L].forEach((c,i)=>{g.fillStyle=col;g.fillText(c,px,y);if(i===3){const d=fs*.135,dx=px+ws[i]/2,dy=y-fs*.7-d*1.45;ci(g,dx,dy,d,col);ci(g,dx,dy,d*.68,bg||'#FFFFFF');ci(g,dx,dy,d*.45,ok);ci(g,dx,dy,d*.2,col)}px+=ws[i]+sp})}
  g.restore();return w}
-function ktext(g,t,x,y,fs,col,align){g.save();g.font=`500 ${fs}px Jost, Inter, sans-serif`;g.textBaseline='alphabetic';g.textAlign=align||'left';try{g.letterSpacing=(fs*.16)+'px'}catch(e){}g.fillStyle=col;g.fillText(t,x,y);g.restore()}
+function ktext(g,t,x,y,fs,col,align,measure){g.save();g.font=`500 ${fs}px Jost, Inter, sans-serif`;g.textBaseline='alphabetic';g.textAlign=align||'left';try{g.letterSpacing=(fs*.16)+'px'}catch(e){}const w=g.measureText(t).width;if(!measure){g.fillStyle=col;g.fillText(t,x,y)}g.restore();return w}
+/* alt satır tek satırda: SILVER · JEWELLERY – KALKAN (KALKAN okra) */
+function ksub(g,x,y,fs,col,ok,center){const a='SILVER · JEWELLERY – ',w1=ktext(g,a,0,0,fs,col,'left',true),w2=ktext(g,'KALKAN',0,0,fs,ok,'left',true),x0=center?x-(w1+w2)/2:x;ktext(g,a,x0,y,fs,col);ktext(g,'KALKAN',x0+w1,y,fs,ok);return w1+w2}
 /* yazı tipi yüklenince logolu dokuları yeniden çiz */
 const LOGO_TEX=[];function ltex(w,h,draw){const t=ctex(w,h,draw);LOGO_TEX.push([t,draw]);return t}
 if(document.fonts&&document.fonts.load)document.fonts.load('500 60px Jost').then(()=>LOGO_TEX.forEach(([t,draw])=>{const c=t.image,g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);draw(g,c.width,c.height);t.needsUpdate=true})).catch(()=>{});
 /* yatay logo: amblem solda, KALİPSO + SILVER · JEWELLERY + KALKAN sağda, bloğun tamamı ortalı */
 function hLogo(g,w,h,col,ok,bg,embH,fs,brass){const s=embH/240,ew=200*s,gap=fs*.32;const tw=kword(g,0,0,fs,col,ok,bg,true);const tot=ew+gap+tw,x0=(w-tot)/2,ey=(h-embH)/2;
- if(brass){g.save();g.shadowColor='rgba(40,24,10,.75)';g.shadowOffsetY=Math.max(2,fs*.025);g.shadowBlur=0}
- emb(g,x0,ey,s,col,ok,bg);const tx=x0+ew+gap,base=ey+embH*.62;kword(g,tx,base,fs,col,ok,bg);ktext(g,'SILVER · JEWELLERY',tx+fs*.02,base+fs*.36,fs*.2,col);ktext(g,'KALKAN',tx+fs*.02,base+fs*.66,fs*.18,ok);
+ if(brass){g.save();g.shadowColor='rgba(60,36,14,.55)';g.shadowOffsetY=Math.max(2,fs*.025);g.shadowBlur=0}
+ emb(g,x0,ey,s,col,ok,bg);const tx=x0+ew+gap,base=ey+embH*.7;kword(g,tx,base,fs,col,ok,bg);ksub(g,tx+fs*.02,base+fs*.4,fs*.19,col,ok);
  if(brass)g.restore()}
 const ILL={};
 function I(n,f){if(!ILL[n])ILL[n]=f();return M({map:ILL[n],roughness:.8})}
@@ -579,21 +581,23 @@ const wfm=M({color:0x6E8597});box(WW+2*WF,WF,.06,wfm,WCX,WTOP+WF/2,fz+.03);box(W
 const SBX0=DOOR0-DF-.05,SBX1=DOOR1+DF+.05,KBX=(SBX0+SBX1)/2,KBW=SBX1-SBX0,KB0=DTOP,KB1=2.36,KBD=.3;
 const alu=M({color:0xECEBE6,metalness:.35,roughness:.45});
 [DOOR0-.035,DOOR1+.035].forEach(x=>box(.07,DTOP,.1,alu,x,DTOP/2,fz+.05));
-const kslat=ctex(256,256,(g)=>{g.fillStyle='#5B3C24';g.fillRect(0,0,256,256);for(let y=0;y<256;y+=32){g.fillStyle='#2B1C10';g.fillRect(0,y,256,5);g.fillStyle='rgba(255,230,190,.10)';g.fillRect(0,y+5,256,3);for(let x=0;x<256;x+=3){g.fillStyle=`rgba(80,50,25,${(((x*7+y)%11)/110).toFixed(3)})`;g.fillRect(x,y+8,2,22)}}},true);
+const kslat=ctex(256,256,(g)=>{g.fillStyle='#CFAA7A';g.fillRect(0,0,256,256);for(let y=0;y<256;y+=32){g.fillStyle='#9C7447';g.fillRect(0,y,256,5);g.fillStyle='rgba(255,230,190,.10)';g.fillRect(0,y+5,256,3);for(let x=0;x<256;x+=3){g.fillStyle=`rgba(80,50,25,${(((x*7+y)%11)/110).toFixed(3)})`;g.fillRect(x,y+8,2,22)}}},true);
 const kbM=M({map:rep(kslat,KBW*1.2,(KB1-KB0)*2.6)});
 box(KBW,KB1-KB0,KBD,kbM,KBX,(KB0+KB1)/2,fz+KBD/2);
 box(KBW+.03,.025,KBD+.03,M({color:0x3E2A18}),KBX,KB1+.012,fz+KBD/2);
 /* 1a: koyu ahşap çıta üstünde pirinç kabartma logo (yatay), arkadan gizli LED */
-const letT=ltex(1280,320,(g,w,h)=>{g.clearRect(0,0,w,h);const gr=g.createRadialGradient(w/2,h/2,10,w/2,h/2,w*.5);gr.addColorStop(0,'rgba(255,214,150,.38)');gr.addColorStop(1,'rgba(255,214,150,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);hLogo(g,w,h,KBR,KBR,null,270,150,true)});
+const letT=ltex(1280,320,(g,w,h)=>{g.clearRect(0,0,w,h);const gr=g.createRadialGradient(w/2,h/2,10,w/2,h/2,w*.5);gr.addColorStop(0,'rgba(255,214,150,.38)');gr.addColorStop(1,'rgba(255,214,150,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);hLogo(g,w,h,'#9A7128','#9A7128',null,270,150,true)});
 plane(1.2,.3,B({map:letT,transparent:true}),KBX,(KB0+KB1)/2+.005,fz+KBD+.004);
-/* bayrak tabela: Ø50 yuvarlak, çift taraflı, kolonda duvara dik; kobalt zemin, sade amblem, KALİPSO */
-{const fT=ltex(512,512,(g,w,h)=>{ci(g,256,256,256,'#F5EFE6');ci(g,256,256,238,KC);g.strokeStyle='#F5EFE6';g.lineWidth=5;g.beginPath();g.arc(256,256,222,0,7);g.stroke();embS(g,256-78,70,1.56,'#FFFFFF',KO,KC);
-  g.save();g.font='500 64px Jost, Inter, sans-serif';const tw=kword(g,0,0,64,'#FFFFFF',KO,KC,true);g.restore();kword(g,256-tw/2,342,64,'#FFFFFF',KO,KC);ktext(g,'SILVER · JEWELLERY',256,386,17,'#F5EFE6','center');ktext(g,'KALKAN',256,420,17,KO,'center')});
- const fx=WIN1+WF+.12,fy=2.08,fzc=fz+.38,fM=M({map:fT,roughness:.5});
- const d1=disc(.25,fM,fx+.021,fy,fzc,PI/2);const d2=disc(.25,fM,fx-.021,fy,fzc,-PI/2);
- const rim=cyl(.252,.252,.04,M({color:0xE0BC72,metalness:.6,roughness:.35}),fx,fy,fzc,40,true);rim.rotation.z=PI/2;
- const arm=M({color:0x1B1B1B,metalness:.4,roughness:.4});box(.03,.03,.62,arm,fx,2.37,fz+.31);box(.06,.14,.02,arm,fx,2.37,fz+.01);[fzc-.15,fzc+.15].forEach(z=>box(.008,.06,.008,arm,fx,2.33,z))}
-const shT=ctex(128,256,(g)=>{g.fillStyle='#F1F0EC';g.fillRect(0,0,128,256);for(let y=0;y<256;y+=16){g.fillStyle='#C9C8C2';g.fillRect(0,y,128,2);g.fillStyle='rgba(255,255,255,.7)';g.fillRect(0,y+3,128,2)}},true);
+const XR1_=W+3.3;
+/* bayrak tabelalar: Ø50 yuvarlak, içten ışıklı kutu (çift taraflı), duvara dik; biri tentelerin başında (sol uç), biri sonunda (yola bakan uç) */
+{const fT=ltex(512,512,(g,w,h)=>{ci(g,256,256,256,'#F5EFE6');ci(g,256,256,238,KC);g.strokeStyle='#F5EFE6';g.lineWidth=5;g.beginPath();g.arc(256,256,222,0,7);g.stroke();embS(g,256-78,62,1.56,'#FFFFFF',KO,KC);
+  const tw=kword(g,0,0,64,'#FFFFFF',KO,KC,true);kword(g,256-tw/2,340,64,'#FFFFFF',KO,KC);ksub(g,256,388,15,'#F5EFE6',KO,true)});
+ const fM=M({map:fT,emissive:0xFFFFFF,emissiveMap:fT,emissiveIntensity:.55,roughness:.4}),rimM=M({color:0xE0BC72,metalness:.6,roughness:.35}),arm=M({color:0x1B1B1B,metalness:.4,roughness:.4});
+ function flagSign(fx,fy,out){const fzc=fz+.1+out;disc(.25,fM,fx+.05,fy,fzc,PI/2);disc(.25,fM,fx-.05,fy,fzc,-PI/2);
+  const rim=cyl(.255,.255,.1,rimM,fx,fy,fzc,40,true);rim.rotation.z=PI/2;
+  box(.03,.03,out+.38,arm,fx,fy+.31,fz+(out+.38)/2);box(.06,.14,.02,arm,fx,fy+.31,fz+.01);[fzc-.15,fzc+.15].forEach(z=>box(.008,.06,.008,arm,fx,fy+.27,z));
+  const L=new THREE.PointLight(0xFFF1D6,.35,1.6,2);L.position.set(fx,fy,fzc);G.add(L)}
+ flagSign(-.36,2.3,.28);flagSign(XR1_+.08,2.3,.28)}const shT=ctex(128,256,(g)=>{g.fillStyle='#F1F0EC';g.fillRect(0,0,128,256);for(let y=0;y<256;y+=16){g.fillStyle='#C9C8C2';g.fillRect(0,y,128,2);g.fillStyle='rgba(255,255,255,.7)';g.fillRect(0,y+3,128,2)}},true);
 const shTex=rep(shT,1,DTOP/.077/16);
 const shutter=plane(DOOR1-DOOR0+.04,DTOP,M({map:shTex,metalness:.2,roughness:.5,side:THREE.DoubleSide}),(DOOR0+DOOR1)/2,DTOP/2,fz+.045);
 const shBar=box(DOOR1-DOOR0+.04,.04,.06,alu,(DOOR0+DOOR1)/2,DTOP-.02,fz+.05);
@@ -665,7 +669,7 @@ const OPP=new THREE.Group();scene.add(OPP);
   [[-1.4,3.0,.6,.6],[-3.1,FL+1.6,.6,.6],[-5.2,FL+2.2,.6,.9],[-7.6,4.6,.5,.7],[-10.2,5.6,.7,1.0]].forEach(([wx,wy,ww,hh])=>{box(ww+.16,hh+.16,.06,wh,wx,wy,D+.03);plane(ww,hh,dkw,wx,wy,D+.065)});
   box(.35,.5,.1,M({color:0xE8E6E0}),-8.8,4.8,D+.05);}
  /* the pole with its blue foot */
- cyl(.11,.11,3.1,M({color:0xF2F0EA}),6.78,1.55,D+.74,16);cyl(.116,.116,1.0,tileC(BLUE),6.78,.5,D+.74,16);
+ /* direk kaldırılacak (elektrik idaresine başvuru): modelden çıkarıldı */
  /* 4 steps down past the pole to the lower deck (−60 cm); risers blue, red, white, blue like today, as glazed tiles */
  /* entrance steps from the road: plain mosaic in the colours of the shop-front rug, no nazars — treads 10 × 10 with a navy nosing row, risers 5 cm blue mosaic */
  const dw=2.0,dz=D+.6+dw/2,FLD=['#F6F3EC','#F6F3EC','#E7EEF3','#CFE3EC','#6FB6E8','#2C9FB0','#1E4FA8'],BL=['#1E4FA8','#1B4B9C','#2C9FB0','#6FB6E8','#1E4FA8'];
@@ -676,8 +680,8 @@ const OPP=new THREE.Group();scene.add(OPP);
  const trM=M({map:treadT,roughness:.6}),riM=M({map:riserT,roughness:.5});
  [6.85,7.15,7.45,7.75].forEach((xr,i)=>{plane(dw,.15,riM,xr+.004,-.075-.15*i,dz,PI/2);if(i<3){const yt=-.15*(i+1);box(.3,yt+.6,dw,[conc,conc,trM,conc,conc,conc],xr+.15,(yt-.6)/2,dz)}});
  box(.25,.59,dw,conc,6.725,-.305,dz);
- /* the building juts out 60 cm past the stall: its side wall runs along the steps */
- box(1.75,4.1,.6,M({color:0xFBF8F2,roughness:.9}),7.525,1.45,D+.3);
+ /* next building: its wall is flush with ours (no protrusion in front of our stall) */
+ box(1.75,4.1,.04,M({color:0xFBF8F2,roughness:.9}),7.525,1.45,D+.02);
  /* past the tree (lower end) belongs to another shop: not drawn, the model is cut at x 8.4 */
  const deckT=ctex(256,256,(g,w,h)=>{g.fillStyle='#8A5A3A';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=32){g.fillStyle='#5E3B24';g.fillRect(0,y,w,3);g.fillStyle='rgba(255,220,180,.06)';g.fillRect(0,y+6,w,6)}},true);
  plane(1.55,6,M({map:rep(deckT,1.55/1.2,6/1.2),roughness:.8}),7.625,-.6,D+3,0,-PI/2);
@@ -858,11 +862,11 @@ const views=[
  {id:'ada',name:'Orta ada',p:[2.7,1.8,3.0],t:[1.67,1.2,1.5],cap:['Orta ada','Oval ada 140 × 57 × 90 cm (dip tarafı 90 cm geçiş, yanlarda ~95 cm, kasanın önü açık): bej-gri oluklu gövde (oluklu kapaklar, altı dolap), beyaz bant, bej tepsi üstü, altında sıcak LED; tavandan iki pirinç kolyelik halkası Ø50, 185 cm’de; döner küpe standı kapıya bakan uçta. Adanın kapı ucunda 45 × 45 kare, etrafı kapalı meşe tabure, üstünde lacivert minder; kasa ile tabure arası ~53 cm geçiş, sağında 90 cm.']},
  {id:'on',name:'Ön duvar',p:[1.5,1.45,1.8],t:[1.6,1.3,D],cap:['Ön duvar (içeriden)','Köşede 50 cm dolap (altta kapaklı mini buzdolabı, üst yarısı açık raflı: kahve makinesi, KALİPSO kupalar, hediye paketleri); pencere 70 + kasa, kolon 65, kapı yerine elektrikli kepenk (95 + kasa), girişin üstünde klimanın altında 100 cm hava perdesi; kapının sağında sağ tezgâh girişe kadar uzanıyor (20 cm’den kavisle 45 cm’ye); pencere önünden kolona kadar tek parça 140 cm alçak dolap (70 cm, altı kapalı, 4 kapak; üstte krem büst, kumda takılar, kadife tepsi); üstte süs rafı.']},
  {id:'giris',name:'Giriş',p:[2.2,1.55,2.75],t:[2.6,1.75,D],cap:['Giriş (içeriden)','Kepenkli giriş; üstte çalışan hava perdesi (sağ altta kırmızı ışık), onun üstünde klima soğutmada 20 °C’ye sabit; ekran ve ışık sağda, kanat sallanıyor. Sağda sağ tezgâh kapıya kadar uzanıyor: girişte 20 cm, kavisle 45 cm’ye genişleyip ana tezgâha bağlanıyor; üstünde küpe duvarı, sağ duvardaki pano bandının kolona kadar uzanan son bölmesi. Girişte sağ duvarda, pano bandının bittiği yerde ince uzun ayna (meşe çerçeveli, LED’li, ~30 × 134 cm).']},
- {id:'disari',name:'Dışarıdan',p:[2.6,1.7,9.4],t:[2.4,1.2,D],cap:['Sokaktan','Ara sokağın tamamı büyük 50 × 50 dış mekân porselen karo (2 cm, mat, kaymaz R11, sıcak traverten görünüm); sokak boyunca iki yanda yere betonla gömülü cam nazarlar, kapıda büyük bir tane. Önünde sokak boyunca ızgaralı su kanalı. Dıştaki dolaplar (dış tezgâh, kolon önü) yerden 15 cm, 316 paslanmaz ağır hizmet ayarlı ayaklarda; önlerinde yerden 2 cm yukarıda duran çıkarılabilir alüminyum baza, su altından akar. Vitrinin solunda duvar boyunca tek parça L şeklinde özel yapım ahşap koltuk (arkası sarı ilk basamağa dayalı, arka ayakları basamağın üstünde ve kısa; vitrinin önüne kadar uzanıyor; oturanlar aşağıya, dış tezgâhlara bakıyor) ve önünde alçak kahve masası; dükkânın ve dış tezgâhın üstünde birer tente, duvarla birleştikleri yerde yağmur pervazı; ahşap kapı yerine elektrikli kepenk; motor kutusu koyu ahşap çıtayla kaplı, üstünde pirinç kabartma Kalipso logosu, arkadan gizli LED (tabela 1a); pencere ile kapı arasındaki kolonda duvara dik, Ø50 çift taraflı kobalt bayrak tabela; tenteler kobalt; vitrin, dış vitrin, sehpa, karo eşik; sağda dış tezgâh.']},
+ {id:'disari',name:'Dışarıdan',p:[2.6,1.7,9.4],t:[2.4,1.2,D],cap:['Sokaktan','Ara sokağın tamamı büyük 50 × 50 dış mekân porselen karo (2 cm, mat, kaymaz R11, sıcak traverten görünüm); sokak boyunca iki yanda yere betonla gömülü cam nazarlar, kapıda büyük bir tane. Önünde sokak boyunca ızgaralı su kanalı. Dıştaki dolaplar (dış tezgâh, kolon önü) yerden 15 cm, 316 paslanmaz ağır hizmet ayarlı ayaklarda; önlerinde yerden 2 cm yukarıda duran çıkarılabilir alüminyum baza, su altından akar. Vitrinin solunda duvar boyunca tek parça L şeklinde özel yapım ahşap koltuk (arkası sarı ilk basamağa dayalı, arka ayakları basamağın üstünde ve kısa; vitrinin önüne kadar uzanıyor; oturanlar aşağıya, dış tezgâhlara bakıyor) ve önünde alçak kahve masası; dükkânın ve dış tezgâhın üstünde birer tente, duvarla birleştikleri yerde yağmur pervazı; ahşap kapı yerine elektrikli kepenk; motor kutusu açık meşe çıtayla kaplı, üstünde pirinç kabartma Kalipso logosu (KALİPSO, altında tek satır SILVER · JEWELLERY – KALKAN), arkadan gizli LED (tabela 1a); tentelerin iki ucunda (solda merdiven tarafı, sağda yola bakan uç) duvara dik, Ø50 içten ışıklı çift taraflı kobalt bayrak tabela; tenteler kobalt; vitrin, dış vitrin, sehpa, karo eşik; sağda dış tezgâh.']},
  {id:'sokak',name:'Ara sokak',p:[6.5,1.75,D+1.45],t:[-6,1.4,D+1.5],cap:['Ara sokak','Kapının önünde 350 cm (ölçüldü). Zemin baştan sona 50 × 50 traverten görünümlü porselen, iki yanda ~75 cm arayla yere gömülü nazarlar. Dükkânın önü 15 cm yüksek (kırmızı karo rıht, mavi orta basamak). Hemen sonra bizim renkli orta merdiven: 4 basamak (alttan sarı, mavi, kırmızı, mavi) üst düzlüğe çıkar. Karşı evin siyah demir merdiveni düzlükten, duvar dibinden dükkâna doğru çıkıp çift pencereli ahşap üst katın ucundan doğrudan içeri giriyor; altında alçak tezgâh. Düzlük ~4,5 m, sonunda dar renkli merdiven (11 basamak) yukarıdaki sokağa; en üstte kırmızı balkonlu, begonvilli beyaz ev. Karşı taraf merdiven altından ağaca kadar bizim dış tezgâh gibi tezgâh, panolar, LED ve spotlar. Sağ uçta okaliptüs ve 200 cm giriş basamakları. Ölçüler tahmini.']},
  {id:'eskiev',name:'Orta merdiven',p:[1.6,1.6,D+.7],t:[-6,1.5,D+1.6],cap:['Orta merdiven ve karşı ev','Dükkân önünden bakış: bizim renkli orta merdiven, 4 basamak (alttan sarı, mavi, kırmızı, mavi), üst düzlüğe çıkıyor. Hemen solunda karşı evin iki katlı beyaz kısmı: siyah demir merdiven düzlükten başlayıp duvar dibinden, içeriden dükkâna doğru çıkıyor ve çift pencereli ahşap üst katın ucundan doğrudan içeri giriyor. Altına alçak tezgâh, oradan ağaca kadar tezgâh ve panolar. Düzlüğün sonunda dar renkli merdiven ve en üstte kırmızı balkonlu beyaz ev.']},
  {id:'ust',name:'Üst düzlük',p:[-5.9,2.4,D+.7],t:[1,1.5,D+2.2],cap:['Üst düzlük','Orta merdivenin üstündeki ~4,5 m düzlük (sokaktan ~80 cm yüksek): bizim duvar boyunca alçak beyaz set; karşıda eski ev — beyaz direkler üstünde ahşap çıkma kat, iki kahverengi kapı, kepenkli demirli pencere. Siyah demir merdiven buradan, orta merdivenin bittiği hizadan başlayıp dükkâna doğru çıkıyor. Arkada dar renkli merdiven (11 basamak) yukarıdaki sokağa; yanında taş duvar, demir korkuluk, beyaz kirişli ahşap ev.']},
- {id:'yol',name:'Yoldan giriş',p:[10.6,1.05,D+1.9],t:[5.5,.7,D+1.2],cap:['Yoldan giriş','Alt seviyedeki yoldan (ahşap deck) sokağa giriş: kalın gövdeli okaliptüs 130 × 130 beyaz saksısında solda, hemen sağında 200 cm genişliğinde 4 basamak yukarı, dükkân önündeki halının renklerinde düz mozaik (nazarsız): basamak üstleri lacivert burunlu, rıhtlar mavi mozaik. Basamakların sağında binanın 60 cm çıkıntısı ve köşesinde ağaca ve yola doğru duran direk. Basamakların başından sokak, dükkânın önüne uzanıyor (ölçüler fotoğraflardan tahmini).']},
+ {id:'yol',name:'Yoldan giriş',p:[10.6,1.05,D+1.9],t:[5.5,.7,D+1.2],cap:['Yoldan giriş','Alt seviyedeki yoldan (ahşap deck) sokağa giriş: kalın gövdeli okaliptüs 130 × 130 beyaz saksısında solda, hemen sağında 200 cm genişliğinde 4 basamak yukarı, dükkân önündeki halının renklerinde düz mozaik (nazarsız): basamak üstleri lacivert burunlu, rıhtlar mavi mozaik. Basamakların sağında komşu binanın duvarı bizim duvarla aynı hizada (çıkıntı yok); direk kaldırılacak, modelde yok. Tentenin yola bakan ucunda içten ışıklı yuvarlak bayrak tabela. Basamakların başından sokak, dükkânın önüne uzanıyor (ölçüler fotoğraflardan tahmini).']},
  {id:'dissag',name:'Dış tezgâh',p:[5.0,1.6,7.9],t:[5.0,1.35,D],cap:['Kapının sağındaki dış duvar','90 cm tezgâh, kapının hemen yanından başlıyor (320 cm), kapaklarında magnetler; kapı ile ilk pano arasında dikey ince uzun ayna (30 × 106 cm, beyaz çerçeve); üstünde lacivert keçeye yatık bileklik, kolye ve küpeler, beyaz T askı ve kadife bileklik rulosu; panolara 2 spot; duvarda üç pano (ortada dalgalı tepelik, yanlarda ince çerçeve); tentenin altında hasır lambalar.']},
  {id:'kus',name:'Kuşbakışı',p:[2.6,8.5,6.4],t:[2.4,0,2.6],cap:['Kuşbakışı','Tüm yerleşim yukarıdan; sürükleyerek çevir.']},
 ];

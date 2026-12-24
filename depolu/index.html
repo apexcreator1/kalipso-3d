@@ -505,12 +505,39 @@ const DE=PB-.01,DL=W-SW_;box(DL,.025,DE,plM2,SW_+DL/2,DK-.0125,DE/2);
 box(DL,.135,.05,stl,SW_+DL/2,DU+.0675,.03);/* front beam runs wall to wall, so no post stands in the way of the stair foot */box(W,.135,.05,stl,W/2,DU+.0675,DE-.025);[SW_+.025,W-.025].forEach(x=>box(.05,.135,DE-.1,stl,x,DU+.0675,DE/2));
 for(let k=1;k<7;k++)box(.045,.12,DE-.1,M({color:0xB98A55,roughness:.8}),SW_+k*DL/7,DU+.075,DE/2);
 [[SW_+.025,.03],[W-.025,.03],[.025,DE-.025],[W-.025,DE-.025]].forEach(([x,z])=>{box(.05,DU,.05,stl,x,DU/2,z);box(.09,.008,.05,stl,x+(x<1?.02:-.02),.004,z)});
-/* railing on the stair side, 95 cm, with a self-closing bar at the step-off and a toe board */
-const RG_=.62;{const rx=SW_+.025,rw=M({color:0xB98A55,roughness:.6}),yel=M({color:0xE8B33D,roughness:.5});[RG_,DE-.03].forEach(z=>box(.045,.95,.045,rw,rx,DK+.475,z));[.93,.48].forEach(y=>box(.04,.05,DE-RG_,rw,rx,DK+y,(RG_+DE)/2-.01));box(.02,.1,DE-RG_,rw,rx,DK+.05,(RG_+DE)/2-.01);box(.045,.95,.045,rw,rx,DK+.475,.025);var BARG=new THREE.Group();BARG.position.set(rx,0,.03);scene.add(BARG);const g0=G;G=BARG;[.88,.48].forEach(y=>box(.03,.03,RG_-.06,yel,0,DK+y,RG_/2-.03));G=g0}
+/* railing on the stair side, 95 cm, with a toe board; the step-off itself is open */
+const RG_=.62;{const rx=SW_+.025,rw=M({color:0xB98A55,roughness:.6});[RG_,DE-.03].forEach(z=>box(.045,.95,.045,rw,rx,DK+.475,z));[.93,.48].forEach(y=>box(.04,.05,DE-RG_,rw,rx,DK+y,(RG_+DE)/2-.01));box(.02,.1,DE-RG_,rw,rx,DK+.05,(RG_+DE)/2-.01);}
 gather(nDk,'ustkat');
-/* cartons upstairs: two deep rows along the back wall, a crawl strip of ~50 cm stays free along the partition */
-/* the landing at the stair (x 0.67-1.35) is kept free: one carton stands at the far end of the crawl strip, one on the second stack */
-const nCu=cnt(),CU=[[3.06,0,.89,.56,.42,.5,0],[1.62,0,.33,.54,.36,.52,1],[2.2,0,.33,.52,.46,.5,0],[2.8,0,.33,.56,.4,.52,1],[3.2,0,.3,.22,.5,.44,0],[1.6,.66,.32,.46,.34,.44,1],[1.6,.36,.32,.42,.3,.42,0],[2.18,.46,.32,.44,.32,.42,1],[2.8,.4,.32,.48,.36,.44,0],[2.2,.78,.31,.34,.2,.34,0],[2.8,.76,.31,.36,.26,.34,1]];CU.forEach(([x,y,z,w,h,d,k])=>ctn(x,DK+y,z,w,h,d,k));gather(nCu,'ustkutular');
+/* ---------- resting bed upstairs: base + mattress 90 × 190 along the back wall, head at the far side wall; the landing at the stair stays free ---------- */
+/* BED: x, y, z of the centre, w, h, d; also the obstacle for "Gezin". Mattress top 33 cm above the deck. No drawer or lid: the strip beside the bed is only ~26 cm and the lid would hit the ceiling */
+const nBd=cnt(),BED=[[2.385,0,.46,1.90,.33,.90]];{const X0=1.435,X1=3.335,Z0=.01,Z1=.91,y0=DK,oak=M({color:0xD9BC8C,roughness:.6}),wht=M({color:0xF4F2EC,roughness:.5}),sheet=M({color:0xFBFAF6,roughness:.95});
+ /* rounded slab: top view w × d, soft vertical edges and corners */
+ const slab=(w,h,d,r,m,x,y,z)=>{const s=new THREE.Shape(),a=w/2-r,b=d/2-r,c=.03;s.moveTo(-a,-b-0);[[a,-b,a-0,-b],[a,b],[-a,b],[-a,-b]].forEach(([px,py])=>s.lineTo(px,py));const g=new THREE.ExtrudeGeometry(s,{depth:h-2*r,bevelEnabled:true,bevelThickness:r,bevelSize:r,bevelSegments:4,curveSegments:4});g.rotateX(-PI/2);const o=new THREE.Mesh(g,m);o.position.set(x,y+r,z);return add(o)};
+ const cx=(X0+X1)/2,cz=(Z0+Z1)/2;
+ /* low base: recessed dark plinth, white body, light-oak rim */
+ box(1.82,.03,.82,M({color:0x5A5046,roughness:.9}),cx,y0+.015,cz);box(1.90,.12,.90,wht,cx,y0+.09,cz);box(1.90,.02,.90,oak,cx,y0+.16,cz);
+ slab(1.89,.16,.89,.035,sheet,cx,y0+.17,cz);
+ /* quilt: one bent sheet, over the front edge and the foot */
+ const qT=ctex(1024,512,(g,w,h)=>{g.fillStyle='#1E3F86';g.fillRect(0,0,w,h);const wv=(y,a,c,l)=>{g.strokeStyle=c;g.lineWidth=l;g.beginPath();for(let x=0;x<=w;x+=8)g[x?'lineTo':'moveTo'](x,y+Math.sin(x/w*PI*8+a)*13);g.stroke()};
+   for(let i=0;i<6;i++){const y=50+i*86;wv(y,i*.9,'#2FA3B2',26);wv(y+24,i*.9,'#F2EDE0',5);wv(y-24,i*.9,'#7CC7D0',4)}
+   g.strokeStyle='rgba(255,255,255,.10)';g.lineWidth=2;for(let i=-8;i<24;i++){g.beginPath();g.moveTo(i*64,0);g.lineTo(i*64+h,h);g.moveTo(i*64+h,0);g.lineTo(i*64,h);g.stroke()}});
+ const cloth=(xa,xb,foot,m,lift,drop)=>{const nx=48,nz=40,g=new THREE.PlaneGeometry(1,1,nx,nz),p=g.attributes.position,T=y0+.33+lift,R=.035,za=Z0+.012,zb=Z1+.004+lift,F=X0-.004-lift,len=zb-za-R,Lz=len+R*PI/2+drop,Lx=xb-xa+(foot?R*PI/2+drop:0);
+   const bend=(s,l)=>s<l?[s,0]:s<l+R*PI/2?[l+R*Math.sin((s-l)/R),-R*(1-Math.cos((s-l)/R))]:[l+R,-R-(s-l-R*PI/2)];
+   for(let i=0;i<p.count;i++){const u=i%(nx+1)/nx,v=(i/(nx+1)|0)/nz,[dz,ez]=bend(v*Lz,len),[dx,ex]=foot?bend((1-u)*Lx,xb-F-R):[(1-u)*Lx,0],pf=.004*Math.sin(u*21)*Math.sin(v*13)*(ez<-R||ex<-R?0:1);p.setXYZ(i,xb-dx,T+Math.min(ez,ex)+pf,za+dz)}
+   g.computeVertexNormals();return add(new THREE.Mesh(g,m))};
+ const dbl=o=>{const m=M(o);m.side=THREE.DoubleSide;return m};
+ cloth(X0,2.60,true,dbl({map:qT,roughness:.95}),.006,.13);cloth(2.48,2.70,false,dbl({color:0xFFFFFF,roughness:.95}),.018,.15);
+ /* pillow and one small cushion */
+ const pil=(w,d,t,m,x,y,z,rz,ry=0)=>{const g=new THREE.SphereGeometry(1,28,18),p=g.attributes.position;for(let i=0;i<p.count;i++){const a=p.getX(i),b=p.getY(i),c=p.getZ(i),q=Math.pow(Math.pow(Math.abs(a),4)+Math.pow(Math.abs(c),4),.25)||1,k=Math.hypot(a,c)/q;p.setXYZ(i,a*k*w/2,Math.sign(b)*Math.pow(Math.abs(b),.8)*t/2,c*k*d/2)}g.computeVertexNormals();const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.rotation.set(0,ry,rz);return add(o)};
+ pil(.44,.68,.13,sheet,3.08,y0+.40,cz,.12);
+ pil(.13,.36,.36,M({color:0x2FA3B2,roughness:.9}),2.80,y0+.485,cz+.05,-.35);
+ {const d=disc(.085,nazarM,0,0,0,0);d.position.set(2.728,y0+.513,cz+.05);d.rotation.set(0,-PI/2,0);d.rotation.order='ZYX';d.rotation.z=-.35}
+ /* small warm reading lamp on the back wall, socket beside it, smoke detector over the landing */
+ const br=M({color:0xB98A3C,metalness:.6,roughness:.35});{const c=cyl(.035,.035,.012,br,3.0,y0+.72,.006,20);c.rotation.x=PI/2;const a=cyl(.006,.006,.09,br,3.0,y0+.72,.05,8);a.rotation.x=PI/2;cyl(.028,.05,.075,M({color:0xFFF0D2,emissive:0xFFC87A,emissiveIntensity:.75,roughness:.8}),3.0,y0+.70,.10,20);cyl(.012,.028,.012,br,3.0,y0+.743,.10,20);
+  const gl=ctex(128,128,g=>{const q=g.createRadialGradient(64,64,4,64,64,64);q.addColorStop(0,'rgba(255,205,130,.55)');q.addColorStop(1,'rgba(255,205,130,0)');g.fillStyle=q;g.fillRect(0,0,128,128)});const o=plane(.62,.62,new THREE.MeshBasicMaterial({map:gl,transparent:true,depthWrite:false}),3.0,y0+.68,.004)}
+ box(.085,.085,.01,wht,2.80,y0+.56,.005);{const s=cyl(.022,.022,.004,M({color:0xD9D7D0}),2.80,y0+.56,.0105,20);s.rotation.x=PI/2;[-.009,.009].forEach(q=>{const k=cyl(.0025,.0025,.003,M({color:0x333333}),2.80+q,y0+.56,.013,8);k.rotation.x=PI/2})}
+ var SMK=new THREE.Group();gm(SMK,new THREE.CylinderGeometry(.05,.055,.03,24),wht,0,0,0);gm(SMK,new THREE.CylinderGeometry(.006,.006,.004,8),M({color:0xD23B2F,emissive:0xD23B2F,emissiveIntensity:.6}),.03,-.016,0);SMK.position.set(1.05,H-.015,.42);add(SMK)}
+gather(nBd,'yatak');
 /* ---------- fixed ship's ladder on the left wall: 9 equal risers of 24.9 cm, 8 treads 14 cm deep, 7 cm going, ~74°; climbs towards the back wall, step off to the right ---------- */
 const STN_=8,SR=DK/9,SG=.07,SZF=.65;const nSt=cnt();{const wd=M({map:rep(plT,.5,.2),roughness:.7}),edge=M({color:0x24396B,roughness:.9}),sx0=.03,sx1=SW_-.05,cx=(sx0+sx1)/2,L0=STN_*SR+.06,run=(L0/SR)*SG,len=Math.hypot(L0,run),an=Math.atan2(run,L0);
  for(let k=0;k<STN_;k++){const y=(k+1)*SR,z=SZF-k*SG;box(sx1-sx0-.03,.03,.14,wd,cx,y-.015,z-.07);box(sx1-sx0-.03,.004,.03,edge,cx,y+.001,z-.015)}
@@ -520,7 +547,7 @@ const STN_=8,SR=DK/9,SG=.07,SZF=.65;const nSt=cnt();{const wd=M({map:rep(plT,.5,
 gather(nSt,'merdiven');
 ctn(.31,0,.2,.42,.3,.32,1);
 /* depot light: one LED batten per floor */
-box(1.6,.03,.05,M({color:0xF4F4F2}),1.9,DU-.02,.62);box(1.56,.006,.036,B({color:0xFFF3DC}),1.9,DU-.038,.62);box(1.6,.03,.05,M({color:0xF4F4F2}),1.9,H-.015,.9);box(1.56,.006,.036,B({color:0xFFF3DC}),1.9,H-.033,.9);
+box(1.6,.03,.05,M({color:0xF4F4F2}),1.9,DU-.02,.62);box(1.56,.006,.036,B({color:0xFFF3DC}),1.9,DU-.038,.62);const UPL=[box(1.6,.03,.05,M({color:0xF4F4F2}),1.9,H-.015,.9),box(1.56,.006,.036,B({color:0xFFF3DC}),1.9,H-.033,.9),SMK];
 [[1.8,1.75,.85,.55],[1.7,3.3,.95,.5]].forEach(([x,y,z,i])=>{const l=new THREE.PointLight(0xFFF1D6,i,2.6,1.4);l.position.set(x,y,z);scene.add(l)});
 
 
@@ -1270,8 +1297,8 @@ const views=[
  {id:'kapi',name:'Kapıdan',p:[2.75,1.6,4.5],t:[1.35,1.25,1.7],cap:['Kapıdan bakış','Karşıda bölmenin önüne taşınan nazar duvarı, sağında ürün panolu depo kapısı; ortada ada ve askılı kolyelikler, sağda küpe ve bileklik panoları.']},
  {id:'dip',name:'Nazar duvarı',p:[1.62,1.72,2.62],pm:[1.3,1.6,4.3],t:[1.62,1.62,1.3],fov:[88,72],cap:['Nazar duvarı ve depo kapısı','Arka duvardan 130 cm öne alınan bölmenin yüzü: 90 cm dolaplı tezgâh, nazar panosu (meşe çerçeveli, LED’li), tabaklar ve Kalipso logosu aynı görünümle; kapıya yer açmak için 335 yerine 246 cm. Sağda 71 cm depo kapısı: üstünde duvar panolarıyla aynı hizada askılı nazar panosu, altında menfez; depoya doğru açılır. Kapının üstünde üst katın havalandırma menfezi. Bölme: metal profil, alçı levha ve panoların arkasında 18 mm kontrplak, toplam ~12 cm (öneri).']},
  {id:'depoalt',name:'Depo alt kat',p:[2.4,1.5,2.06],pm:[2.3,1.5,2.1],t:[1.72,1.0,.1],fov:[80,94],hide:1,cap:['Depo alt kat','Bölme duvarı bu görünümde gizli. Arka duvar boyunca sağdan sola: köşe dolabı (altta mini buzdolabı; üstte kapsül kahve makinesi, KALİPSO kupalar, hediye paketleri), 100 cm satıcı masası (laptop, POS, 3 çekmece, altına giren sandalye), üstünde iki hediye rafı, kutular için 98 cm metal raf. En solda dik merdiven. Net yükseklik 208 cm, eşyaların önünde ~73 cm geçiş (sandalye içerideyken ~55). Yalnız 335 × 480 × 350 verilmiş ölçüdür; depo içi ölçüler öneridir.']},
- {id:'depoust',name:'Depo üst kat',p:[1.55,3.12,2.05],t:[1.62,2.72,.1],fov:[80,94],hide:1,cap:['Depo üst kat','Bölme duvarı bu görünümde gizli. Ahşap döşeme, kutular ve merdiven tarafında 95 cm korkuluk; çıkış yerinde kendiliğinden kapanan bar. Tavana kalan yükseklik 126 cm: ayakta durulmaz, yalnız depolama içindir. Bölme boyunca ~58 cm eğilerek geçme payı var. Döşeme kendi çelik dikme ve kirişlerinde durur, bölmeye yük vermez. Yük, sabitleme ve elektrik için yerinde usta / mühendis kontrolü gerekir.']},
- {id:'kesit',name:'Depo kesiti',p:[-5.9,9.1,7.9],t:[1.5,1.62,1.9],fov:[35,68],cut:1,door:1,cap:['Depo kesiti','Çizimdeki gibi yukarıdan ve soldan; sol duvar, tavan, raylı ışıklar ve cephe gizli. Arkada 130 cm derin iki katlı depo: altta masa, raf ve buzdolabı, üstte kutular. En solda sabit gemici merdiveni: 9 rıht × 24,9 cm, 8 basamak, ~74° (öneri). Önde 350 cm satış alanı.']},
+ {id:'depoust',name:'Depo üst kat',p:[1.95,3.28,2.12],t:[2.24,2.62,.3],fov:[80,94],hide:1,cap:['Depo üst kat','Bölme duvarı bu görünümde gizli. Ara sıra dinlenmek için arka duvar boyunca alçak baza ve 90 × 190 yatak; başucunda okuma lambası ve priz. Yatağın üstünde ~92 cm kalır, oturulur; döşemeden tavana 126 cm, ayakta durulmaz. Merdiven başında ~77 × 117 cm boş alan; yatağın önünde ~25 cm pay var. Merdiven tarafında 95 cm korkuluk, çıkış yeri açık: inerken dikkat. Kısa dinlenme içindir, düzenli geceleme için değil. Döşeme kendi çelik dikme ve kirişlerinde durur, bölmeye yük vermez. Burada insan yatacağı için taşıyıcı, korkuluk, açık merdiven başı, havalandırma ve elektrik yerinde usta / mühendis kontrolünden geçmeli.']},
+ {id:'kesit',name:'Depo kesiti',p:[-4.9,10.5,6.5],t:[1.5,2.0,1.9],fov:[35,68],cut:1,door:1,cap:['Depo kesiti','Çizimdeki gibi yukarıdan ve soldan; sol duvar, tavan, raylı ışıklar ve cephe gizli. Arkada 130 cm derin iki katlı depo: altta masa, raf ve buzdolabı, üstte dinlenme yatağı. En solda sabit gemici merdiveni: 9 rıht × 24,9 cm, 8 basamak, ~74° (öneri). Önde 350 cm satış alanı.']},
  {id:'sag',name:'Sağ duvar',p:[1.0,1.6,2.0],t:[3.3,1.05,3.3],cap:['Sağ duvar','Tezgâh 90 cm, 10 cm paslanmaz ayaklı; önünde klipsli, çıkarılabilir alüminyum baza. Arka ucu 70 cm kısaldı ki depo kapısının önü açık kalsın. Üstünde tek parça pano bandı (105–197 cm): kapıya yakın uçtan girişteki kolona kadar kesintisiz, meşe çerçeveli ve LED’li; küpe / bileklik / küpe duvarı bölmeleri. Tezgâhta 3 katlı kadife bileklik rulosu, 12 bölmeli kadife tepsi ve bilezik tepsisi. Kapaklarda magnetler.']},
  {id:'sol',name:'Sol duvar',p:[2.7,1.6,4.25],t:[.3,1.15,2.95],cap:['Sol duvar','Kasa depoya taşındı; tezgâh ve duvar panosu nazar duvarından ön duvara kadar kesintisiz (~304 cm). Pano bandı meşe çerçeveli ve LED’li, zemini açık meşe çıta: kolye / küpe + deri / ayna / anahtarlık bölmeleri. Tezgâhta döner küpe standı, siyah büst, ceviz kancalı kolye askısı, yüzük tepsileri; ön uçta iki basamaklı takı basamağı. Pencere önü dolabı köşede sol tezgâha birleşiyor.']},
  {id:'ada',name:'Orta ada',p:[2.75,1.8,4.1],t:[1.62,1.2,2.95],cap:['Orta ada','Oval ada aynı görünümle yeni satış alanının ortasında. Uçlarında 80 cm geçiş kalsın diye boyu 140 yerine 102 cm oldu, 45 × 45 tabure kaldırıldı; en 57, yükseklik 90 aynı. Yanlarda sol ~97, sağ ~93 cm geçiş. Tavandan iki pirinç kolyelik halkası Ø50, 185 cm’de; döner küpe standı kapıya bakan uçta.']},
@@ -1287,7 +1314,7 @@ const views=[
  {id:'yol',name:'Yoldan giriş',p:[10.9,.97,D+1.9],t:[5.5,.2,D+1.2],cap:['Yoldan giriş','Alt seviyedeki yoldan (ahşap deck) sokağa giriş: solda mozaik saksısındaki Nazar Ağacı, saksının üstünde gövdeyi saran beyaz ahşap takı tezgâhı, onun üstünde gövdedeki yumuşak kuşaktan asılı {agacy}; hemen sağında saksıdan duvara kadar 258 cm genişliğinde, 5 rıhtlı giriş merdiveni: beyaz derzli kayrak üstünde rıht ve basamaklara bölünmüş tek büyük mozaik nazar; basamak uçları beyaz-lacivert şeritli. Sağdaki binanın duvarı bizim duvarla aynı hizada. Gerçekte sağda duran elektrik direği modelde çizilmedi; basamaklar dibini sarar. Tentenin yola bakan ucunda içten ışıklı yuvarlak bayrak tabela. Basamakların başından dükkânın önüne uzanan zemin: {yol} Ölçüler fotoğraflardan tahmini.']},
  {id:'agac',name:'Nazar ağacı',p:[12.6,.92,D+2.3],t:[7.6,1.22,D+2.75],m:{p:[12.7,.92,D+2.5],t:[7.6,1.15,D+2.72]},cap:['Nazar ağacı','{agac} Altta mozaik saksı; üstünde gövdeyi saran ama değmeyen (~5 cm boşluk), dört parça hâlinde sökülen beyaz ahşap tezgâh: büst ve T askılarda kolyeler, bileklik ruloları, yüzük tepsileri, nazar kâseleri. En üstte hafif bir halka: gövdeyi saran, içi yumuşak dolgulu, ayarlanabilir kuşaktan çıkan ince kollar taşır. Direk yok; gövdeye çivi, vida, delik yok. Kuşak yılda en az bir kez gevşetilip ayarlanır. Merdiven tarafında camların altı yerden en az 190 cm. Yağmur suyu tahta aralarından geçer; gövdeye vuran küçük spotlar, tabla altında gizli LED. Merdivenin 258 cm genişliği aynı. Ölçüler tahmini.']},
  {id:'dissag',name:'Dış tezgâh',p:[5.0,1.6,7.9],t:[5.0,1.35,D],cap:['Kapının sağındaki dış duvar','90 cm tezgâh, kapının hemen yanından başlıyor (320 cm), kapaklarında magnetler; kapı ile ilk pano arasında dikey ince uzun ayna (30 × 106 cm, beyaz çerçeve); üstünde lacivert keçeye yatık bileklik, kolye ve küpeler, beyaz T askı ve kadife bileklik rulosu; panolara 2 spot; duvarda üç pano (ortada dalgalı tepelik, yanlarda ince çerçeve); tentenin altında hasır lambalar.']},
- {id:'kus',name:'Kuşbakışı',p:[2.6,8.5,6.4],t:[2.4,0,2.6],cap:['Kuşbakışı','Tüm yerleşim yukarıdan; sürükleyerek çevir.']},
+ {id:'kus',name:'Kuşbakışı',p:[2.6,8.5,6.4],t:[2.4,0,2.6],cap:['Kuşbakışı','Tüm yerleşim yukarıdan; arkada deponun üst katındaki dinlenme yatağı görünür. Sürükleyerek çevir.']},
 ];
 /* words that follow the chosen patterns */
 const TXT={yol:['beyaz derzli, düzensiz orta gri kayrak; platformda büyük mozaik nazar, dış tezgâhın önünde ikinci nazar (Ø 86 cm), aşağıda üç küçük nazar.','gri kayrağın içinden yol girişinden orta merdivene kıvrılan lacivert, turkuaz ve beyaz mozaik dere; iki büyük nazar akışın içinde ada gibi.','beyaz derzli iri kayrak taşlar; ortadaki iki sıranın her taşında mozaik nazar, yol boyunca ve platformda toplam 20 adet.','geniş beyaz derzli, yumuşak köşeli kobalt ve mavi taşlar, aralarda birkaç küçük sarı parça; platformda büyük mozaik nazar.'],
@@ -1356,15 +1383,15 @@ const AV={pos:new THREE.Vector3(),lv:0,s:0,go:null,auto:0,off:new THREE.Vector3(
 const LX=.30,LF=.84,LT=.28,S8=STN_*SR,SE=DK+.30,UX=.84,EYE=1.58,EYU=1.0,sm=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)};
 function ladder(s,o){const a=Math.min(s,S8),k=Math.floor(a/SR+1e-6),q=a/SR-k,e=sm((s-S8)/(SE-S8));let y=a+(DK-S8)*e;if(!reduceMo&&s<S8)y=.5*y+.5*SR*(k+sm(q));
  return o.set(LX+(UX-LX)*e,y+EYE-(EYE-EYU)*sm((y-1.2)/(DK-1.2)),LF+(LT-LF)*a/S8+.02*e)}
-/* upper floor: deck edge, railing, partition, side wall and every carton */
-function blockedU(x,z){if(x<SW_+.05+WR||x>W-WR||z<WR||z>DE-WR)return true;for(const[cx,,cz,w,,d]of CU)if(x>cx-w/2-WR&&x<cx+w/2+WR&&z>cz-d/2-WR&&z<cz+d/2+WR)return true;return false}
+/* upper floor: deck edge, railing, partition, side wall and the bed */
+function blockedU(x,z){if(x<SW_+.05+WR||x>W-WR||z<WR||z>DE-WR)return true;for(const[cx,,cz,w,,d]of BED)if(x>cx-w/2-WR&&x<cx+w/2+WR&&z>cz-d/2-WR&&z<cz+d/2+WR)return true;return false}
 /* is the visitor in the doorway or where the leaf swings? then the leaf waits */
 function inSwing(){const p=AV.pos;return AV.lv===0&&p.z<P+WR&&p.z>P-.9&&p.x>DX0-WR-.25&&(p.z>P-WR-.05?p.x>DX0-WR:Math.hypot(p.x-DX1,p.z-P)<.88)}
 /* a half-open leaf is solid: does the step a → b cross it? */
 function leafX(ax,az,bx,bz){if(doorK<=0||doorK>=1)return false;const h=LFV.set(DX1,0,P-.02),q=DOORG.localToWorld(LFE.set(-(DX1-DX0)-.1,0,-.02)),s=(x,z)=>(q.x-h.x)*(z-h.z)-(q.z-h.z)*(x-h.x),a=s(ax,az),b=s(bx,bz),L=Math.hypot(q.x-h.x,q.z-h.z),n=Math.sign(a)*.08*L;
  return a*(b-n)<0&&Math.hypot(bx-h.x,bz-h.z)<L+.05&&(bx-h.x)*(q.x-h.x)+(bz-h.z)*(q.z-h.z)>-.1*L}
 const LFV=new THREE.Vector3(),LFE=new THREE.Vector3();
-const climbB=document.getElementById('climb'),cUp=document.getElementById('cup'),cDn=document.getElementById('cdown'),cNote=document.getElementById('cnote');let barK=0;
+const climbB=document.getElementById('climb'),cUp=document.getElementById('cup'),cDn=document.getElementById('cdown'),cNote=document.getElementById('cnote');
 const hid=(e,h)=>{if(e.hidden!==h)e.hidden=h};
 function climbUI(){const p=AV.pos,up=walk&&(AV.lv===1&&AV.auto<=0||AV.lv===0&&!AV.go&&p.x<1.3&&p.z<PB),dn=walk&&(AV.lv===2&&!AV.go||AV.lv===1&&AV.auto>=0),n=!walk?'':AV.lv===2?'Üst kat 126 cm, eğilerek gezilir.':doorTo<doorK&&inSwing()?'Kapının önündesin; çekilince kapanır.':'';
  hid(cUp,!up);hid(cDn,!dn);if(cNote.textContent!==n)cNote.textContent=n;hid(cNote,!n);hid(climbB,!(up||dn||n))}
@@ -1377,7 +1404,7 @@ const walkB=document.getElementById('walk'),joy=document.getElementById('joy'),k
 function setWalk(on){walk=on;AV.lv=0;AV.s=0;AV.go=null;AV.auto=0;AV.dir=0;AV.ref=null;AV.look=0;AV.turn=0;AV.y=undefined;for(const k in keys)keys[k]=false;jx=jy=0;knob.style.transform='';doorSet=on&&doorMan?1:null;if(!on){doorTo=doorMan;doorLab()}else document.querySelector('.acts').scrollLeft=0;if(on){VW=null;viewFov=null;setFov()}walkB.setAttribute('aria-pressed',on);walkB.textContent=on?'Gezinmeyi bitir':'Gezin';joy.hidden=!on;controls.enabled=!on;tw=null;
  if(on){AV.pos.set((DOOR0+DOOR1)/2,0,D+1.9);AV.y=undefined;yaw=0;pitch=-.05;if(shutTo)shutB.click();
   bar.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',false));cap.innerHTML='';const b=document.createElement('b');b.textContent='Serbest gezinme';
-  cap.append(b,document.createTextNode('Sokaktan başlıyorsun. Arkadaki depo kapısı yaklaşınca açılır; istersen düğmeyle ya da kapıya dokunarak kendin aç, kapat. Depoda soldaki merdivenden üst kata çıkabilirsin. Ekranı sürükleyerek dön, sol alttaki çubukla ya da W A S D / oklarla yürü.'))}
+  cap.append(b,document.createTextNode('Sokaktan başlıyorsun. Arkadaki depo kapısı yaklaşınca açılır; istersen düğmeyle ya da kapıya dokunarak kendin aç, kapat. Depoda soldaki merdivenden üst kata, dinlenme yatağının yanına çıkabilirsin. Ekranı sürükleyerek dön, sol alttaki çubukla ya da W A S D / oklarla yürü.'))}
  else{const f=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));controls.target.copy(camera.position).addScaledVector(f,1.5);controls.update()}}
 /* leaving from inside the depot returns to the doorway view, otherwise the camera would stay between the walls */
 walkB.addEventListener('click',()=>{const inn=walk&&(AV.lv||AV.pos.z<P+.2);setWalk(!walk);if(inn)go('kapi',true)});
@@ -1417,12 +1444,11 @@ function tick(now){requestAnimationFrame(tick);
  if(shutK!==shutTo){const s=.012;setShutter(Math.abs(shutTo-shutK)<s?shutTo:shutK+Math.sign(shutTo-shutK)*s)}
  if(walk){const p=AV.pos,n=p.z<P+1.0&&Math.hypot(p.x-(DX0+DX1)/2,p.z-P)<1.25||p.z<P?1:0,q=doorSet===null?n:doorSet;if(q!==doorTo){doorTo=q;doorLab()}}
  if(doorK!==doorTo&&!(walk&&inSwing()))setDoor(reduceMo||Math.abs(doorTo-doorK)<.03?doorTo:doorK+Math.sign(doorTo-doorK)*.03);
- {const o=walk&&(AV.lv===1&&AV.s>1.45||AV.lv===2&&AV.pos.x<1.25&&AV.pos.z<.6)?1:0;if(barK!==o){barK=reduceMo||Math.abs(o-barK)<.05?o:barK+Math.sign(o-barK)*.05;BARG.rotation.y=sm(barK)*(PI/2-.03)}}
  climbUI();
  CUT.visible=!!(VW&&VW.cut);LWG.visible=!CUT.visible;{const h=!walk&&VW&&VW.hide;[BOL,NAZ,DOORG].forEach(o=>o.visible=!h);TRK.forEach(o=>o.visible=!CUT.visible&&!h);if(CUT.visible!==cutWas){cutWas=CUT.visible;STREET.forEach(o=>{if(cutWas){o.userData.v=o.visible;o.visible=false}else o.visible=o.userData.v})}}
  if(!reduceMo)AC.tick(now);if(LAP&&now-LAP.last>800){LAP.last=now;if(((now/2500)|0)!==LAP.kk){LAP.kk=(now/2500)|0;LAP.k++}LAP.draw(now)}
  spiralA.rotation.y+=.004;spiralB.rotation.y+=.004;
- facade.visible=!CUT.visible&&(camera.position.y<4.6||camera.position.z<D);OPP.visible=!CUT.visible&&(walk||(camera.position.y<4.6&&camera.position.z<D+3.45));FEN.visible=OPP.visible;
+ facade.visible=!CUT.visible&&(camera.position.y<4.6||camera.position.z<D);OPP.visible=!CUT.visible&&(walk||(camera.position.y<4.6&&camera.position.z<D+3.45));FEN.visible=OPP.visible;UPL.forEach(o=>o.visible=camera.position.y<H);
  if(walk)walkStep(now);else controls.update();lastT=now;renderer.render(scene,camera)}
 requestAnimationFrame(tick);
 setTimeout(()=>{const l=document.getElementById('load');if(l){l.style.opacity=0;setTimeout(()=>l.remove(),700)}},400);

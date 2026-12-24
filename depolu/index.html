@@ -49,6 +49,12 @@ html,body{margin:0;height:100%;background:#141d30;color:var(--ink);font:15px/1.5
 .joy{position:fixed;left:18px;bottom:calc(var(--barh,120px) + 26px);width:124px;height:124px;border-radius:50%;background:rgba(20,30,52,.55);border:1px solid rgba(255,255,255,.25);touch-action:none}
 .joy[hidden]{display:none}
 .knob{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:#F5F1EA;opacity:.9;pointer-events:none}
+.climb{position:fixed;right:16px;bottom:calc(var(--barh,120px) + 62px);z-index:4;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
+.climb[hidden],.climb [hidden]{display:none}
+.climb button{pointer-events:auto;min-height:56px;min-width:132px;padding:0 22px;border:0;border-radius:28px;background:#F5F1EA;color:#1F3B73;font:600 16px Inter,sans-serif;cursor:pointer;box-shadow:0 4px 16px rgba(10,18,36,.35);touch-action:manipulation}
+.climb button:focus-visible{outline:3px solid #8FE6F2;outline-offset:2px}
+.climb p{margin:0;max-width:210px;padding:8px 12px;border-radius:10px;background:var(--panel);color:#F5F1EA;font-size:13.5px;line-height:1.35}
+@media(max-width:640px){.climb{bottom:calc(var(--barh,120px) + 26px)}}
 .hint{position:fixed;right:16px;bottom:calc(var(--barh,120px) + 22px);font-size:12.5px;color:#AEB9CF;background:var(--panel);padding:6px 10px;border-radius:8px}
 .load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font:600 20px Fraunces,serif;color:#F5F1EA;background:#141d30;transition:opacity .6s}
 @media(max-width:640px){.top{flex-direction:column}.cap{max-width:none}.brand h1{font-size:22px}.hint{display:none}}
@@ -69,6 +75,7 @@ html,body{margin:0;height:100%;background:#141d30;color:var(--ink);font:15px/1.5
   <div class="brand"><h1>Kalipso · 3D, Depolu tasarım</h1><p>335 × 480 cm, tavan 350 cm: önde 350 cm satış alanı, arkada 130 cm iki katlı depo. Elektrikli kepenk 95 × 200, pencere 70 × 135. İç mekân beyaz: MDF lake panel kapaklar, açık meşe raflar. Tezgâhlar 90 cm.</p></div>
   <div class="cap" id="cap" aria-live="polite"><b>Kapıdan bakış</b>İçeri giren müşterinin ilk gördüğü sahne.</div>
 </div>
+<div class="climb" id="climb" hidden><p id="cnote" role="status" hidden></p><button type="button" id="cup" hidden>Yukarı çık</button><button type="button" id="cdown" hidden>Aşağı in</button></div>
 <div class="bar" id="bar"><div class="views" id="views" role="toolbar" aria-label="Görünümler"></div><div class="acts"><button type="button" class="shut" id="shut" aria-pressed="false">Kepengi kapat</button><button type="button" class="shut" id="klima" aria-pressed="false">Klimayı kapat</button><button type="button" class="shut" id="baza" aria-pressed="false">Bazaları çıkar</button><button type="button" class="shut" id="yoldes">Yol: desen 1/4 Kayrak</button><button type="button" class="shut" id="desen">Orta merdiven: desen 1/5 Dalga</button><button type="button" class="shut" id="depokapi" aria-pressed="false">Depo kapısını aç</button><button type="button" class="shut" id="agacdes">Ağaç: desen 1/3 Nazar yağmuru</button><button type="button" class="shut" id="walk" aria-pressed="false">Gezin</button></div></div>
 
 <div class="joy" id="joy" hidden aria-label="Yürüme çubuğu"><div class="knob" id="knob"></div></div>
@@ -499,10 +506,11 @@ box(DL,.135,.05,stl,SW_+DL/2,DU+.0675,.03);/* front beam runs wall to wall, so n
 for(let k=1;k<7;k++)box(.045,.12,DE-.1,M({color:0xB98A55,roughness:.8}),SW_+k*DL/7,DU+.075,DE/2);
 [[SW_+.025,.03],[W-.025,.03],[.025,DE-.025],[W-.025,DE-.025]].forEach(([x,z])=>{box(.05,DU,.05,stl,x,DU/2,z);box(.09,.008,.05,stl,x+(x<1?.02:-.02),.004,z)});
 /* railing on the stair side, 95 cm, with a self-closing bar at the step-off and a toe board */
-const RG_=.62;{const rx=SW_+.025,rw=M({color:0xB98A55,roughness:.6}),yel=M({color:0xE8B33D,roughness:.5});[RG_,DE-.03].forEach(z=>box(.045,.95,.045,rw,rx,DK+.475,z));[.93,.48].forEach(y=>box(.04,.05,DE-RG_,rw,rx,DK+y,(RG_+DE)/2-.01));box(.02,.1,DE-RG_,rw,rx,DK+.05,(RG_+DE)/2-.01);box(.045,.95,.045,rw,rx,DK+.475,.025);[.88,.48].forEach(y=>box(.03,.03,RG_-.06,yel,rx,DK+y,RG_/2))}
+const RG_=.62;{const rx=SW_+.025,rw=M({color:0xB98A55,roughness:.6}),yel=M({color:0xE8B33D,roughness:.5});[RG_,DE-.03].forEach(z=>box(.045,.95,.045,rw,rx,DK+.475,z));[.93,.48].forEach(y=>box(.04,.05,DE-RG_,rw,rx,DK+y,(RG_+DE)/2-.01));box(.02,.1,DE-RG_,rw,rx,DK+.05,(RG_+DE)/2-.01);box(.045,.95,.045,rw,rx,DK+.475,.025);var BARG=new THREE.Group();BARG.position.set(rx,0,.03);scene.add(BARG);const g0=G;G=BARG;[.88,.48].forEach(y=>box(.03,.03,RG_-.06,yel,0,DK+y,RG_/2-.03));G=g0}
 gather(nDk,'ustkat');
 /* cartons upstairs: two deep rows along the back wall, a crawl strip of ~50 cm stays free along the partition */
-const nCu=cnt();[[1.02,0,.33,.56,.42,.5,0],[1.62,0,.33,.54,.36,.52,1],[2.2,0,.33,.52,.46,.5,0],[2.8,0,.33,.56,.4,.52,1],[3.2,0,.3,.22,.5,.44,0],[1.0,.42,.32,.46,.34,.44,1],[1.6,.36,.32,.42,.3,.42,0],[2.18,.46,.32,.44,.32,.42,1],[2.8,.4,.32,.48,.36,.44,0],[2.2,.78,.31,.34,.2,.34,0],[2.8,.76,.31,.36,.26,.34,1]].forEach(([x,y,z,w,h,d,k])=>ctn(x,DK+y,z,w,h,d,k));gather(nCu,'ustkutular');
+/* the landing at the stair (x 0.67-1.35) is kept free: one carton stands at the far end of the crawl strip, one on the second stack */
+const nCu=cnt(),CU=[[3.06,0,.89,.56,.42,.5,0],[1.62,0,.33,.54,.36,.52,1],[2.2,0,.33,.52,.46,.5,0],[2.8,0,.33,.56,.4,.52,1],[3.2,0,.3,.22,.5,.44,0],[1.6,.66,.32,.46,.34,.44,1],[1.6,.36,.32,.42,.3,.42,0],[2.18,.46,.32,.44,.32,.42,1],[2.8,.4,.32,.48,.36,.44,0],[2.2,.78,.31,.34,.2,.34,0],[2.8,.76,.31,.36,.26,.34,1]];CU.forEach(([x,y,z,w,h,d,k])=>ctn(x,DK+y,z,w,h,d,k));gather(nCu,'ustkutular');
 /* ---------- fixed ship's ladder on the left wall: 9 equal risers of 24.9 cm, 8 treads 14 cm deep, 7 cm going, ~74°; climbs towards the back wall, step off to the right ---------- */
 const STN_=8,SR=DK/9,SG=.07,SZF=.65;const nSt=cnt();{const wd=M({map:rep(plT,.5,.2),roughness:.7}),edge=M({color:0x24396B,roughness:.9}),sx0=.03,sx1=SW_-.05,cx=(sx0+sx1)/2,L0=STN_*SR+.06,run=(L0/SR)*SG,len=Math.hypot(L0,run),an=Math.atan2(run,L0);
  for(let k=0;k<STN_;k++){const y=(k+1)*SR,z=SZF-k*SG;box(sx1-sx0-.03,.03,.14,wd,cx,y-.015,z-.07);box(sx1-sx0-.03,.004,.03,edge,cx,y+.001,z-.015)}
@@ -1260,10 +1268,15 @@ function go(id,instant){if(walk)setWalk(false);const v0=views.find(x=>x.id===id)
  db.addEventListener('click',()=>{const cur=bar.querySelector('[aria-pressed=true]')?.dataset.id;/* first press from a view that does not show the pattern only brings it into view */
   if(!walk&&!near.includes(cur)){go(home);return}S.set((S.i+1)%n);show();setAddr();const v=!walk&&views.find(x=>x.id===cur);if(v&&cap.lastChild)cap.lastChild.textContent=capT(v.cap[1])})});
 const dkB=document.getElementById('depokapi');function doorLab(){dkB.setAttribute('aria-pressed',!!doorTo);dkB.textContent=doorTo?'Depo kapısını kapat':'Depo kapısını aç'}
-dkB.addEventListener('click',()=>{doorTo=doorMan=doorTo?0:1;doorLab();const v=VW&&VW.id;if(!walk&&!['kapi','dip','sag','depoalt','kesit','kus'].includes(v)){const m=doorMan;go('dip');doorTo=doorMan=m;doorLab()}});
+/* in the walk the visitor's own choice (doorSet) wins over the distance; null = not chosen yet */
+var doorSet=null;const doorTap=()=>{doorSet=doorTo?0:1;doorTo=doorSet;doorLab();if(doorSet&&doorK<.9&&inSwing())AV.go=[[AV.pos.x,.95],[2.3,.95]]};
+dkB.addEventListener('click',()=>{if(walk){doorTap();return}doorTo=doorMan=doorTo?0:1;doorLab();const v=VW&&VW.id;if(!['kapi','dip','sag','depoalt','kesit','kus'].includes(v)){const m=doorMan;go('dip');doorTo=doorMan=m;doorLab()}});
 document.getElementById('klima').addEventListener('click',()=>AC.set(!AC.on));
-{const el=renderer.domElement,rc=new THREE.Raycaster(),v2=new THREE.Vector2();let d0=null;el.addEventListener('pointerdown',e=>{d0=[e.clientX,e.clientY]});
- el.addEventListener('pointerup',e=>{if(!d0||Math.hypot(e.clientX-d0[0],e.clientY-d0[1])>6)return;const r=el.getBoundingClientRect();v2.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);rc.setFromCamera(v2,camera);if(acSw&&rc.intersectObjects([acSw,acHd]).length)AC.set(!AC.on)})}
+{const el=renderer.domElement,rc=new THREE.Raycaster(),v2=new THREE.Vector2();let d0=null,far=false;el.addEventListener('pointerdown',e=>{d0=[e.clientX,e.clientY];far=false});el.addEventListener('pointermove',e=>{if(d0&&Math.hypot(e.clientX-d0[0],e.clientY-d0[1])>10)far=true});
+ el.addEventListener('pointerup',e=>{if(!d0||far||Math.hypot(e.clientX-d0[0],e.clientY-d0[1])>(e.pointerType==='touch'?10:6))return;const r=el.getBoundingClientRect();v2.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);rc.setFromCamera(v2,camera);if(acSw&&rc.intersectObjects([acSw,acHd]).length)AC.set(!AC.on);
+  /* walk: a tap on the depot door itself, only when nothing solid stands in front of it */
+  else if(walk){const h=rc.intersectObject(DOORG,true)[0];if(h&&!rc.intersectObjects(scene.children,true).some(o=>o.distance<h.distance-.03&&o.object.isMesh&&!o.object.material.transparent&&shown(o.object)))doorTap()}})}
+const shown=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true};
 const shutB=document.getElementById('shut');shutB.addEventListener('click',()=>{shutTo=shutTo?0:1;shutB.setAttribute('aria-pressed',!!shutTo);shutB.textContent=shutTo?'Kepengi aç':'Kepengi kapat';if(matchMedia('(prefers-reduced-motion: reduce)').matches)setShutter(shutTo);if(shutTo&&camera.position.z<D)go('disari')});
 bar.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.id)});
 addEventListener('keydown',e=>{if(walk||(e.key!=='ArrowRight'&&e.key!=='ArrowLeft'))return;const i=views.findIndex(v=>bar.querySelector('[aria-pressed=true]')?.dataset.id===v.id);const n=(i+(e.key==='ArrowRight'?1:-1)+views.length)%views.length;go(views[n].id);bar.querySelector(`[data-id=${views[n].id}]`).scrollIntoView({inline:'nearest',block:'nearest'})});
@@ -1290,17 +1303,40 @@ function gY(x,z){if(z<D+.05)return 0;
 function blocked(x,z){if(z<D-WR){if(x<WR||x>W-WR||z<WR)return true}else if(z>D+WR){if(x<-11.8||x>8.6||z>D+6||(x>.6&&x<6.85&&z>D+3.0)||(x>-1.7&&x<=.6&&z>D+2.78)||(x>-6.2&&x<=-1.7&&z>D+2.55)||(x<=-6.2&&z>D+1.35))return true}else if(!(shutK<.5&&x>DOOR0+.12&&x<DOOR1-.12))return true;
  for(const[a,b,c,d,on] of solids)if((!on||on())&&x>a-WR&&x<b+WR&&z>c-WR&&z<d+WR)return true;return false}
 /* one visitor avatar, 1.70 m, facing -z: lathe-shaped torso, two-part arms and legs, shoes, hair */
-const AV={pos:new THREE.Vector3()};
+/* lv: 0 = ground, 1 = on the ladder (s = 0 foot … SE step-off), 2 = upper floor; go = way points of the button; off = small start offset that fades out */
+const AV={pos:new THREE.Vector3(),lv:0,s:0,go:null,auto:0,off:new THREE.Vector3(),dir:0,ref:null};
+/* ladder line: 8 treads up along the left wall, then one step to the right on to the deck. s runs in metres of climb */
+const LX=.30,LF=.84,LT=.28,S8=STN_*SR,SE=DK+.30,UX=.84,EYE=1.58,EYU=1.0,sm=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)};
+function ladder(s,o){const a=Math.min(s,S8),k=Math.floor(a/SR+1e-6),q=a/SR-k,e=sm((s-S8)/(SE-S8));let y=a+(DK-S8)*e;if(!reduceMo&&s<S8)y=.5*y+.5*SR*(k+sm(q));
+ return o.set(LX+(UX-LX)*e,y+EYE-(EYE-EYU)*sm((y-1.2)/(DK-1.2)),LF+(LT-LF)*a/S8+.02*e)}
+/* upper floor: deck edge, railing, partition, side wall and every carton */
+function blockedU(x,z){if(x<SW_+.05+WR||x>W-WR||z<WR||z>DE-WR)return true;for(const[cx,,cz,w,,d]of CU)if(x>cx-w/2-WR&&x<cx+w/2+WR&&z>cz-d/2-WR&&z<cz+d/2+WR)return true;return false}
+/* is the visitor in the doorway or where the leaf swings? then the leaf waits */
+function inSwing(){const p=AV.pos;return AV.lv===0&&p.z<P+WR&&p.z>P-.9&&p.x>DX0-WR-.25&&(p.z>P-WR-.05?p.x>DX0-WR:Math.hypot(p.x-DX1,p.z-P)<.88)}
+/* a half-open leaf is solid: does the step a → b cross it? */
+function leafX(ax,az,bx,bz){if(doorK<=0||doorK>=1)return false;const h=LFV.set(DX1,0,P-.02),q=DOORG.localToWorld(LFE.set(-(DX1-DX0)-.1,0,-.02)),s=(x,z)=>(q.x-h.x)*(z-h.z)-(q.z-h.z)*(x-h.x),a=s(ax,az),b=s(bx,bz),L=Math.hypot(q.x-h.x,q.z-h.z),n=Math.sign(a)*.08*L;
+ return a*(b-n)<0&&Math.hypot(bx-h.x,bz-h.z)<L+.05&&(bx-h.x)*(q.x-h.x)+(bz-h.z)*(q.z-h.z)>-.1*L}
+const LFV=new THREE.Vector3(),LFE=new THREE.Vector3();
+const climbB=document.getElementById('climb'),cUp=document.getElementById('cup'),cDn=document.getElementById('cdown'),cNote=document.getElementById('cnote');let barK=0;
+const hid=(e,h)=>{if(e.hidden!==h)e.hidden=h};
+function climbUI(){const p=AV.pos,up=walk&&(AV.lv===1&&AV.auto<=0||AV.lv===0&&!AV.go&&p.x<1.3&&p.z<PB),dn=walk&&(AV.lv===2&&!AV.go||AV.lv===1&&AV.auto>=0),n=!walk?'':AV.lv===2?'Üst kat 126 cm, eğilerek gezilir.':doorTo<doorK&&inSwing()?'Kapının önündesin; çekilince kapanır.':'';
+ hid(cUp,!up);hid(cDn,!dn);if(cNote.textContent!==n)cNote.textContent=n;hid(cNote,!n);hid(climbB,!(up||dn||n))}
+function onLadder(s,d){const p=AV.pos,c=camera.position.clone();AV.lv=1;AV.s=s;AV.dir=d;AV.off.copy(c).sub(ladder(s,new THREE.Vector3()));AV.off.y=0}
+function climb(d){if(!walk)return;AV.auto=d;AV.look=0;if(AV.lv===1){AV.go=null;return}const p=AV.pos;AV.go=d>0?[[p.x,.93],[LX,.93],[LX,LF]]:[...(p.x>1.2?[[p.x,.86],[1.0,.86]]:[]),[Math.min(p.x,1.0),.30],[UX,.30]]}
+cUp.addEventListener('click',()=>climb(1));cDn.addEventListener('click',()=>climb(-1));
+/* turn the view gently; only for the buttons, a drag takes over */
+const turn=(a,dt,pt=-.08)=>{if(AV.look)return;const d=Math.atan2(Math.sin(a-yaw),Math.cos(a-yaw));yaw+=d*Math.min(1,dt*3.2);pitch+=(pt-pitch)*Math.min(1,dt*2)};
 const walkB=document.getElementById('walk'),joy=document.getElementById('joy'),knob=document.getElementById('knob');
-function setWalk(on){walk=on;if(on){VW=null;viewFov=null;setFov()}walkB.setAttribute('aria-pressed',on);walkB.textContent=on?'Gezinmeyi bitir':'Gezin';joy.hidden=!on;controls.enabled=!on;tw=null;
+function setWalk(on){walk=on;AV.lv=0;AV.s=0;AV.go=null;AV.auto=0;AV.dir=0;AV.ref=null;AV.look=0;AV.turn=0;AV.y=undefined;for(const k in keys)keys[k]=false;jx=jy=0;knob.style.transform='';doorSet=on&&doorMan?1:null;if(!on){doorTo=doorMan;doorLab()}else document.querySelector('.acts').scrollLeft=0;if(on){VW=null;viewFov=null;setFov()}walkB.setAttribute('aria-pressed',on);walkB.textContent=on?'Gezinmeyi bitir':'Gezin';joy.hidden=!on;controls.enabled=!on;tw=null;
  if(on){AV.pos.set((DOOR0+DOOR1)/2,0,D+1.9);AV.y=undefined;yaw=0;pitch=-.05;if(shutTo)shutB.click();
   bar.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',false));cap.innerHTML='';const b=document.createElement('b');b.textContent='Serbest gezinme';
-  cap.append(b,document.createTextNode('Sokaktan başlıyorsun. Arkadaki depo kapısı yaklaşınca kendiliğinden açılır. Ekranı sürükleyerek dön, sol alttaki çubukla ya da W A S D / oklarla yürü.'))}
+  cap.append(b,document.createTextNode('Sokaktan başlıyorsun. Arkadaki depo kapısı yaklaşınca açılır; istersen düğmeyle ya da kapıya dokunarak kendin aç, kapat. Depoda soldaki merdivenden üst kata çıkabilirsin. Ekranı sürükleyerek dön, sol alttaki çubukla ya da W A S D / oklarla yürü.'))}
  else{const f=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));controls.target.copy(camera.position).addScaledVector(f,1.5);controls.update()}}
-walkB.addEventListener('click',()=>setWalk(!walk));
+/* leaving from inside the depot returns to the doorway view, otherwise the camera would stay between the walls */
+walkB.addEventListener('click',()=>{const inn=walk&&(AV.lv||AV.pos.z<P+.2);setWalk(!walk);if(inn)go('kapi',true)});
 addEventListener('keydown',e=>{if(walk){keys[e.key.toLowerCase()]=true;if(e.key.startsWith('Arrow'))e.preventDefault()}});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 {let lp=null;const el=renderer.domElement;el.addEventListener('pointerdown',e=>{if(!walk)return;lp=[e.clientX,e.clientY];el.setPointerCapture(e.pointerId)});
- el.addEventListener('pointermove',e=>{if(!walk||!lp)return;yaw-=(e.clientX-lp[0])*.005;pitch=Math.max(-1.1,Math.min(1.1,pitch-(e.clientY-lp[1])*.004));lp=[e.clientX,e.clientY]});
+ el.addEventListener('pointermove',e=>{if(!walk||!lp)return;AV.look=1;yaw-=(e.clientX-lp[0])*.005;pitch=Math.max(-1.1,Math.min(1.1,pitch-(e.clientY-lp[1])*.004));lp=[e.clientX,e.clientY]});
  ['pointerup','pointercancel'].forEach(n=>el.addEventListener(n,()=>{lp=null}));
  let jp=null;const jr=42;function jm(e){const r=joy.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const l=Math.hypot(dx,dy);if(l>jr){dx*=jr/l;dy*=jr/l}jx=dx/jr;jy=dy/jr;knob.style.transform=`translate(${dx}px,${dy}px)`}
  joy.addEventListener('pointerdown',e=>{jp=e.pointerId;joy.setPointerCapture(e.pointerId);jm(e)});joy.addEventListener('pointermove',e=>{if(jp===e.pointerId)jm(e)});
@@ -1308,14 +1344,34 @@ addEventListener('keydown',e=>{if(walk){keys[e.key.toLowerCase()]=true;if(e.key.
 function walkStep(now){const dt=Math.min(.05,(now-lastT)/1000||0);
  let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-jy,s=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+jx;
  const l=Math.hypot(f,s);if(l>1){f/=l;s/=l}const moving=l>.05,sp=2.1*dt,fx=-Math.sin(yaw),fz2=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);
- const p=AV.pos,nx=p.x+(fx*f+rx*s)*sp,nz=p.z+(fz2*f+rz*s)*sp,stuck=blocked(p.x,p.z);
- if(stuck||!blocked(nx,nz)){p.x=nx;p.z=nz}else{if(!blocked(nx,p.z))p.x=nx;else if(!blocked(p.x,nz))p.z=nz}
- const gy=gY(AV.pos.x,AV.pos.z);AV.y=AV.y===undefined?gy:AV.y+(gy-AV.y)*Math.min(1,dt*9);camera.position.set(AV.pos.x,1.58+AV.y,AV.pos.z);camera.rotation.set(pitch,yaw,0,'YXZ')}
+ const p=AV.pos,mx=fx*f+rx*s,mz=fz2*f+rz*s;if(moving){AV.go=null;AV.auto=0}else{AV.ref=null;AV.dir=0}
+ /* way points of the buttons, and stepping back from the opening leaf */
+ if(AV.go){const[gx,gz]=AV.go[0],dx=gx-p.x,dz=gz-p.z,q=Math.hypot(dx,dz),v=(AV.lv===2?.9:1.2)*dt;if(AV.auto)turn(AV.auto>0?0:AV.go.length>1?PI/2:PI/4,dt);if(q<=v){p.x=gx;p.z=gz;AV.go.shift();if(!AV.go.length){AV.go=null;if(AV.auto)onLadder(AV.auto>0?0:SE,AV.auto)}}else{p.x+=dx/q*v;p.z+=dz/q*v}}
+ if(AV.lv===1){let d=AV.auto;
+  if(moving){/* the direction is settled when the key or stick is pressed and kept until it clearly changes */
+   if(!AV.ref||AV.ref[0]*mx+AV.ref[1]*mz<.5*Math.hypot(mx,mz)){if(AV.ref||!AV.dir){const u=AV.s<S8?-mz:mx,w=AV.s<S8?mx:-mz;AV.dir=Math.abs(u)>.35*l?Math.sign(u):Math.sign(w)}const h=Math.hypot(mx,mz);AV.ref=[mx/h,mz/h]}
+   d=AV.dir*Math.min(1,l)}
+  else if(d)turn(d>0?AV.s>1.15?-PI/2:-.25:AV.s>1.6?.5:0,dt,d>0&&AV.s>1.15?-.3:-.5);
+  AV.s+=d*.72*dt;AV.off.multiplyScalar(Math.exp(-dt*5));
+  if(AV.s>=SE&&d>0&&AV.off.lengthSq()<4e-4){AV.lv=2;p.set(UX,0,.30);if(AV.auto)AV.go=[[.98,.32],[.98,.86],[1.15,.88]];AV.auto=0;AV.turn=1}
+  else if(AV.s<=0&&d<0&&AV.off.lengthSq()<4e-4){AV.lv=0;p.set(LX,0,LF);AV.y=0;AV.auto=0}
+  else{AV.s=Math.max(0,Math.min(SE,AV.s));ladder(AV.s,camera.position).add(AV.off);p.x=camera.position.x;p.z=camera.position.z}}
+ else if(moving){const up=AV.lv===2,B=up?blockedU:blocked,v=up?sp*.5:sp,nx=p.x+mx*v,nz=p.z+mz*v,stuck=B(p.x,p.z);
+  /* walking into the ladder from below, or off the landing from above */
+  if(!up&&nz<LF&&p.z>.8&&p.x>.12&&p.x<.62&&mz<-.35*l)onLadder(0,1);
+  else if(up&&nx<SW_+.05+WR&&p.z<.52&&mx<-.35*l)onLadder(SE,-1);
+  else if(!up&&leafX(p.x,p.z,nx,nz)){}
+  else if(stuck||!B(nx,nz)){p.x=nx;p.z=nz}else{if(!B(nx,p.z))p.x=nx;else if(!B(p.x,nz))p.z=nz}}
+ if(AV.lv===2){if(AV.turn){if(AV.go)turn(-PI/2,dt);else AV.turn=0}camera.position.set(p.x,DK+EYU,p.z)}
+ else if(AV.lv===0){const gy=gY(p.x,p.z);AV.y=AV.y===undefined?gy:AV.y+(gy-AV.y)*Math.min(1,dt*9);camera.position.set(p.x,EYE+AV.y,p.z)}
+ camera.rotation.set(pitch,yaw,0,'YXZ')}
 function tick(now){requestAnimationFrame(tick);
  if(tw){const k=Math.min(1,(now-tw.t0)/900),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;camera.position.lerpVectors(tw.p0,tw.p1,e);controls.target.lerpVectors(tw.t0v,tw.t1,e);if(k>=1)tw=null}
  if(shutK!==shutTo){const s=.012;setShutter(Math.abs(shutTo-shutK)<s?shutTo:shutK+Math.sign(shutTo-shutK)*s)}
- if(walk){const p=AV.pos,n=p.z<P+1.0&&Math.hypot(p.x-(DX0+DX1)/2,p.z-P)<1.25||p.z<P?1:0;if(n!==doorTo){doorTo=n;doorLab()}}
- if(doorK!==doorTo)setDoor(reduceMo||Math.abs(doorTo-doorK)<.03?doorTo:doorK+Math.sign(doorTo-doorK)*.03);
+ if(walk){const p=AV.pos,n=p.z<P+1.0&&Math.hypot(p.x-(DX0+DX1)/2,p.z-P)<1.25||p.z<P?1:0,q=doorSet===null?n:doorSet;if(q!==doorTo){doorTo=q;doorLab()}}
+ if(doorK!==doorTo&&!(walk&&inSwing()))setDoor(reduceMo||Math.abs(doorTo-doorK)<.03?doorTo:doorK+Math.sign(doorTo-doorK)*.03);
+ {const o=walk&&(AV.lv===1&&AV.s>1.45||AV.lv===2&&AV.pos.x<1.25&&AV.pos.z<.6)?1:0;if(barK!==o){barK=reduceMo||Math.abs(o-barK)<.05?o:barK+Math.sign(o-barK)*.05;BARG.rotation.y=sm(barK)*(PI/2-.03)}}
+ climbUI();
  CUT.visible=!!(VW&&VW.cut);LWG.visible=!CUT.visible;{const h=!walk&&VW&&VW.hide;[BOL,NAZ,DOORG].forEach(o=>o.visible=!h);TRK.forEach(o=>o.visible=!CUT.visible&&!h);if(CUT.visible!==cutWas){cutWas=CUT.visible;STREET.forEach(o=>{if(cutWas){o.userData.v=o.visible;o.visible=false}else o.visible=o.userData.v})}}
  if(!reduceMo)AC.tick(now);if(LAP&&now-LAP.last>800){LAP.last=now;if(((now/2500)|0)!==LAP.kk){LAP.kk=(now/2500)|0;LAP.k++}LAP.draw(now)}
  spiralA.rotation.y+=.004;spiralB.rotation.y+=.004;

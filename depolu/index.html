@@ -35,7 +35,6 @@ html,body{margin:0;height:100%;background:#141d30;color:var(--ink);font:15px/1.5
 .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .acts .shut{min-height:44px;padding:0 11px}
 @media(max-width:640px){.acts{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;max-width:100%;scrollbar-width:none}.acts::-webkit-scrollbar{display:none}.acts .shut{padding:0 12px;font-size:13px}#walk{order:-3}#yoldes{order:-2}#agacdes{order:-1}#desen{order:-1}#depokapi{order:-4}}
-a.shut{display:inline-flex;align-items:center;text-decoration:none}
 .shut{flex:none;min-height:56px;padding:0 16px;border-radius:14px;border:0;background:var(--panel);color:#E6ECF7;font:500 14px Inter,sans-serif;cursor:pointer;white-space:nowrap}
 .shut[aria-pressed=true]{background:#F5F1EA;color:#1F3B73}
 .shut:focus-visible{outline:2px solid #8FE6F2;outline-offset:2px}
@@ -54,16 +53,23 @@ a.shut{display:inline-flex;align-items:center;text-decoration:none}
 .load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font:600 20px Fraunces,serif;color:#F5F1EA;background:#141d30;transition:opacity .6s}
 @media(max-width:640px){.top{flex-direction:column}.cap{max-width:none}.brand h1{font-size:22px}.hint{display:none}}
 @media(prefers-reduced-motion:reduce){.load{transition:none}}
+/* design switch: same place on both pages, in the free top row */
+.tas{position:fixed;left:50%;top:9px;transform:translateX(-50%);z-index:4;display:flex;gap:2px;padding:3px;border-radius:25px;background:var(--panel)}
+.tas a{display:flex;align-items:center;min-height:44px;padding:0 20px;border-radius:22px;color:#E6ECF7;font:500 14px Inter,sans-serif;text-decoration:none;white-space:nowrap}
+.tas a[aria-current]{background:#F5F1EA;color:#1F3B73;cursor:default}
+.tas a:focus-visible{outline:2px solid #8FE6F2;outline-offset:2px}
+@media(max-width:640px){.tas{left:auto;right:16px;transform:none}.tas a{padding:0 12px}}
 </style>
 </head>
 <body>
 <div id="stage" aria-label="Kalipso dükkânının depolu tasarımının etkileşimli 3D modeli" role="img"></div>
 <button type="button" class="info" id="info" aria-expanded="true" aria-controls="top">Bilgiyi gizle</button>
+<nav class="tas" id="tas" aria-label="Tasarım seçimi"><a href="../">Deposuz</a><a href="./" aria-current="page">Depolu</a></nav>
 <div class="top" id="top">
   <div class="brand"><h1>Kalipso · 3D, Depolu tasarım</h1><p>335 × 480 cm, tavan 350 cm: önde 350 cm satış alanı, arkada 130 cm iki katlı depo. Elektrikli kepenk 95 × 200, pencere 70 × 135. İç mekân beyaz: MDF lake panel kapaklar, açık meşe raflar. Tezgâhlar 90 cm.</p></div>
   <div class="cap" id="cap" aria-live="polite"><b>Kapıdan bakış</b>İçeri giren müşterinin ilk gördüğü sahne.</div>
 </div>
-<div class="bar" id="bar"><div class="views" id="views" role="toolbar" aria-label="Görünümler"></div><div class="acts"><button type="button" class="shut" id="shut" aria-pressed="false">Kepengi kapat</button><button type="button" class="shut" id="klima" aria-pressed="false">Klimayı kapat</button><button type="button" class="shut" id="baza" aria-pressed="false">Bazaları çıkar</button><button type="button" class="shut" id="yoldes">Yol: desen 1/4 Kayrak</button><button type="button" class="shut" id="desen">Orta merdiven: desen 1/5 Dalga</button><button type="button" class="shut" id="depokapi" aria-pressed="false">Depo kapısını aç</button><button type="button" class="shut" id="agacdes">Ağaç: desen 1/3 Nazar yağmuru</button><button type="button" class="shut" id="walk" aria-pressed="false">Gezin</button><a class="shut" id="deposuz" href="../">Deposuz tasarım</a></div></div>
+<div class="bar" id="bar"><div class="views" id="views" role="toolbar" aria-label="Görünümler"></div><div class="acts"><button type="button" class="shut" id="shut" aria-pressed="false">Kepengi kapat</button><button type="button" class="shut" id="klima" aria-pressed="false">Klimayı kapat</button><button type="button" class="shut" id="baza" aria-pressed="false">Bazaları çıkar</button><button type="button" class="shut" id="yoldes">Yol: desen 1/4 Kayrak</button><button type="button" class="shut" id="desen">Orta merdiven: desen 1/5 Dalga</button><button type="button" class="shut" id="depokapi" aria-pressed="false">Depo kapısını aç</button><button type="button" class="shut" id="agacdes">Ağaç: desen 1/3 Nazar yağmuru</button><button type="button" class="shut" id="walk" aria-pressed="false">Gezin</button></div></div>
 
 <div class="joy" id="joy" hidden aria-label="Yürüme çubuğu"><div class="knob" id="knob"></div></div>
 <div class="hint">Sürükle: döndür · iki parmak / tekerlek: yakınlaş · “Gezin” ile içeride yürü</div>
@@ -1202,7 +1208,10 @@ const bar=document.getElementById('views'),cap=document.getElementById('cap');
 bar.innerHTML=views.map(v=>`<button type="button" data-id="${v.id}" aria-pressed="false">${v.name}</button>`).join('');
 let tw=null,walk=false,viewFov=null,VW=null;/* loose street items, hidden in the section view */STREET=scene.children.slice(nOut).filter(o=>!o.isLight&&o!==facade&&o!==OPP&&o.position.z>D+.05);
 /* address = chosen patterns + view; other query values and old #links stay as they are */
-function setAddr(id){try{const q=new URLSearchParams(location.search);[['yol',YOL.i],['orta',MSP.i],['agac',AGC.i]].forEach(([k,i])=>i?q.set(k,i+1):q.delete(k));const s=q.toString();history.replaceState(null,'',location.pathname+(s?'?'+s:'')+(id?'#'+id:location.hash))}catch(e){}}
+/* the design switch carries the same patterns and view to the other page */
+const tasA=[...document.querySelectorAll('#tas a')];tasA.forEach(a=>{a.dataset.h=a.getAttribute('href');if(a.hasAttribute('aria-current'))a.addEventListener('click',e=>e.preventDefault())});
+function setAddr(id){try{const q=new URLSearchParams(location.search);[['yol',YOL.i],['orta',MSP.i],['agac',AGC.i]].forEach(([k,i])=>i?q.set(k,i+1):q.delete(k));const s=q.toString();history.replaceState(null,'',location.pathname+(s?'?'+s:'')+(id?'#'+id:location.hash))}catch(e){}
+ tasA.forEach(a=>a.href=a.dataset.h+location.search+location.hash)}
 function setFov(){const small=stage.clientWidth<640,f=viewFov?viewFov[small?1:0]:(small?72:62);if(camera.fov!==f){camera.fov=f;camera.updateProjectionMatrix()}}
 function go(id,instant){if(walk)setWalk(false);const v0=views.find(x=>x.id===id)||views[0],v=v0.m&&stage.clientWidth<640?{...v0,...v0.m}:v0,vp=stage.clientWidth<640&&v.pm||v.p;bar.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===v.id));cap.innerHTML='';viewFov=v.fov||null;VW=v;doorTo=v.door||doorMan;doorLab();setFov();const b=document.createElement('b');b.textContent=v.cap[0];cap.append(b,document.createTextNode(capT(v.cap[1])));
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;

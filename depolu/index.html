@@ -60,17 +60,22 @@ html,body{margin:0;height:100%;background:#141d30;color:var(--ink);font:15px/1.5
 @media(max-width:640px){.top{flex-direction:column}.cap{max-width:none}.brand h1{font-size:22px}.hint{display:none}}
 @media(prefers-reduced-motion:reduce){.load{transition:none}}
 /* design switch: same place on both pages, in the free top row */
-.tas{position:fixed;left:50%;top:9px;transform:translateX(-50%);z-index:4;display:flex;gap:2px;padding:3px;border-radius:25px;background:var(--panel)}
-.tas a{display:flex;align-items:center;min-height:44px;padding:0 20px;border-radius:22px;color:#E6ECF7;font:500 14px Inter,sans-serif;text-decoration:none;white-space:nowrap}
+.ustb{position:fixed;left:50%;top:9px;transform:translateX(-50%);z-index:4;display:flex;flex-direction:row-reverse;gap:10px}
+.tas{display:flex;gap:2px;padding:3px;border-radius:25px;background:var(--panel)}
+.tas a,.tas button{display:flex;align-items:center;min-height:44px;padding:0 20px;border-radius:22px;color:#E6ECF7;font:500 14px Inter,sans-serif;text-decoration:none;white-space:nowrap}
+.tas button{gap:7px;border:0;background:transparent;cursor:pointer;touch-action:manipulation}
+.tas svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tas button[aria-pressed=true]{background:#F5F1EA;color:#1F3B73}
 .tas a[aria-current]{background:#F5F1EA;color:#1F3B73;cursor:default}
-.tas a:focus-visible{outline:2px solid #8FE6F2;outline-offset:2px}
-@media(max-width:640px){.tas{left:auto;right:16px;transform:none}.tas a{padding:0 12px}}
+.tas a:focus-visible,.tas button:focus-visible{outline:2px solid #8FE6F2;outline-offset:2px}
+@media(max-width:860px){.ustb{left:auto;right:16px;transform:none;flex-direction:column;align-items:flex-end;gap:6px}.top{top:122px}}
+@media(max-width:640px){.tas a,.tas button{padding:0 12px}}
 </style>
 </head>
 <body>
 <div id="stage" aria-label="Kalipso dükkânının depolu tasarımının etkileşimli 3D modeli" role="img"></div>
 <button type="button" class="info" id="info" aria-expanded="true" aria-controls="top">Bilgiyi gizle</button>
-<nav class="tas" id="tas" aria-label="Tasarım seçimi"><a href="../">Deposuz</a><a href="./" aria-current="page">Depolu</a></nav>
+<div class="ustb"><div class="tas isik" id="isik" role="group" aria-label="Işık"><button type="button" data-n="0" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>Gündüz</button><button type="button" data-n="1" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z"/></svg>Gece</button></div><nav class="tas" id="tas" aria-label="Tasarım seçimi"><a href="../">Deposuz</a><a href="./" aria-current="page">Depolu</a></nav></div>
 <div class="top" id="top">
   <div class="brand"><h1>Kalipso · 3D, Depolu tasarım</h1><p>335 × 480 cm, tavan 350 cm: önde 350 cm satış alanı, arkada 130 cm iki katlı depo. Elektrikli kepenk 95 × 200, pencere 70 × 135. İç mekân beyaz: MDF lake panel kapaklar, açık meşe raflar. Tezgâhlar 90 cm.</p></div>
   <div class="cap" id="cap" aria-live="polite"><b>Kapıdan bakış</b>İçeri giren müşterinin ilk gördüğü sahne.</div>
@@ -97,7 +102,43 @@ const controls=new THREE.OrbitControls(camera,renderer.domElement);
 controls.enableDamping=true;controls.dampingFactor=0.08;controls.minDistance=0.3;controls.maxDistance=16;
 function ctex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping}return t}
 function rep(t,x,y){const c=t.clone();c.needsUpdate=true;c.wrapS=c.wrapT=THREE.RepeatWrapping;c.repeat.set(x,y);return c}
-const M=o=>new THREE.MeshStandardMaterial(Object.assign({roughness:.85,metalness:0},o));
+/* ---------- day / night ----------
+   One number N (0 = day, 1 = night) drives everything, so nothing is compiled or rebuilt at the switch. Every lit material knows where it stands: inside the shop the light stays as it is by day; outside, night replaces the daylight by moonlight + a small table of lamp light (FLD), computed once at load from the real positions of all lamps. That way 30 lanterns, spots, LEDs and signs cost two texture reads instead of 80 lights.
+   userData.e = [day, night] strength of the material's own glow, userData.g = 1: painted light, not a surface */
+const GN={uN:{value:0},uIn:{value:1},uSh:{value:0},uF:{value:null},uDp:{value:null},uDr:{value:null},uWn:{value:null},uBed:{value:new THREE.Vector4(0,0,0,0)}},GD={x0:-12,x1:9,y0:-1,y1:7,z0:D-.2,z1:D+6,nx:84,ny:32,nz:26,mx:2.5};
+const gnHook=function(s){const u=this.userData;Object.assign(s.uniforms,GN,{uE:{value:new THREE.Vector2(...(u.e||[1,1]))},uG:{value:u.g||0}});
+ s.vertexShader='varying vec3 gW;\n'+s.vertexShader.replace('#include <fog_vertex>',`#include <fog_vertex>
+ vec4 gw=vec4(transformed,1.);
+ #ifdef USE_INSTANCING
+ gw=instanceMatrix*gw;
+ #endif
+ gW=(modelMatrix*gw).xyz;`);
+ const f=v=>v.toFixed(4);
+ s.fragmentShader=`varying vec3 gW;uniform float uN,uIn,uSh,uG;uniform vec2 uE;uniform sampler2D uF,uDp;uniform vec4 uDr,uWn,uBed;
+ vec4 gSl(vec2 q,float k){return texture2D(uF,(vec2(mod(k,8.),floor(k/8.))+q)/vec2(8.,4.));}
+ /* lamp light at a point of the street: rgb = light, a = share of the lanterns */
+ vec4 gFld(vec3 p){vec3 u=(p-vec3(${f(GD.x0)},${f(GD.y0)},${f(GD.z0)}))/vec3(${f(GD.x1-GD.x0)},${f(GD.y1-GD.y0)},${f(GD.z1-GD.z0)});vec3 o=step(vec3(0.),u)*step(u,vec3(1.));if(o.x*o.y*o.z<.5)return vec4(0.);
+  vec2 q=(vec2(u.x,u.z)*vec2(${f(GD.nx-1)},${f(GD.nz-1)})+.5)/vec2(${f(GD.nx)},${f(GD.nz)});float y=u.y*${f(GD.ny-1)},k=floor(y);vec4 c=mix(gSl(q,k),gSl(q,min(k+1.,${f(GD.ny-1)})),y-k);return vec4(c.rgb*c.rgb*${f(GD.mx)},c.a);}
+ /* light that falls out through an opening of the front wall (r = x0, x1, y0, y1): follows the shutter */
+ float gOpen(vec3 p,vec3 n,vec4 r,vec3 l){if(p.z<${f(D)}+.02||r.w-r.z<.02)return 0.;vec3 d=p-l;float t=(${f(D)}-l.z)/d.z;vec2 h=l.xy+d.xy*t;float g=p.z-${f(D)},s=.03+.13*g;
+  float m=smoothstep(r.x-s,r.x+s,h.x)*(1.-smoothstep(r.y-s,r.y+s,h.x))*smoothstep(r.z-s,r.z+s*.5,h.y+s*.5)*(1.-smoothstep(r.w-s,r.w+s,h.y));return m*(.25+.75*max(0.,dot(n,-normalize(d))))/(1.+.32*g*g);}
+ `+s.fragmentShader.replace('#include <aomap_fragment>',`#include <aomap_fragment>
+ {bool ins=gW.z<${f(D)}+.001&&gW.z>-.2&&gW.x>-.2&&gW.x<${f(W)}+.2&&gW.y<3.62&&(gW.z<${f(D)}-.03||gW.x>.001&&gW.x<${f(W)}-.001);
+ if(ins){if(uN>0.){vec3 k=mix(vec3(1.),vec3(.97,.91,.80)*uIn,uN);
+   if(uBed.w>0.){k*=1.-.38*uN*(1.-smoothstep(.55,1.18,gW.z))*smoothstep(2.1,2.5,gW.y);vec3 d=uBed.xyz-gW;k+=uN*uBed.w*vec3(1.,.62,.28)*max(0.,.3+.7*dot(inverseTransformDirection(normal,viewMatrix),normalize(d)))/(1.+9.*dot(d,d));}
+   reflectedLight.directDiffuse*=k;reflectedLight.indirectDiffuse*=k;reflectedLight.directSpecular*=k;reflectedLight.indirectSpecular*=k;totalEmissiveRadiance*=mix(1.,uIn,uN);}}
+ else{float e=mix(uE.x,uE.y,uN);totalEmissiveRadiance*=e;
+  if(uG>.5){vec3 c=mix((reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)*uE.x,diffuseColor.rgb*uE.y,uN);reflectedLight.directDiffuse=c;reflectedLight.indirectDiffuse=reflectedLight.directSpecular=reflectedLight.indirectSpecular=vec3(0.);}
+  else if(uN>0.){vec3 n=inverseTransformDirection(normal,viewMatrix),a=abs(n);vec4 l=gFld(gW+n*.26);
+   vec2 q=a.y>.6?gW.xz:a.x>.7?gW.zy:gW.xy;float dp=texture2D(uDp,q*.85).r;
+   vec3 w=l.rgb*mix(1.,(.70+.85*dp)*(a.y>.6&&n.y>0.?2.5:.85),l.a);
+   w+=vec3(1.,.74,.44)*uIn*(1.15*gOpen(gW,n,vec4(uDr.xyz,uDr.w*(1.-uSh)),vec3((uDr.x+uDr.y)*.5,2.75,${f(D-1.7)}))+.8*gOpen(gW,n,uWn,vec3((uWn.x+uWn.y)*.5,2.6,${f(D-1.3)})));
+   w=1.02*(1.-exp(-w*vec3(1.,.9,.72)));
+   vec3 m=vec3(.024,.046,.092)*(.8+.35*n.y)+vec3(.068,.086,.135)*max(0.,dot(n,vec3(.52,.74,-.42)))+vec3(.03,.04,.07)*max(0.,n.z);
+   vec3 c=diffuseColor.rgb*(1.-.45*metalnessFactor)*(m+w)+reflectedLight.directSpecular*.12+w*w*.05*(1.-roughnessFactor);
+   reflectedLight.directDiffuse=mix(reflectedLight.directDiffuse,c,uN);float z=1.-uN;reflectedLight.indirectDiffuse*=z;reflectedLight.directSpecular*=z;reflectedLight.indirectSpecular*=z;}}}`)};
+const M=o=>{const m=new THREE.MeshStandardMaterial(Object.assign({roughness:.85,metalness:0},o));m.onBeforeCompile=gnHook;return m};
+const GLO=[],glow=(m,day,night)=>{GLO.push([m.color,new THREE.Color(day),new THREE.Color(night)]);return m},SPT=[];/* LEDs and lenses: colour by day and by night; SPT = every outdoor spot */
 const B=o=>new THREE.MeshBasicMaterial(o);
 let G=scene;
 function add(m){G.add(m);return m}
@@ -218,7 +259,7 @@ function stallPanel(kind){return ctex(700,820,(g,w,h)=>{pegBg(g,w,h);
 const crestT=ctex(512,96,(g)=>{g.clearRect(0,0,512,96);g.fillStyle='#F4F1EA';g.beginPath();g.moveTo(0,96);g.lineTo(0,40);for(let i=0;i<=8;i++){g.quadraticCurveTo(i*64-32,i%2?10:46,i*64,30)}g.lineTo(512,96);g.closePath();g.fill();g.strokeStyle='#CFC8BB';g.lineWidth=4;g.stroke()});
 const scallopT=ctex(512,64,(g)=>{g.clearRect(0,0,512,64);g.fillStyle='#163F85';g.fillRect(0,0,512,26);for(let i=0;i<16;i++){g.beginPath();g.arc(16+i*32,26,16,0,Math.PI);g.fill()}g.strokeStyle='#C9D3E6';g.lineWidth=2.5;for(let i=0;i<16;i++){g.beginPath();g.arc(16+i*32,26,14.5,0,Math.PI);g.stroke()}});
 const wickerT=ctex(256,256,(g)=>{g.clearRect(0,0,256,256);g.strokeStyle='#E9DCC0';g.lineWidth=5;for(let i=0;i<14;i++){g.beginPath();g.moveTo(Math.random()*256,0);g.bezierCurveTo(Math.random()*256,90,Math.random()*256,170,Math.random()*256,256);g.stroke();g.beginPath();g.moveTo(0,Math.random()*256);g.bezierCurveTo(90,Math.random()*256,170,Math.random()*256,256,Math.random()*256);g.stroke()}});
-const wickerM=M({map:wickerT,transparent:true,alphaTest:.3,side:THREE.DoubleSide,emissive:0x8a6a3a,emissiveIntensity:.5});
+const wickerM=M({map:wickerT,transparent:true,alphaTest:.3,side:THREE.DoubleSide,emissive:0xA8642A,emissiveIntensity:.5,userData:{e:[.2,2.6]}});
 
 /* ---------- dimensions (cm → m) ----------
    front wall, plan x from left wall: 0–80 wall · 80–150 window (70 × 135, sill 70) · 150–220 wall (kolon) · 220–315 door (95 × 200) · 315–335 wall */
@@ -510,17 +551,17 @@ const RG_=.62;{const rx=SW_+.025,rw=M({color:0xB98A55,roughness:.6});[RG_,DE-.03
 gather(nDk,'ustkat');
 /* ---------- resting bed upstairs: base + mattress 90 × 190 along the back wall, head at the far side wall; the landing at the stair stays free ---------- */
 /* BED: x, y, z of the centre, w, h, d; also the obstacle for "Gezin". Mattress top 33 cm above the deck. No drawer or lid: the strip beside the bed is only ~26 cm and the lid would hit the ceiling */
-const nBd=cnt(),BED=[[2.385,0,.46,1.90,.33,.90]];{const X0=1.435,X1=3.335,Z0=.01,Z1=.91,y0=DK,oak=M({color:0xD9BC8C,roughness:.6}),wht=M({color:0xF4F2EC,roughness:.5}),sheet=M({color:0xFBFAF6,roughness:.95});
+const nBd=cnt(),BED=[[2.385,0,.46,1.90,.33,.90],
+ [3.095,0,1.055,.47,.36,.22],[2.40,0,1.055,.90,.26,.22]];/* bedside unit and the long open bin beside the mattress */
+{const X0=1.435,X1=3.335,Z0=.01,Z1=.91,y0=DK,oak=M({color:0xD9BC8C,roughness:.6}),wht=M({color:0xF4F2EC,roughness:.5}),sheet=M({color:0xFBFAF6,roughness:.95});
  /* rounded slab: top view w × d, soft vertical edges and corners */
  const slab=(w,h,d,r,m,x,y,z)=>{const s=new THREE.Shape(),a=w/2-r,b=d/2-r,c=.03;s.moveTo(-a,-b-0);[[a,-b,a-0,-b],[a,b],[-a,b],[-a,-b]].forEach(([px,py])=>s.lineTo(px,py));const g=new THREE.ExtrudeGeometry(s,{depth:h-2*r,bevelEnabled:true,bevelThickness:r,bevelSize:r,bevelSegments:4,curveSegments:4});g.rotateX(-PI/2);const o=new THREE.Mesh(g,m);o.position.set(x,y+r,z);return add(o)};
  const cx=(X0+X1)/2,cz=(Z0+Z1)/2;
  /* low base: recessed dark plinth, white body, light-oak rim */
  box(1.82,.03,.82,M({color:0x5A5046,roughness:.9}),cx,y0+.015,cz);box(1.90,.12,.90,wht,cx,y0+.09,cz);box(1.90,.02,.90,oak,cx,y0+.16,cz);
  slab(1.89,.16,.89,.035,sheet,cx,y0+.17,cz);
- /* quilt: one bent sheet, over the front edge and the foot */
- const qT=ctex(1024,512,(g,w,h)=>{g.fillStyle='#1E3F86';g.fillRect(0,0,w,h);const wv=(y,a,c,l)=>{g.strokeStyle=c;g.lineWidth=l;g.beginPath();for(let x=0;x<=w;x+=8)g[x?'lineTo':'moveTo'](x,y+Math.sin(x/w*PI*8+a)*13);g.stroke()};
-   for(let i=0;i<6;i++){const y=50+i*86;wv(y,i*.9,'#2FA3B2',26);wv(y+24,i*.9,'#F2EDE0',5);wv(y-24,i*.9,'#7CC7D0',4)}
-   g.strokeStyle='rgba(255,255,255,.10)';g.lineWidth=2;for(let i=-8;i<24;i++){g.beginPath();g.moveTo(i*64,0);g.lineTo(i*64+h,h);g.moveTo(i*64+h,0);g.lineTo(i*64,h);g.stroke()}});
+ /* plain linen cover: one bent sheet, over the front edge and the foot */
+ const qT=ctex(512,512,(g,w,h)=>{g.fillStyle='#D9C8AC';g.fillRect(0,0,w,h);let s=9;const r=()=>(s=(s*9301+49297)%233280)/233280;for(let i=0;i<256;i++){g.fillStyle=r()<.5?'rgba(255,250,238,'+(.02+r()*.06)+')':'rgba(120,95,60,'+(.015+r()*.04)+')';g.fillRect(i*2,0,1+r()*1.5,h);g.fillRect(0,i*2,w,1+r()*1.5)}},true);qT.repeat.set(3.4,2.8);
  const cloth=(xa,xb,foot,m,lift,drop)=>{const nx=48,nz=40,g=new THREE.PlaneGeometry(1,1,nx,nz),p=g.attributes.position,T=y0+.33+lift,R=.035,za=Z0+.012,zb=Z1+.004+lift,F=X0-.004-lift,len=zb-za-R,Lz=len+R*PI/2+drop,Lx=xb-xa+(foot?R*PI/2+drop:0);
    const bend=(s,l)=>s<l?[s,0]:s<l+R*PI/2?[l+R*Math.sin((s-l)/R),-R*(1-Math.cos((s-l)/R))]:[l+R,-R-(s-l-R*PI/2)];
    for(let i=0;i<p.count;i++){const u=i%(nx+1)/nx,v=(i/(nx+1)|0)/nz,[dz,ez]=bend(v*Lz,len),[dx,ex]=foot?bend((1-u)*Lx,xb-F-R):[(1-u)*Lx,0],pf=.004*Math.sin(u*21)*Math.sin(v*13)*(ez<-R||ex<-R?0:1);p.setXYZ(i,xb-dx,T+Math.min(ez,ex)+pf,za+dz)}
@@ -530,11 +571,28 @@ const nBd=cnt(),BED=[[2.385,0,.46,1.90,.33,.90]];{const X0=1.435,X1=3.335,Z0=.01
  /* pillow and one small cushion */
  const pil=(w,d,t,m,x,y,z,rz,ry=0)=>{const g=new THREE.SphereGeometry(1,28,18),p=g.attributes.position;for(let i=0;i<p.count;i++){const a=p.getX(i),b=p.getY(i),c=p.getZ(i),q=Math.pow(Math.pow(Math.abs(a),4)+Math.pow(Math.abs(c),4),.25)||1,k=Math.hypot(a,c)/q;p.setXYZ(i,a*k*w/2,Math.sign(b)*Math.pow(Math.abs(b),.8)*t/2,c*k*d/2)}g.computeVertexNormals();const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.rotation.set(0,ry,rz);return add(o)};
  pil(.44,.68,.13,sheet,3.08,y0+.40,cz,.12);
- pil(.13,.36,.36,M({color:0x2FA3B2,roughness:.9}),2.80,y0+.485,cz+.05,-.35);
- {const d=disc(.085,nazarM,0,0,0,0);d.position.set(2.728,y0+.513,cz+.05);d.rotation.set(0,-PI/2,0);d.rotation.order='ZYX';d.rotation.z=-.35}
+ pil(.42,.62,.12,M({color:0xD3C4AA,roughness:.95}),3.10,y0+.492,cz+.01,.17);
+ /* bedside: open-topped unit 47 × 22 × 36 + open bin 90 × 22 × 26 in the 25 cm strip; the mattress side hides the fronts, so everything is reached from above. The grille in the partition starts at 40 cm: nothing tall stands before it */
+ {const z0=.945,z1=1.165,zc=1.055,t=.015;
+  const bin=(xa,xb,h,rim)=>{const xc=(xa+xb)/2,w=xb-xa;box(w,.015,.22,wht,xc,y0+.03,zc);[z0+t/2,z1-t/2].forEach(z=>box(w,h-.025,t,wht,xc,y0+.0125+(h-.0125)/2-.006,z));[xa+t/2,xb-t/2].forEach(x=>box(t,h-.025,.22-2*t,wht,x,y0+.0125+(h-.0125)/2-.006,zc));if(rim){[z0+.01,z1-.01].forEach(z=>box(w,.012,.02,oak,xc,y0+h-.006,z));[xa+.01,xb-.01].forEach(x=>box(.02,.012,.18,oak,x,y0+h-.006,zc))}[xa+.05,xb-.05].forEach(x=>box(.03,.0225,.18,oak,x,y0+.01125,zc))};
+  bin(1.95,2.85,.26,true);bin(2.86,3.33,.36,false);
+  /* top: oak board on the wall half, open pocket on the other half */
+  box(.29,.018,.22,oak,3.185,y0+.351,zc);[z0+.01,z1-.01].forEach(z=>box(.18,.018,.02,oak,2.95,y0+.351,z));box(.02,.018,.18,oak,2.87,y0+.351,zc);box(.015,.30,.19,wht,3.0475,y0+.19,zc);
+  /* two thin shelves above the grille, end fixed to the side wall */
+  [[2.62,.70,.14],[2.90,.95,.12]].forEach(([x,y,d])=>{box(3.348-x,.02,d,oak,(x+3.348)/2,y0+y,1.179-d/2);box(3.348-x-.04,.045,.012,wht,(x+3.348)/2,y0+y-.0325,1.173)});
+  /* things: books, glass, phone, small plant, folded blanket */
+  const bk=(x,y,z,w,h,d,c,rz=0)=>{const m=box(w,h,d,M({color:c,roughness:.8}),x,y+h/2,z);m.rotation.z=rz;return m},pg=M({color:0xF6F1E4});
+  [[.024,.19,0x3E5A73],[.018,.17,0xB5654A],[.030,.20,0xE6DCC8],[.020,.18,0x6E7F63]].reduce((x,[w,h,c])=>{bk(x+w/2,y0+.71,1.105,w,h,.115,c);return x+w+.002},2.70);bk(2.815,y0+.708,1.105,.02,.175,.115,0xC9A45C,.13);
+  bk(3.21,y0+.36,1.075,.13,.022,.17,0x4C6A80);box(.124,.016,.164,pg,3.212,y0+.371,1.073);
+  {const p=box(.072,.008,.15,M({color:0x16181C,roughness:.25}),3.10,y0+.364,1.05);p.rotation.y=.12}
+  {const m=M({color:0xDDEBEE,transparent:true,opacity:.42,roughness:.1,depthWrite:false});cyl(.031,.027,.10,m,3.295,y0+.41,.985,20);cyl(.028,.0265,.055,M({color:0xBFDCE4,transparent:true,opacity:.5,roughness:.1,depthWrite:false}),3.295,y0+.39,.985,20)}
+  cyl(.038,.03,.07,M({color:0xF1ECE2,roughness:.7}),3.24,y0+.745,1.11,20);{const lf=M({color:0x6F9168,roughness:.8});for(let k=0;k<9;k++){const a=k*2.4,s=new THREE.Mesh(new THREE.SphereGeometry(1,10,6),lf);s.scale.set(.012,.045,.006);s.position.set(3.24+Math.cos(a)*.022,y0+.81+(k%3)*.012,1.11+Math.sin(a)*.022);s.rotation.set(Math.sin(a)*.5,a,-Math.cos(a)*.5);add(s)}}
+  box(.17,.09,.10,M({color:0xD8C6A4,roughness:.95}),3.10,y0+1.005,1.115);box(.175,.012,.105,oak,3.10,y0+1.055,1.115);
+  slab(.40,.055,.17,.022,M({color:0xAEBBC2,roughness:.95}),2.62,y0+.045,zc);slab(.39,.055,.17,.022,M({color:0xE4DACA,roughness:.95}),2.62,y0+.10,zc);slab(.38,.055,.165,.022,M({color:0xAEBBC2,roughness:.95}),2.62,y0+.155,zc);
+  [[2.02,.21,0xB5654A],[2.045,.20,0xF0E8D8],[2.07,.215,0x3E5A73]].forEach(([x,h,c])=>bk(x,y0+.04,zc,.02,h,.15,c))}
  /* small warm reading lamp on the back wall, socket beside it, smoke detector over the landing */
  const br=M({color:0xB98A3C,metalness:.6,roughness:.35});{const c=cyl(.035,.035,.012,br,3.0,y0+.72,.006,20);c.rotation.x=PI/2;const a=cyl(.006,.006,.09,br,3.0,y0+.72,.05,8);a.rotation.x=PI/2;cyl(.028,.05,.075,M({color:0xFFF0D2,emissive:0xFFC87A,emissiveIntensity:.75,roughness:.8}),3.0,y0+.70,.10,20);cyl(.012,.028,.012,br,3.0,y0+.743,.10,20);
-  const gl=ctex(128,128,g=>{const q=g.createRadialGradient(64,64,4,64,64,64);q.addColorStop(0,'rgba(255,205,130,.55)');q.addColorStop(1,'rgba(255,205,130,0)');g.fillStyle=q;g.fillRect(0,0,128,128)});const o=plane(.62,.62,new THREE.MeshBasicMaterial({map:gl,transparent:true,depthWrite:false}),3.0,y0+.68,.004)}
+  const gl=ctex(128,128,g=>{const q=g.createRadialGradient(64,64,4,64,64,64);q.addColorStop(0,'rgba(255,205,130,.55)');q.addColorStop(1,'rgba(255,205,130,0)');g.fillStyle=q;g.fillRect(0,0,128,128)});plane(.62,.62,new THREE.MeshBasicMaterial({map:gl,transparent:true,depthWrite:false}),3.0,y0+.68,.004)}
  box(.085,.085,.01,wht,2.80,y0+.56,.005);{const s=cyl(.022,.022,.004,M({color:0xD9D7D0}),2.80,y0+.56,.0105,20);s.rotation.x=PI/2;[-.009,.009].forEach(q=>{const k=cyl(.0025,.0025,.003,M({color:0x333333}),2.80+q,y0+.56,.013,8);k.rotation.x=PI/2})}
  var SMK=new THREE.Group();gm(SMK,new THREE.CylinderGeometry(.05,.055,.03,24),wht,0,0,0);gm(SMK,new THREE.CylinderGeometry(.006,.006,.004,8),M({color:0xD23B2F,emissive:0xD23B2F,emissiveIntensity:.6}),.03,-.016,0);SMK.position.set(1.05,H-.015,.42);add(SMK)}
 gather(nBd,'yatak');
@@ -688,7 +746,7 @@ const XR1_=W+3.3;
 /* bayrak tabelalar: Ø50 yuvarlak, içten ışıklı kutu (çift taraflı), duvara dik; biri tentelerin başında (sol uç), biri sonunda (yola bakan uç) */
 {const fT=ltex(512,512,(g,w,h)=>{ci(g,256,256,256,'#F5EFE6');ci(g,256,256,238,KC);g.strokeStyle='#F5EFE6';g.lineWidth=5;g.beginPath();g.arc(256,256,222,0,7);g.stroke();embS(g,256-78,62,1.56,'#FFFFFF',KO,KC);
   const tw=kword(g,0,0,64,'#FFFFFF',KO,KC,true);kword(g,256-tw/2,340,64,'#FFFFFF',KO,KC);ksub(g,256,388,15,'#F5EFE6',KO,true)});
- const fM=M({map:fT,emissive:0xFFFFFF,emissiveMap:fT,emissiveIntensity:.55,roughness:.4}),rimM=M({color:0xE0BC72,metalness:.6,roughness:.35}),arm=M({color:0x1B1B1B,metalness:.4,roughness:.4});
+ const fM=M({map:fT,emissive:0xFFFFFF,emissiveMap:fT,emissiveIntensity:.55,roughness:.4,userData:{e:[.2,1.25]}}),rimM=M({color:0xE0BC72,metalness:.6,roughness:.35}),arm=M({color:0x1B1B1B,metalness:.4,roughness:.4});
  function flagSign(fx,fy,out){const fzc=fz+.1+out;disc(.25,fM,fx+.05,fy,fzc,PI/2);disc(.25,fM,fx-.05,fy,fzc,-PI/2);
   const rim=cyl(.255,.255,.1,rimM,fx,fy,fzc,40,true);rim.rotation.z=PI/2;
   box(.03,.03,out+.38,arm,fx,fy+.31,fz+(out+.38)/2);box(.06,.14,.02,arm,fx,fy+.31,fz+.01);[fzc-.15,fzc+.15].forEach(z=>box(.008,.06,.008,arm,fx,fy+.27,z));
@@ -721,7 +779,7 @@ const tileT=ctex(256,128,(g)=>{const c=['#1E4FA8','#2C9FB0','#E8A33D','#F5F1EA',
 /* the side street, laid out from the photos (sizes estimated): whole street in 2 cm outdoor porcelain 60 × 60, matt anti-slip (R11), warm travertine look; the colourful tile mat at the door stays.
    Left: 15 cm platform in front of window + kolon (red tiled riser, small blue step), then the colourful stairs going up. Right: past the pole 4 steps down to the lower wooden deck, big eucalyptus in a white planter.
    Across the street: a covered terrace under a wooden roof (shown only from inside the street). Linear drain grate along the street in front of the platform. The vitrin stays glass. */
-const OPP=new THREE.Group();scene.add(OPP);
+const GWN=[],OPP=new THREE.Group();scene.add(OPP);
 /* lower stair: riser heights from top to bottom, total drop */
 const LRS=[.15,.15,.15,.15,.08],LD=.68;
 /* switchable patterns; the choice travels in the address: ?yol=1-4&orta=1-5&agac=1-3 */
@@ -981,9 +1039,9 @@ const MSP={i:QP('orta',5),set:null,names:['Dalga','Nazar dizisi','Taş görünü
   const swp=(prof,x0,x1,z0,z1,q)=>{const pts=[];[[x1-q,z1-q,0],[x0+q,z1-q,1],[x0+q,z0+q,2],[x1-q,z0+q,3]].forEach(([x,z,k])=>{for(let i=0;i<=6;i++){const a=(k+i/6)*PI/2;pts.push([x,z,Math.cos(a),Math.sin(a),k===0||k===3?1:-1,k<2?1:-1])}});pts.push(pts[0]);const p=[],u=[],ix=[],m=prof.length;let L=0;pts.forEach(([x,z,cx,cz,mx,mz],i)=>{if(i){const o=pts[i-1];L+=Math.hypot(x+cx*q-o[0]-o[2]*q,z+cz*q-o[1]-o[3]*q)}let v=0;prof.forEach(([d,y],j)=>{if(j)v+=Math.hypot(d-prof[j-1][0],y-prof[j-1][1]);const e=q+d;/* inner edge: square mitre */p.push(x+(e<0?mx:cx)*e,y,z+(e<0?mz:cz)*e);u.push(L/.5,v/.25);if(i<pts.length-1&&j<m-1){const k=i*m+j;ix.push(k,k+m,k+1,k+1,k+m,k+m+1)}})});const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setIndex(ix);g.computeVertexNormals();return g};
   const rimG=swp([[-.13,.1],[-.13,.17],[-.122,.187],[-.105,.198],[-.08,.203],[-.05,.203],[-.025,.198],[-.008,.187],[0,.172],[-.004,.157],[-.016,.148],[-.05,.146]],CX-HX-.03,CX+HX+.05,CZ-HZ,CZ+HZ+.05,.05);
   /* hidden LED under the rim: warm line + soft falling glow on the wall */
-  {const gT=ctex(8,64,(g,w,h)=>{const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'rgba(255,214,140,.42)');q.addColorStop(.35,'rgba(255,214,140,.13)');q.addColorStop(1,'rgba(255,214,140,0)');g.fillStyle=q;g.fillRect(0,0,w,h)}),gm2=B({map:gT,transparent:true,depthWrite:false});
+  {const gT=ctex(8,64,(g,w,h)=>{const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'rgba(255,214,140,.42)');q.addColorStop(.35,'rgba(255,214,140,.13)');q.addColorStop(1,'rgba(255,214,140,0)');g.fillStyle=q;g.fillRect(0,0,w,h)}),gm2=M({map:gT,transparent:true,depthWrite:false,userData:{e:[.15,1.7],g:1}});
    const pl=(w,h,x,y,z,ry)=>at(new THREE.PlaneGeometry(w,h).rotateY(ry),x,y,z);TR.add(new THREE.Mesh(mg([pl(1.25,.3,CX+HX+.006,-.004,CZ,PI/2),pl(1.5,.3,CX,-.004,CZ-HZ-.006,PI),pl(1.25,.145,CX-HX-.006,.0735,CZ,-PI/2)]),gm2));
-   TR.add(new THREE.Mesh(mg([bx(.012,.006,1.24,CX+HX+.012,.143,CZ),bx(.012,.006,1.24,CX-HX-.012,.143,CZ)]),ledM))}
+   TR.add(new THREE.Mesh(mg([bx(.012,.006,1.24,CX+HX+.012,.143,CZ),bx(.012,.006,1.24,CX-HX-.012,.143,CZ)]),glow(B({color:0xFFE2A8}),0xDAD7CE,0xFFEAC0)))}
   /* ---- crown: one round ring, concentric with the trunk, on eight thin arms from a padded belt; the belt has a tensioner so it can be let out as the tree grows */
   const Y1=2.95,R1=[.52,.52,.52],OX1=tcx(Y1)-CX,strapM=M({color:0xA3947F,roughness:.9}),padM=M({color:0x75685A,roughness:1}),buM=M({color:0x8D857A,roughness:.4,metalness:.4});
   /* belt at height y: felt/rubber pad that fills the bark relief, thin strap over it, tensioner on the side of the neighbour's wall; returns centre and outer radius */
@@ -1098,7 +1156,7 @@ const MSP={i:QP('orta',5),set:null,names:['Dalga','Nazar dizisi','Taş görünü
     const pT=ctex(1024,256,(g,W1,H1)=>{const q=g.createLinearGradient(0,0,W1,H1);q.addColorStop(0,'#D9B45C');q.addColorStop(.5,'#EBCB7C');q.addColorStop(1,'#C79E45');g.fillStyle=q;g.fillRect(0,0,W1,H1);g.strokeStyle='#14306B';g.lineWidth=8;g.strokeRect(16,16,W1-32,H1-32);g.fillStyle='#14306B';g.textAlign='center';g.textBaseline='middle';g.font='600 92px Fraunces,Georgia,serif';g.fillText('Dileğini as',W1/2,94);g.font='500 66px Inter,sans-serif';g.fillText('Make a wish',W1/2,182);nz(g,105,128,46);nz(g,W1-105,128,46)}),pm=M({map:pT,roughness:.35,metalness:.15}),b=new THREE.Mesh(new THREE.BoxGeometry(.56,.14,.012),[gld,gld,gld,gld,pm,gld]);b.name='levha';b.position.set(px,.9,CZ);b.rotation.set(0,PI/2,0);gp.add(b)},
    gp=>{const K=kit(),bT=(a,b,c)=>ctex(512,256,(g,w,h)=>{g.fillStyle='#4A3416';g.fillRect(0,0,w,h);const n=16,m=9;for(let j=0;j<m;j++)for(let i=0;i<n;i++){const x=i*w/n,y=j*h/m,q=w/n,e=h/m,f=((i+j)%4===0)?c:((i+(j%2))%2?a:b),z=2;poly(g,(j%2)?[[x+z,y+z],[x+q-z,y+z],[x+q/2,y+e-z]]:[[x+q/2,y+z],[x+q-z,y+e/2],[x+q/2,y+e-z],[x+z,y+e/2]],dk(f,.9+r()*.15));if(j%2)poly(g,[[x+q/2+z*1.5,y+e-z],[x+q-z*.5,y+z*2],[x+q+q/2-z*1.5,y+e-z]],dk(j%4===1?c:b,.95))}},true);
     const LG=new THREE.LatheGeometry([[.3,-.96],[.62,-.8],[.88,-.47],[1,0],[.9,.42],[.66,.75],[.36,.94]].map(p=>new THREE.Vector2(...p)),20),MG=mg([[.05,.36,.28,1.07],[.3,.36,.05,.93],[.1,.02,.2,1.3],[.3,.05,.22,-1.06],[.075,.075,.09,-1.24]].map(([a,b,h,y])=>at(new THREE.CylinderGeometry(a,b,h,14),0,y,0)));
-    const LS=[['#1E57C8','#69B8F0',C.w],['#1FA0AE','#7FDCE0',C.w],['#F0A030','#FFD070','#D9622B']].map(a=>{const t=bT(...a);return inst(LG,M({map:t,emissive:0xC8C8C8,emissiveMap:t,roughness:.3}))}),mt=inst(MG,gld),LP=[],gl=[[],[],[]];
+    const LS=[['#1E57C8','#69B8F0',C.w],['#1FA0AE','#7FDCE0',C.w],['#F0A030','#FFD070','#D9622B']].map(a=>{const t=bT(...a);return inst(LG,M({map:t,emissive:0xC8C8C8,emissiveMap:t,roughness:.3,userData:{e:[.35,1.25]}}))}),mt=inst(MG,gld),LP=[],gl=[[],[],[]];
     const lamp=(dx,dz,y,q,c)=>{const x=CX+dx,z=CZ+dz,top=y+q*1.4;LS[c].put(x,y,z,q,q,q,0,dx*5+dz*3);mt.put(x,y,z,q);LP.push([x,z,q]);K.cord(x,Y1,top,z,.003,'#D8A94A');gl[c].push(x,y,z)};
     /* ten light lamps straight under the ring, single strands of eyes between them */
     for(let k=0;k<10;k++){const a=k/10*PI*2;lamp(OX1+Math.cos(a)*.52,Math.sin(a)*.52,k%2?2.36:2.64,k%2?.088:.072,k%3)}
@@ -1143,7 +1201,7 @@ const MSP={i:QP('orta',5),set:null,names:['Dalga','Nazar dizisi','Taş görünü
   om(new THREE.BoxGeometry(5.3,2.9,1.85),M({map:rep(plT,5,2),roughness:.85}),2.65,4.0,D+3.675);
   const sf=om(new THREE.PlaneGeometry(5.0,.85),M({map:rep(slT,1,4),side:THREE.DoubleSide,roughness:.8}),2.8,2.545,D+3.175);sf.rotation.x=-PI/2;
   om(new THREE.BoxGeometry(5.3,.12,.1),dkW,2.65,2.5,D+2.8);
-  [[.65,4.3],[1.35,4.3],[3.6,4.3]].forEach(([wx,wy])=>{om(new THREE.BoxGeometry(.66,.86,.05),dkW,wx,wy,D+2.73);om(new THREE.BoxGeometry(.56,.76,.02),B({color:0xF3C77A}),wx,wy,D+2.71);om(new THREE.BoxGeometry(.03,.76,.03),dkW,wx,wy,D+2.7)});
+  [[.65,4.3],[1.35,4.3],[3.6,4.3]].forEach(([wx,wy])=>{om(new THREE.BoxGeometry(.66,.86,.05),dkW,wx,wy,D+2.73);GWN[GWN.length]=om(new THREE.BoxGeometry(.56,.76,.02),B({color:0xF3C77A}),wx,wy,D+2.71);om(new THREE.BoxGeometry(.03,.76,.03),dkW,wx,wy,D+2.7)});
   [2.3,4.4].forEach(px=>om(new THREE.BoxGeometry(.11,2.5,.11),dkW,px,1.25,D+2.85));
   /* white masonry part by the tree, scalloped canopy, AC units, dish */
   om(new THREE.BoxGeometry(1.6,7.0,1.0),M({color:0xF2F0EA,roughness:.9}),6.1,3.5,D+4.1);
@@ -1192,16 +1250,17 @@ G=facade;
 /* awning-edge charms: one short cord, a small bead and a single nazar each — spaced so nothing overlaps */
 for(let x=.12;x<W;x+=.27)if(x<SBX0-.05||x>SBX1+.05){const z=fz+.6;line([[x,2.43,z],[x,2.26,z]],0x7E9BB0);const bd=add(new THREE.Mesh(new THREE.SphereGeometry(.012,10,8),M({color:0x2C9FB0,roughness:.3})));bd.position.set(x,2.34,z);disc(.04,nazarM,x,2.22,z)}
 /* facade lighting, warm 3000K: black spots under the awning on the window, outside vitrin and coffee table; LED strip + downlight under the sign box; up/down wall washers; two spots on the stall panels */
-const lampBlk=M({color:0x1B1B1B,roughness:.4,metalness:.3}),lensM=B({color:0xFFE7B8});
+const lampBlk=M({color:0x1B1B1B,roughness:.4,metalness:.3}),lensM=glow(B({color:0xFFE7B8}),0xC9C6BC,0xFFEBC4);
+const beamA=ctex(8,128,(g,w,h)=>{const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'#fff');q.addColorStop(.35,'#777');q.addColorStop(1,'#000');g.fillStyle=q;g.fillRect(0,0,w,h)});/* the beam fades towards its end */
 function spotHead(x,y,z,tx,ty,tz,I=.9,ang=.42){const arm=box(.02,.08,.02,lampBlk,x,y+.04,z);const hd=new THREE.Group();hd.position.set(x,y,z);G.add(hd);
  const c=new THREE.Mesh(new THREE.CylinderGeometry(.032,.038,.1,14).rotateX(PI/2),lampBlk);hd.add(c);const l=new THREE.Mesh(new THREE.CircleGeometry(.03,14),lensM);l.position.z=.051;hd.add(l);hd.lookAt(tx,ty,tz);
- const L=Math.min(1.7,Math.hypot(tx-x,ty-y,tz-z)),beam=new THREE.Mesh(new THREE.ConeGeometry(Math.tan(ang*.6)*L,L,20,1,true).translate(0,-L/2,0).rotateX(-PI/2),M({color:0xFFE2A8,emissive:0xFFD9A0,emissiveIntensity:1,transparent:true,opacity:.07*I,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));hd.add(beam)}
+ const L=Math.min(1.7,Math.hypot(tx-x,ty-y,tz-z)),beam=new THREE.Mesh(new THREE.ConeGeometry(Math.tan(ang*.6)*L,L,20,1,true).translate(0,-L/2,0).rotateX(-PI/2),M({color:0xFFE2A8,emissive:0xFFD9A0,emissiveIntensity:1,transparent:true,opacity:.07*I,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,alphaMap:beamA,userData:{e:[.12,1.35],g:1}}));hd.add(beam);SPT.push([hd,I,ang])}
 box(W-.1,.02,.02,lampBlk,W/2,2.46,fz+.13);
 spotHead(WCX,2.4,fz+.16,WCX,.8,fz+.25,1.0);spotHead(KCX,2.4,fz+.16,KCX,1.05,fz+.2,1.0);spotHead(.3,2.4,fz+.16,.5,.55,fz+.9,.8,.5);
-plane(KBW-.06,.02,B({color:0xFFE2A8}),KBX,KB0-.002,fz+KBD-.03,0,PI/2);{const gT=ctex(128,128,(g)=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,220,160,.55)');r.addColorStop(1,'rgba(255,220,160,0)');g.fillStyle=r;g.fillRect(0,0,128,128)});plane(1.1,.8,M({map:gT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}),KBX,.006,fz+.35,0,-PI/2)}
+plane(KBW-.06,.02,glow(B({color:0xFFE2A8}),0xDAD7CE,0xFFEAC0),KBX,KB0-.002,fz+KBD-.03,0,PI/2);{const gT=ctex(128,128,(g)=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,220,160,.55)');r.addColorStop(1,'rgba(255,220,160,0)');g.fillStyle=r;g.fillRect(0,0,128,128)});plane(1.1,.8,M({map:gT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,userData:{e:[.15,.45],g:1}}),KBX,.006,fz+.35,0,-PI/2)}
 {const wT=ctex(64,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(255,214,150,0)');gr.addColorStop(.42,'rgba(255,214,150,.75)');gr.addColorStop(.5,'rgba(255,214,150,0)');gr.addColorStop(.58,'rgba(255,214,150,.75)');gr.addColorStop(1,'rgba(255,214,150,0)');g.fillStyle=gr;g.beginPath();g.moveTo(w*.5,0);g.lineTo(w,h*.0);g.lineTo(w*.62,h*.5);g.lineTo(w,h);g.lineTo(0,h);g.lineTo(w*.38,h*.5);g.lineTo(0,0);g.closePath();g.fill()});
  [.22,W-.1].forEach(x=>{cyl(.035,.035,.17,lampBlk,x,1.95,fz+.06,14);[2.04,1.86].forEach(y=>{const r=disc(.026,lensM,x,y,fz+.06,0,y>1.9?-PI/2:PI/2)});
-  const wsh=plane(.3,1.4,M({map:wT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.55}),x,1.95,fz+.004)})}
+  const wsh=plane(.3,1.4,M({map:wT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.55,userData:{e:[.12,1],g:1}}),x,1.95,fz+.004)})}
 
 /* exterior right wall: outdoor stall like the reference — louvred cabinet, three crested peg panels (side ones are lockable doors), scalloped eave, wicker lamps */
 const XR0=W,XR1=W+3.3,XC=(XR0+XR1)/2;
@@ -1239,7 +1298,7 @@ cyl(.2,.15,.5,M({color:0xC96F4A}),XR1-.12,.25,fz+.35);for(let k=0;k<6;k++){const
   const n=Math.max(1,Math.round(L/.8));for(let i=0;i<n;i++)plane(L/n-.04,CT-.12-OLEG+.04,outMagM,L*(i+.5)/n,OLEG+(CT-OLEG)/2,.502);
   box(L+.06,.04,.54,M({color:0xC9A274}),L/2,CT+.02,.25);box(L-.1,.006,.4,M({color:0x24396B,roughness:1}),L/2,CT+.043,.25);
   const pitch=L/kinds.length;kinds.forEach((k,i)=>{const x=pitch*(i+.5);box(PW+.06,PH+.06,.04,white,x,PY,.02);plane(PW,PH,panelM(k),x,PY,.042);plane(PW+.06,.16,crestM,x,PY+PH/2+.1,.043)});
-  if(topY){box(L,.02,.02,lampBlk,L/2,topY,.13);plane(L-.06,.012,B({color:0xFFE2A8}),L/2,topY-.015,.14,0,PI/2);
+  if(topY){box(L,.02,.02,lampBlk,L/2,topY,.13);plane(L-.06,.012,glow(B({color:0xFFE2A8}),0xDAD7CE,0xFFEAC0),L/2,topY-.015,.14,0,PI/2);
   kinds.forEach((k,i)=>{const x=pitch*(i+.5);if(i%2===0)spotHead(x,topY-.06,.16,xb-x,1.45,wz-.03,.8,.5)});
   for(let x=.6;x<L-.3;x+=1.4){line([[x,topY,.42],[x,topY-.25,.42]],0x7A6A58);const b=add(new THREE.Mesh(new THREE.SphereGeometry(.12,16,12),wickerM));b.position.set(x,topY-.36,.42)}
   for(let x=1.3;x<L-.3;x+=1.4){line([[x,topY,.5],[x,topY-.18,.5]],0x7E9BB0);disc(.04,nazarM,x,topY-.22,.5)}}
@@ -1251,16 +1310,16 @@ cyl(.2,.15,.5,M({color:0xC96F4A}),XR1-.12,.25,fz+.35);for(let k=0;k<6;k++){const
 G=scene;
 
 /* ---------- ceramic lanterns over the side street ----------
-   One line runs zigzag between the walls of the two sides, from the lower steps to the top of the narrow stair. Every end sits on a real wall (plate + ring). Four hand-made pierced lanterns per span; the lowest point of each stays more than 2.6 m above the step or floor below it. A steel wire carries the load, the thin cable under it only feeds the light, each lantern has a second safety wire. No extra lights: the holes glow. Hidden together with the opposite side, so the wire never ends in the air. */
+   One line runs zigzag between the walls of the two sides, from the lower steps to the top of the narrow stair. Every end sits on a real wall (plate + ring). Ten spans, three hand-made pierced lanterns each; the lowest point of each stays more than 2.6 m above the step or floor below it. A steel wire carries the load, the thin cable under it only feeds the light, each lantern has a second safety wire. No extra lights: the holes glow at night (see the day / night part). Hidden together with the opposite side, so the wire never ends in the air. */
 const FEN=new THREE.Group();FEN.name='fener';scene.add(FEN);
 {const V=(x,y,z)=>new THREE.Vector3(x,y,z),
  /* x, height, distance from our wall, side (1 = our wall, -1 = the wall across) */
- HK=[[8.45,3.36,.04,1],[5.1,3.5,2.75,-1],[2.6,3.4,.002,1],[.14,3.78,2.75,-1],[-2.95,4.32,0,1],[-6.25,4.62,1.7,-1],[-9.4,5.9,0,1]],
+ HK=[[8.45,3.36,.04,1],[6.6,4.4,3.6,-1],[4.8,3.42,.002,1],[3.05,3.5,2.75,-1],[1.6,3.42,.002,1],[.14,3.78,2.75,-1],[-1.55,4.05,0,1],[-3.2,4.2,2.65,-1],[-4.75,4.42,0,1],[-6.3,4.64,1.7,-1],[-9.4,5.9,0,1]],
  mg=l=>{const a=l.map(g=>g.index?g.toNonIndexed():g),o=new THREE.BufferGeometry();[['position',3],['normal',3],['uv',2]].forEach(([k,n])=>{const f=new Float32Array(a.reduce((q,g)=>q+g.attributes[k].array.length,0));let i=0;a.forEach(g=>{f.set(g.attributes[k].array,i);i+=g.attributes[k].array.length});o.setAttribute(k,new THREE.BufferAttribute(f,n))});return o},
  tube=(p,q,n,s=6)=>new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p),n,q,s),rod=(a,b,q)=>tube([a,a.clone().lerp(b,.5),b],q,2,5);
  /* glazes: the same drawing goes to the colour and to the glow, so only the holes shine */
  const W0=768,H0=320,skin=(body,band,dot,k)=>{const mk=()=>{const c=document.createElement('canvas');c.width=W0;c.height=H0;return c},a=mk(),b=mk(),g=a.getContext('2d'),e=b.getContext('2d');let s=17+k*31;const r=()=>(s=(s*9301+49297)%233280)/233280;
-  g.fillStyle=body;g.fillRect(0,0,W0,H0);e.fillStyle='#241707';e.fillRect(0,0,W0,H0);
+  g.fillStyle=body;g.fillRect(0,0,W0,H0);e.fillStyle='#4A2A0C';e.fillRect(0,0,W0,H0);
   for(let i=0;i<220;i++){g.fillStyle=i%2?'rgba(255,255,255,.07)':'rgba(20,30,60,.05)';g.beginPath();g.ellipse(r()*W0,r()*H0,8+r()*30,3+r()*9,r()*3,0,7);g.fill()}
   [[0,26],[H0-34,34]].forEach(([y,h])=>{g.fillStyle=band;g.fillRect(0,y,W0,h);g.fillStyle=dot;for(let i=0;i<24;i++){g.beginPath();g.arc((i+.5)*W0/24,y+h/2,4.5,0,7);g.fill()}});
   g.strokeStyle=band;g.lineWidth=4;[42,H0-48].forEach(y=>{g.beginPath();for(let x=0;x<=W0;x+=8)g[x?'lineTo':'moveTo'](x,y+Math.sin(x/W0*PI*2*5)*2.2);g.stroke()});
@@ -1270,34 +1329,91 @@ const FEN=new THREE.Group();FEN.name='fener';scene.add(FEN);
   eye=(x,y,q)=>{for(let i=0;i<10;i++)petal(x,y,i*PI/5,q*.78,q*.13);g.fillStyle='#1E4FA8';g.beginPath();g.arc(x,y,q*.46,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(x,y,q*.33,0,7);g.fill();g.fillStyle='#63B4EA';g.beginPath();g.arc(x,y,q*.22,0,7);g.fill();circ(x,y,q*.1)};
   const n=6,m=H0/2-4;for(let i=0;i<n;i++){const x=(i+.5)*W0/n;if(k===0)i%2?star(x,m,40):eye(x,m,54);else if(k===1)i%2?eye(x,m,50):[0,1,2,3,4,5].forEach(j=>petal(x,m,j*PI/3,30,9));else i%2?eye(x,m,48):star(x,m,46);
    [-1,1].forEach(q=>{for(let j=-1;j<=1;j++)circ(i*W0/n+(j*20)+(i?0:.01),m+q*(74-Math.abs(j)*14),j?5:7)});if(i)circ(i*W0/n,m,9)}circ(4,m,9);
-  const tx=c=>{const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t};return M({map:tx(a),emissive:0xFFFFFF,emissiveMap:tx(b),emissiveIntensity:.95,roughness:.28})};
+  const tx=c=>{const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t};return M({map:tx(a),emissive:0xFFFFFF,emissiveMap:tx(b),emissiveIntensity:1,roughness:.28,userData:{e:[.1,1.45]}})};
  const GL=[skin('#F6F2E8','#1E4FA8','#F6F2E8',0),skin('#2FA3B2','#F2EDE0','#1E4FA8',1),skin('#1C3F8C','#2FA3B2','#F6F2E8',2)];
  /* three shapes, [radius, height] from the bottom up, metres: ball Ø18, drop Ø16, jar Ø15 */
  const SH=[[[.028,0],[.052,.008],[.076,.032],[.088,.066],[.09,.088],[.084,.118],[.066,.146],[.044,.162],[.034,.168]],[[.016,0],[.036,.012],[.06,.04],[.077,.075],[.08,.1],[.071,.13],[.05,.16],[.033,.185],[.026,.205]],[[.04,0],[.06,.006],[.069,.03],[.073,.07],[.075,.11],[.072,.14],[.058,.162],[.04,.174],[.032,.18]]];
  const wire=[],feed=[],cap=[],body=[[],[],[]],glow=[],LN=[];let nl=0,len=0;
  HK.forEach(([x,y,d,s])=>{const z=D+d;cap.push(new THREE.CylinderGeometry(.035,.035,.01,16).rotateX(PI/2).translate(x,y,z+s*.005),new THREE.CylinderGeometry(.007,.007,.05,8).rotateX(PI/2).translate(x,y,z+s*.03),new THREE.TorusGeometry(.018,.005,6,16).rotateY(PI/2).translate(x,y,z+s*.07))});
  for(let i=0;i<HK.length-1;i++){const[a,b]=[HK[i],HK[i+1]].map(([x,y,d,s])=>V(x,y,D+d+s*.085)),L=a.distanceTo(b),sag=L*.03,at=u=>{const p=a.clone().lerp(b,u);p.y-=sag*4*u*(1-u);return p},P=[...Array(13)].map((_,k)=>at(k/12));len+=L*(1+8/3*.0009);
-  wire.push(tube(P,.0035,24,5));feed.push(tube([...Array(33)].map((_,k)=>{const u=k/32,p=at(u);p.y-=.012+.016*Math.pow(Math.sin(u*PI*5),2);return p}),.003,64,4));
+  wire.push(tube(P,.0035,24,5));feed.push(tube([...Array(33)].map((_,k)=>{const u=k/32,p=at(u);p.y-=.012+.016*Math.pow(Math.sin(u*PI*4),2);return p}),.003,64,4));
   /* tensioner next to the hook on our side */
   {const e=HK[i][3]>0?[at(.035),at(.065)]:[at(.965),at(.935)];cap.push(rod(e[0],e[1],.008))}
-  for(let k=1;k<5;k++){const p=at(k/5),t=nl%3,c=(nl+(nl/3|0))%3,S=SH[t],h=S[S.length-1][1],y0=p.y-.075-h,w=nl*1.7,g=new THREE.LatheGeometry(S.map(q=>new THREE.Vector2(...q)),28),q=g.attributes.position,u=g.attributes.uv;
+  for(let k=1;k<4;k++){const p=at(k/4),t=nl%3,c=(nl+(nl/3|0))%3,S=SH[t],h=S[S.length-1][1],y0=p.y-.075-h,w=nl*1.7,g=new THREE.LatheGeometry(S.map(q=>new THREE.Vector2(...q)),28),q=g.attributes.position,u=g.attributes.uv;
    for(let j=0;j<q.count;j++){const X=q.getX(j),Y=q.getY(j),Z=q.getZ(j),an=Math.atan2(Z,X),f=1+.012*Math.sin(3*an+w)+.008*Math.sin(5*an+Y*40+w);q.setXYZ(j,X*f,Y,Z*f);u.setY(j,Y/h)}
    g.computeVertexNormals();/* close the shading seam of the lathe */{const N=g.attributes.normal,m=S.length;for(let j=0;j<m;j++){const o=28*m+j;N.setXYZ(o,N.getX(j),N.getY(j),N.getZ(j))}}
    body[c].push(g.rotateY(w).translate(p.x,y0,p.z));glow.push(p.x,y0+h*.5,p.z);LN.push({x:p.x,y:y0-.008,z:p.z,r:S.reduce((m,q)=>Math.max(m,q[0]),0)*1.02,top:p.y});
    cap.push(new THREE.CylinderGeometry(.016,S[S.length-1][0]+.006,.018,16).translate(p.x,y0+h+.007,p.z),new THREE.CylinderGeometry(S[0][0]+.004,S[0][0],.008,14).translate(p.x,y0-.004,p.z),new THREE.TorusGeometry(.009,.0022,5,12).translate(p.x,p.y-.006,p.z),rod(V(p.x,p.y-.014,p.z),V(p.x,y0+h+.014,p.z),.0028));
    /* second, slack safety wire */
-   {const o=at(k/5+.035/L*1.2);wire.push(tube([o,V((o.x+p.x)/2+.006,(o.y+y0+h)/2-.008,(o.z+p.z)/2),V(p.x,y0+h+.016,p.z)],.0014,8,4))}nl++}}
+   {const o=at(k/4+.035/L*1.2);wire.push(tube([o,V((o.x+p.x)/2+.006,(o.y+y0+h)/2-.008,(o.z+p.z)/2),V(p.x,y0+h+.016,p.z)],.0014,8,4))}nl++}}
  const add1=(l,m,n)=>{const o=new THREE.Mesh(mg(l),m);o.name=n;FEN.add(o)};
  add1(wire,M({color:0x8A9096,metalness:.7,roughness:.4}),'fener-tel');add1(feed,M({color:0x2A2A2C,roughness:.7}),'fener-kablo');add1(cap,M({color:0xB98A3C,metalness:.55,roughness:.4}),'fener-metal');body.forEach((l,i)=>add1(l,GL[i],'fener-seramik'));
- {const t=ctex(64,64,g=>{const q=g.createRadialGradient(32,32,3,32,32,32);q.addColorStop(0,'rgba(255,214,140,.5)');q.addColorStop(1,'rgba(255,214,140,0)');g.fillStyle=q;g.fillRect(0,0,64,64)}),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(glow,3));FEN.add(new THREE.Points(g,new THREE.PointsMaterial({map:t,color:0xFFD79A,size:.5,transparent:true,depthWrite:false,opacity:.42})))}
+ {const t=ctex(64,64,g=>{const q=g.createRadialGradient(32,32,3,32,32,32);q.addColorStop(0,'rgba(255,214,140,.5)');q.addColorStop(1,'rgba(255,214,140,0)');g.fillStyle=q;g.fillRect(0,0,64,64)}),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(glow,3));FEN.add(new THREE.Points(g,new THREE.PointsMaterial({map:t,color:0xFFD79A,size:.62,transparent:true,depthWrite:false,opacity:.42,blending:THREE.AdditiveBlending,userData:{n:2.3}})))}
  FEN.userData={HK,LN,len}}
+
+/* ---------- night: lamp-light table, sky, windows, sign glow ---------- */
+let gN=/[?&]isik=gece\b/.test(location.search)?1:0,gT=gN,gIn=1,gLast=0;
+const GEV=[];/* materials without the light code: lines, points, plain colours */
+{const V3=(x,y,z)=>new THREE.Vector3(x,y,z),wp=o=>o.getWorldPosition(V3()),box3=(x0,x1,y,z)=>o=>o.x>x0&&o.x<x1&&Math.abs(o.y-y)<.12&&Math.abs(o.z-z)<.15;
+ scene.updateMatrixWorld(true);
+ /* a house window: warm, uneven light behind a curtain */
+ const cur=(k)=>ctex(128,160,(g,w,h)=>{const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'#FFD795');q.addColorStop(.45,'#F3B463');q.addColorStop(1,'#B9702F');g.fillStyle=q;g.fillRect(0,0,w,h);for(let i=0;i<9;i++){const x=i*w/9+(i*k*7)%9,l=g.createLinearGradient(x,0,x+w/9,0);l.addColorStop(0,'rgba(90,45,15,.34)');l.addColorStop(.5,'rgba(255,240,205,.16)');l.addColorStop(1,'rgba(90,45,15,.3)');g.fillStyle=l;if(i<3||i>5)g.fillRect(x,0,w/9,h)}});
+ const SRC=[];/* x,y,z | r,g,b | reach | size of the source | optional direction + cone cosine | lantern */
+ const S=(p,c,I,R,q=.25,d=null,co=0,a=0)=>SRC.push([p.x,p.y,p.z,c[0]*I,c[1]*I,c[2]*I,R,q*q,d,co,a]),WM=[1,.66,.34],LE=[1,.76,.47],LN_=[1,.6,.26],dn=V3(0,-1,0);
+ FEN.userData.LN.forEach(l=>S(V3(l.x,l.y+.08,l.z),LN_,.42,5.2,.55,null,0,1));
+ SPT.forEach(([h,I,a])=>{const d=V3(0,0,1).applyQuaternion(h.getWorldQuaternion(new THREE.Quaternion()));S(wp(h),LE,1.0*I,2.6,.6,d,Math.cos(a*.95))});
+ scene.traverse(o=>{if(!o.isMesh)return;const p=wp(o);if(o.material===wickerM&&p.z>D)S(p,WM,.3,2.2,.3);
+  if(p.z>D&&o.material.color&&o.material.color.getHex()===0x2A2A2C&&o.material.isMeshStandardMaterial&&[box3(-5.4,-5,2.99,D+.07),box3(-1,-.8,4.29,D+3.59),box3(-10.4,-10,5.6,D+.07),box3(-2.9,-2.5,2.24,D+3.99)].some(f=>f(p))){const m=M({color:0x2A2A2C,emissive:0xFFFFFF,emissiveMap:cur(p.x*3|0),userData:{e:[0,.8]}});o.material=m;S(p.clone().setZ(p.z+(p.z>D+2?-.1:.1)),WM,.32,2.4,.35)}});
+ GWN.forEach((o,i)=>{const p=wp(o),lit=i!==1;o.material.map=cur(i+1);glow(o.material,0x7E929F,lit?0xFFF0DC:0x1B2436);if(lit)S(p.clone().setZ(p.z-.15),WM,.3,2.4,.35)});
+ /* LED line under the canopy of the counters across, under our sign box, the two round signs, wall washers */
+ for(let x=.9;x<6.5;x+=.55)S(V3(x,2.40,D+3.42),LE,.3,2.3,.3,dn,-.2);
+ for(let x=SBX0+.2;x<SBX1;x+=.3)S(V3(x,KB0-.05,fz+.27),LE,.24,2.4,.3,dn,.1);
+ [-.36,XR1_+.08].forEach(x=>S(V3(x,2.3,fz+.38),[1,.82,.6],.3,1.7,.3));
+ [.22,W-.1].forEach(x=>[1,-1].forEach(s=>S(V3(x,1.95+s*.1,fz+.1),LE,.55,1.5,.3,V3(0,s,-.12).normalize(),.5)));
+ /* the tree: ground spots at the trunk, hidden LED under the counter and the rim, light of the ring on the glass eyes */
+ {const cx=7.6,cz=D+3.225;for(let k=0;k<4;k++){const a=(k+.5)*PI/2,c=Math.cos(a),s=Math.sin(a);S(V3(cx+c*.62,.98,cz+s*.6),LE,.8,2.6,.5,V3(-c*.25,1,-s*.25).normalize(),.1);S(V3(cx+c*.95,2.5,cz+s*.95),LE,.34,1.5,.45)}
+  for(let k=-1;k<2;k++){S(V3(cx+.9,.14,cz+k*.45),LE,.3,1.4,.3);S(V3(cx+k*.5,.14,cz-.78),LE,.3,1.4,.3)}}
+ /* the table: 21 × 8 × 6.2 m in steps of 25 cm */
+ {const{nx,ny,nz,x0,x1,y0,y1,z0,z1,mx}=GD,F=new Float32Array(nx*ny*nz*4),sx=(x1-x0)/(nx-1),sy=(y1-y0)/(ny-1),sz=(z1-z0)/(nz-1),cl=(v,n)=>Math.max(0,Math.min(n-1,v));
+  for(const[X,Y,Z,r,g,b,R,q,d,co,a]of SRC)for(let j=cl(Math.ceil((Y-R-y0)/sy),ny);j<=cl(Math.floor((Y+R-y0)/sy),ny);j++)for(let k=cl(Math.ceil((Z-R-z0)/sz),nz);k<=cl(Math.floor((Z+R-z0)/sz),nz);k++)for(let i=cl(Math.ceil((X-R-x0)/sx),nx);i<=cl(Math.floor((X+R-x0)/sx),nx);i++){
+   const dx=x0+i*sx-X,dy=y0+j*sy-Y,dz=z0+k*sz-Z,d2=dx*dx+dy*dy+dz*dz;if(d2>=R*R)continue;let w=1-d2/(R*R);w*=w/(1+d2/q*.22);if(d){const l=Math.sqrt(d2)||1,c=(dx*d.x+dy*d.y+dz*d.z)/l,u=Math.max(0,Math.min(1,(c-co)/(1-co)*1.6));w*=l<.2?.5:u*u*(3-2*u)}
+   const n=((j*nz+k)*nx+i)*4;F[n]+=r*w;F[n+1]+=g*w;F[n+2]+=b*w;if(a)F[n+3]+=r*w}
+  const tw=nx*8,th=nz*4,o=new Uint8Array(tw*th*4);for(let j=0;j<ny;j++)for(let k=0;k<nz;k++)for(let i=0;i<nx;i++){const n=((j*nz+k)*nx+i)*4,m=(((j>>3)*nz+k)*tw+(j&7)*nx+i)*4;for(let c=0;c<3;c++)o[m+c]=Math.min(255,Math.round(Math.sqrt(F[n+c]/mx)*255));o[m+3]=F[n]>1e-4?Math.min(255,F[n+3]/F[n]*255):0}
+  const t=new THREE.DataTexture(o,tw,th,THREE.RGBAFormat);t.minFilter=t.magFilter=THREE.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;GN.uF.value=t}
+ /* pattern the pierced lanterns throw: soft stars, dots and petals (tiles without a seam) */
+ {const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.fillStyle='#4a4a4a';g.fillRect(0,0,512,512);let s=5;const r=()=>(s=(s*9301+49297)%233280)/233280;g.fillStyle='#fff';g.shadowColor='#fff';
+  for(let i=0;i<70;i++){const x=r()*512,y=r()*512,q=8+r()*13,ro=r()*6,al=.2+r()*.45,ty=i%3;for(const ox of[-512,0,512])for(const oy of[-512,0,512]){if(Math.abs(x+ox-256)>330||Math.abs(y+oy-256)>330)continue;g.save();g.translate(x+ox,y+oy);g.rotate(ro);g.globalAlpha=al;g.shadowBlur=16;g.beginPath();if(ty===0)for(let k=0;k<16;k++){const e=k%2?q*.5:q;g.lineTo(Math.cos(k*PI/8)*e,Math.sin(k*PI/8)*e)}else if(ty===1)g.arc(0,0,q*.42,0,7);else for(let k=0;k<6;k++){g.moveTo(0,0);g.ellipse(Math.cos(k*PI/3)*q*.62,Math.sin(k*PI/3)*q*.62,q*.32,q*.13,k*PI/3,0,7)}g.fill();g.restore()}}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;GN.uDp.value=t}
+ GN.uDr.value=new THREE.Vector4(DOOR0,DOOR1,0,DTOP);GN.uWn.value=new THREE.Vector4(WIN0,WIN1,SILL,WTOP);GN.uBed.value.set(3.0,DU+.62+0,.12,1.1);
+ /* sky: day colour as before; by night navy with a paler horizon, stars and a moon. Drawn first, never hides anything */
+ const vs='varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);gl_Position=p.xyww;}',
+  sky=new THREE.Mesh(new THREE.SphereGeometry(20,32,20),new THREE.ShaderMaterial({uniforms:{n:GN.uN},side:THREE.BackSide,depthTest:false,depthWrite:false,vertexShader:vs,fragmentShader:`varying vec3 d;uniform float n;void main(){vec3 v=normalize(d);float h=v.y;
+   vec3 c=mix(vec3(.112,.155,.265),vec3(.030,.052,.125),smoothstep(-.05,.62,h));c=mix(c,vec3(.045,.066,.125),smoothstep(-.02,-.35,h));
+   float a=dot(v,normalize(vec3(-.80,.50,.06)));float m=smoothstep(.99945,.99955,a),s=dot(v,normalize(vec3(-.80,.519,.045)));c+=vec3(.20,.25,.36)*pow(max(a,0.),60.)*.42+vec3(.3,.34,.42)*pow(max(a,0.),900.)*.5;
+   c=mix(c,vec3(.93,.92,.86)*(.86+.14*smoothstep(.9994,.9999,s)),m);gl_FragColor=vec4(mix(vec3(${[0xC9,0xDA,0xE6].map(v=>(v/255).toFixed(5)).join()}),c,n),1.);}`}));
+ sky.frustumCulled=false;sky.renderOrder=-100;sky.name='gok';scene.add(sky);
+ {let s=77;const r=()=>(s=(s*9301+49297)%233280)/233280,p=[],b=[];for(let i=0;i<230;i++){const h=.06+.92*Math.pow(r(),1.2),a=r()*PI*2,q=Math.sqrt(1-h*h);p.push(Math.cos(a)*q*20,h*20,Math.sin(a)*q*20);b.push(i%11===0?1:.4+r()*.45)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('b',new THREE.Float32BufferAttribute(b,1));
+  const o=new THREE.Points(g,new THREE.ShaderMaterial({uniforms:{n:GN.uN,s:{value:Math.min(devicePixelRatio||1,1.5)}},transparent:true,depthWrite:false,vertexShader:'attribute float b;uniform float s;varying float k;void main(){k=b;vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);gl_Position=p.xyww;gl_PointSize=(2.1+b*2.6)*s;}',fragmentShader:'uniform float n;varying float k;void main(){float a=1.-smoothstep(.18,.5,length(gl_PointCoord-.5));gl_FragColor=vec4(.93,.95,1.,a*k*n);}'}));o.frustumCulled=false;o.name='yildiz';scene.add(o)}
+ /* soft light round the shop sign */
+ {const t=ctex(256,128,(g,w,h)=>{g.translate(w/2,h/2);g.scale(1,.5);const q=g.createRadialGradient(0,0,8,0,0,w/2);q.addColorStop(0,'rgba(255,214,150,.6)');q.addColorStop(.5,'rgba(255,205,140,.2)');q.addColorStop(1,'rgba(255,200,130,0)');g.fillStyle=q;g.fillRect(-w/2,-h,w,h*2)}),P=G;G=facade;plane(1.24,.32,M({map:t,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,userData:{e:[0,.55],g:1}}),KBX,(KB0+KB1)/2,fz+KBD+.002);G=P}}
+/* lines, glows and plain colours have no light code: they get their night value here (again when a new tree design is built) */
+function gCollect(){scene.updateMatrixWorld(true);const p=new THREE.Vector3();scene.traverse(o=>{const m=o.material;if(!m||Array.isArray(m)||m.userData.gc)return;if(m.isLineBasicMaterial||m.isPointsMaterial||m.isMeshBasicMaterial&&m.colorWrite){if(o.geometry.boundingBox===null)o.geometry.computeBoundingBox();o.geometry.boundingBox.getCenter(p);o.localToWorld(p);const out=p.z>D||p.x<-.1||p.x>W+.1;
+  if(m.isPointsMaterial){m.userData.gc=1;GEV.push([m,'opacity',m.opacity*.12,m.opacity*(m.userData.n||1)])}
+  else if(m.isLineBasicMaterial){m.userData.gc=1;if(out)glow(m,m.color.getHex(),m.color.clone().multiplyScalar(.34).getHex())}
+  else if(!out&&p.z<D-.02&&p.y<H){m.userData.gc=1;GEV.push([m,'in',m.color.clone()])}}})}
+{const f=AGC.set;AGC.set=i=>{f(i);gCollect();gApply()}}
+function gApply(){const e=gN*gN*(3-2*gN);GN.uN.value=e;GN.uIn.value=gIn;GLO.forEach(([c,a,b])=>c.copy(a).lerp(b,e));const k=1-e*(1-gIn);GEV.forEach(([m,p,a,b])=>{if(p==='in')m.color.copy(a).multiplyScalar(k);else m[p]=a+(b-a)*e})}
+/* the shop light goes out behind the closed shutter, but only for someone who stands outside */
+function gTick(now){const dt=Math.min(.05,(now-gLast)/1000||0),i=shutTo&&camera.position.z>D?.05:1;gLast=now;GN.uSh.value=shutK;if(gN===gT&&gIn===i)return;const q=reduceMo;if(gN!==gT)gN=q||Math.abs(gT-gN)<=dt/.8?gT:gN+Math.sign(gT-gN)*dt/.8;if(gIn!==i)gIn=q||Math.abs(i-gIn)<=dt?i:gIn+Math.sign(i-gIn)*dt;gApply()}
+gCollect();gApply();
 
 /* ---------- views ---------- */
 const views=[
  {id:'kapi',name:'Kapıdan',p:[2.75,1.6,4.5],t:[1.35,1.25,1.7],cap:['Kapıdan bakış','Karşıda bölmenin önüne taşınan nazar duvarı, sağında ürün panolu depo kapısı; ortada ada ve askılı kolyelikler, sağda küpe ve bileklik panoları.']},
  {id:'dip',name:'Nazar duvarı',p:[1.62,1.72,2.62],pm:[1.3,1.6,4.3],t:[1.62,1.62,1.3],fov:[88,72],cap:['Nazar duvarı ve depo kapısı','Arka duvardan 130 cm öne alınan bölmenin yüzü: 90 cm dolaplı tezgâh, nazar panosu (meşe çerçeveli, LED’li), tabaklar ve Kalipso logosu aynı görünümle; kapıya yer açmak için 335 yerine 246 cm. Sağda 71 cm depo kapısı: üstünde duvar panolarıyla aynı hizada askılı nazar panosu, altında menfez; depoya doğru açılır. Kapının üstünde üst katın havalandırma menfezi. Bölme: metal profil, alçı levha ve panoların arkasında 18 mm kontrplak, toplam ~12 cm (öneri).']},
  {id:'depoalt',name:'Depo alt kat',p:[2.4,1.5,2.06],pm:[2.3,1.5,2.1],t:[1.72,1.0,.1],fov:[80,94],hide:1,cap:['Depo alt kat','Bölme duvarı bu görünümde gizli. Arka duvar boyunca sağdan sola: köşe dolabı (altta mini buzdolabı; üstte kapsül kahve makinesi, KALİPSO kupalar, hediye paketleri), 100 cm satıcı masası (laptop, POS, 3 çekmece, altına giren sandalye), üstünde iki hediye rafı, kutular için 98 cm metal raf. En solda dik merdiven. Net yükseklik 208 cm, eşyaların önünde ~73 cm geçiş (sandalye içerideyken ~55). Yalnız 335 × 480 × 350 verilmiş ölçüdür; depo içi ölçüler öneridir.']},
- {id:'depoust',name:'Depo üst kat',p:[1.95,3.28,2.12],t:[2.24,2.62,.3],fov:[80,94],hide:1,cap:['Depo üst kat','Bölme duvarı bu görünümde gizli. Ara sıra dinlenmek için arka duvar boyunca alçak baza ve 90 × 190 yatak; başucunda okuma lambası ve priz. Yatağın üstünde ~92 cm kalır, oturulur; döşemeden tavana 126 cm, ayakta durulmaz. Merdiven başında ~77 × 117 cm boş alan; yatağın önünde ~25 cm pay var. Merdiven tarafında 95 cm korkuluk, çıkış yeri açık: inerken dikkat. Kısa dinlenme içindir, düzenli geceleme için değil. Döşeme kendi çelik dikme ve kirişlerinde durur, bölmeye yük vermez. Burada insan yatacağı için taşıyıcı, korkuluk, açık merdiven başı, havalandırma ve elektrik yerinde usta / mühendis kontrolünden geçmeli.']},
+ {id:'depoust',name:'Depo üst kat',p:[1.25,3.22,2.0],t:[2.78,2.48,.5],fov:[80,94],hide:1,cap:['Depo üst kat','Bölme duvarı bu görünümde gizli. Ara sıra dinlenmek için arka duvar boyunca alçak baza ve 90 × 190 yatak: beyaz çarşaf, düz kum rengi keten örtü, iki düz yastık; başucunda okuma lambası ve priz. Sağdaki ~25 cm boşlukta dar komodin (47 × 22 × 36 cm), üstten açık uzun göz (90 × 22 × 26 cm) ve menfezi kapatmayan iki ince raf (tahmini). Yatağın üstünde ~92 cm kalır, oturulur; döşemeden tavana 126 cm, ayakta durulmaz. Merdiven başında ~77 × 117 cm boş alan. Merdiven tarafında 95 cm korkuluk, çıkış yeri açık: inerken dikkat. Kısa dinlenme içindir, düzenli geceleme için değil. Döşeme kendi çelik dikme ve kirişlerinde durur, bölmeye yük vermez. Burada insan yatacağı için taşıyıcı, korkuluk, açık merdiven başı, havalandırma ve elektrik yerinde usta / mühendis kontrolünden geçmeli.']},
  {id:'kesit',name:'Depo kesiti',p:[-4.9,10.5,6.5],t:[1.5,2.0,1.9],fov:[35,68],cut:1,door:1,cap:['Depo kesiti','Çizimdeki gibi yukarıdan ve soldan; sol duvar, tavan, raylı ışıklar ve cephe gizli. Arkada 130 cm derin iki katlı depo: altta masa, raf ve buzdolabı, üstte dinlenme yatağı. En solda sabit gemici merdiveni: 9 rıht × 24,9 cm, 8 basamak, ~74° (öneri). Önde 350 cm satış alanı.']},
  {id:'sag',name:'Sağ duvar',p:[1.0,1.6,2.0],t:[3.3,1.05,3.3],cap:['Sağ duvar','Tezgâh 90 cm, 10 cm paslanmaz ayaklı; önünde klipsli, çıkarılabilir alüminyum baza. Arka ucu 70 cm kısaldı ki depo kapısının önü açık kalsın. Üstünde tek parça pano bandı (105–197 cm): kapıya yakın uçtan girişteki kolona kadar kesintisiz, meşe çerçeveli ve LED’li; küpe / bileklik / küpe duvarı bölmeleri. Tezgâhta 3 katlı kadife bileklik rulosu, 12 bölmeli kadife tepsi ve bilezik tepsisi. Kapaklarda magnetler.']},
  {id:'sol',name:'Sol duvar',p:[2.7,1.6,4.25],t:[.3,1.15,2.95],cap:['Sol duvar','Kasa depoya taşındı; tezgâh ve duvar panosu nazar duvarından ön duvara kadar kesintisiz (~304 cm). Pano bandı meşe çerçeveli ve LED’li, zemini açık meşe çıta: kolye / küpe + deri / ayna / anahtarlık bölmeleri. Tezgâhta döner küpe standı, siyah büst, ceviz kancalı kolye askısı, yüzük tepsileri; ön uçta iki basamaklı takı basamağı. Pencere önü dolabı köşede sol tezgâha birleşiyor.']},
@@ -1305,7 +1421,7 @@ const views=[
  {id:'on',name:'Ön duvar',p:[1.5,1.45,2.25],t:[1.5,1.3,D],cap:['Ön duvar (içeriden)','Köşe dolabı (buzdolabı, kahve makinesi) depoya taşındı; sol tezgâh ön duvara kadar uzanıyor ve pencere önündeki 70 cm’lik alçak dolap ona birleşiyor. Pencere 70 cm + pervaz, kolon 65, elektrikli kepenk 95 + pervaz; girişin üstünde klimanın altında 100 cm hava perdesi; kapının sağında sağ tezgâh girişe kadar uzanıyor (20 cm’den kavisle 45 cm’ye).']},
  {id:'giris',name:'Giriş',p:[2.25,1.55,2.75],t:[2.6,1.75,D],cap:['Giriş (içeriden)','Kepenkli giriş; üstte çalışan hava perdesi (sağ altta kırmızı ışık), onun üstünde klima soğutmada 20 °C’ye sabit; ekran ve ışık sağda, kanat sallanıyor. Sağda sağ tezgâh kapıya kadar uzanıyor: girişte 20 cm, kavisle 45 cm’ye genişleyip ana tezgâha bağlanıyor; üstünde küpe duvarı, sağ duvardaki pano bandının kolona kadar uzanan son bölmesi. Girişte sağ duvarda, pano bandının bittiği yerde ince uzun ayna (meşe çerçeveli, LED’li, ~30 × 134 cm).']},
  {id:'disari',name:'Dışarıdan',p:[2.6,1.7,9.4],t:[2.4,1.2,D],cap:['Sokaktan','Sokak zemini (kaymaz, mat): {yol} Su ızgarası kaldırıldı. Dıştaki dolaplar (dış tezgâh, kolon önü) yerden 15 cm, 316 paslanmaz ağır hizmet ayarlı ayaklarda; önlerinde yerden 2 cm yukarıda duran çıkarılabilir alüminyum baza, su altından akar. Vitrinin solunda duvar boyunca tek parça L şeklinde özel yapım ahşap koltuk (arkası orta merdivenin ilk basamağına dayalı, arka ayakları basamağın üstünde ve kısa; vitrinin önüne kadar uzanıyor; oturanlar aşağıya, dış tezgâhlara bakıyor) ve önünde alçak kahve masası; dükkânın ve dış tezgâhın üstünde birer tente, duvarla birleştikleri yerde yağmur pervazı; ahşap kapı yerine elektrikli kepenk; motor kutusu ahşap görünümlü dış mekân kaplamalı (tik tonu), üstünde içten LED’li beyaz kutu harf, sadece yazı: KALİPSO (İ’nin noktası nazar), altında tek satır SILVER · JEWELLERY – KALKAN; tentelerin iki ucunda (solda merdiven tarafı, sağda yola bakan uç) duvara dik, Ø50 içten ışıklı çift taraflı kobalt bayrak tabela; tenteler kobalt; vitrin, dış vitrin, sehpa, karo eşik; sağda dış tezgâh.']},
- {id:'sokak',name:'Ara sokak',p:[6.5,1.75,D+1.45],t:[-6,1.4,D+1.5],cap:['Ara sokak','Kapının önünde 350 cm (ölçüldü). Zemin: {yol} Dükkânın önü 15 cm yüksek (kırmızı karo rıht, mavi orta basamak). Hemen sonra orta merdiven: kayrak basamaklı, rıhtları desenli ({orta}) 4 basamak üst düzlüğe çıkar. Karşı evin siyah demir merdiveni düzlükten, duvar dibinden dükkâna doğru çıkıp çift pencereli ahşap üst katın ucundan doğrudan içeri giriyor; altında alçak tezgâh. Düzlük ~4,5 m, sonunda rıhtları nazar mozaikli dar merdiven (11 basamak) yukarıdaki sokağa; en üstte kırmızı balkonlu, begonvilli beyaz ev. Karşı taraf merdiven altından ağaca kadar bizim dış tezgâh gibi tezgâh, panolar, LED ve spotlar. Sağ uçta Nazar Ağacı ve duvardan saksıya kadar 258 cm, 5 rıhtlı giriş basamakları. Sokağın üstünde, giriş basamaklarından dar merdivenin başına kadar iki duvar arasında çapraz giden telde 24 delikli seramik fener: beyaz, turkuaz ve lacivert, içleri sıcak ışıklı. En alçak noktaları altlarındaki zeminden ya da basamaktan en az 260 cm yukarıda. Ölçüler tahmini.']},
+ {id:'sokak',name:'Ara sokak',p:[6.5,1.75,D+1.45],t:[-6,1.4,D+1.5],cap:['Ara sokak','Kapının önünde 350 cm (ölçüldü). Zemin: {yol} Dükkânın önü 15 cm yüksek (kırmızı karo rıht, mavi orta basamak). Hemen sonra orta merdiven: kayrak basamaklı, rıhtları desenli ({orta}) 4 basamak üst düzlüğe çıkar. Karşı evin siyah demir merdiveni düzlükten, duvar dibinden dükkâna doğru çıkıp çift pencereli ahşap üst katın ucundan doğrudan içeri giriyor; altında alçak tezgâh. Düzlük ~4,5 m, sonunda rıhtları nazar mozaikli dar merdiven (11 basamak) yukarıdaki sokağa; en üstte kırmızı balkonlu, begonvilli beyaz ev. Karşı taraf merdiven altından ağaca kadar bizim dış tezgâh gibi tezgâh, panolar, LED ve spotlar. Sağ uçta Nazar Ağacı ve duvardan saksıya kadar 258 cm, 5 rıhtlı giriş basamakları. Sokağın üstünde, giriş basamaklarından dar merdivenin başına kadar iki duvar arasında çapraz giden telde 30 delikli seramik fener: beyaz, turkuaz ve lacivert; “Gece”ye basınca içleri sıcak ışıkla yanar. En alçak noktaları altlarındaki zeminden ya da basamaktan en az 260 cm yukarıda. Ölçüler tahmini.']},
  {id:'znazar',name:'Zemin nazarı',p:[2.75,2.05,D+2.3],t:[.55,.15,D+2.0],cap:['Zemin nazarı','{znazar} Ölçüler tahmini, yerinde ölçülecek.']},
  {id:'mnazar',name:'Merdiven nazarı',p:[1.4,1.75,D+.75],t:[-6.2,1.6,D+.75],fov:[22,32],cap:['Merdiven nazarı','Dar üst merdivenin 11 rıhtına (basamağın dik yüzü) bölünmüş tek büyük nazar, yaklaşık Ø 145 cm. Bu noktadan (ilk orta basamağın ~190 cm önü, göz 160 cm) parçalar birleşip tam yuvarlak görünür; yandan ya da yakından bakınca basılır gibi kayar. Basamak üstleri düz mat açık gri.']},
  {id:'anazar',name:'Alt merdiven nazarı',p:[10.45,.92,D+1.31],t:[7.4,-.4379,D+1.31],fov:[36,54],cap:['Alt merdiven nazarı','Yol girişindeki 5 rıht ve 4 basamak üstüne birlikte bölünmüş tek büyük nazar, bordürle Ø ~111 cm. Bu noktadan (ilk rıhttan 2,4 m geride, göz yerden 160 cm) parçalar birleşip tam yuvarlak görünür; yaklaşınca ya da yandan bakınca basamaklara dağılır. Zemin deseni değişse de bu nazar kalır. Merdiven duvardan saksıya kadar 258 cm; çevresi beyaz derzli kayrak, basamak uçları beyaz-lacivert mat mozaik şerit. Ölçüler tahmini, yerinde ölçülecek.']},
@@ -1329,8 +1445,11 @@ let tw=null,walk=false,viewFov=null,VW=null;/* loose street items, hidden in the
 /* address = chosen patterns + view; other query values and old #links stay as they are */
 /* the design switch carries the same patterns and view to the other page */
 const tasA=[...document.querySelectorAll('#tas a')];tasA.forEach(a=>{a.dataset.h=a.getAttribute('href');if(a.hasAttribute('aria-current'))a.addEventListener('click',e=>e.preventDefault())});
-function setAddr(id){try{const q=new URLSearchParams(location.search);[['yol',YOL.i],['orta',MSP.i],['agac',AGC.i]].forEach(([k,i])=>i?q.set(k,i+1):q.delete(k));const s=q.toString();history.replaceState(null,'',location.pathname+(s?'?'+s:'')+(id?'#'+id:location.hash))}catch(e){}
+function setAddr(id){try{const q=new URLSearchParams(location.search);[['yol',YOL.i],['orta',MSP.i],['agac',AGC.i]].forEach(([k,i])=>i?q.set(k,i+1):q.delete(k));gT?q.set('isik','gece'):q.delete('isik');const s=q.toString();history.replaceState(null,'',location.pathname+(s?'?'+s:'')+(id?'#'+id:location.hash))}catch(e){}
  tasA.forEach(a=>a.href=a.dataset.h+location.search+location.hash)}
+/* day / night switch: the choice stays through views, patterns, the walk and the other page */
+const isikB=[...document.querySelectorAll('#isik button')];function setIsik(n){gT=n;isikB.forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===n));document.documentElement.dataset.isik=n?'gece':'gunduz'}setIsik(gT);
+isikB.forEach(b=>b.addEventListener('click',()=>{setIsik(+b.dataset.n);setAddr()}));
 function setFov(){const small=stage.clientWidth<640,f=viewFov?viewFov[small?1:0]:(small?72:62);if(camera.fov!==f){camera.fov=f;camera.updateProjectionMatrix()}}
 function go(id,instant){if(walk)setWalk(false);const v0=views.find(x=>x.id===id)||views[0],v=v0.m&&stage.clientWidth<640?{...v0,...v0.m}:v0,vp=stage.clientWidth<640&&v.pm||v.p;bar.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===v.id));cap.innerHTML='';viewFov=v.fov||null;VW=v;doorTo=v.door||doorMan;doorLab();setFov();const b=document.createElement('b');b.textContent=v.cap[0];cap.append(b,document.createTextNode(capT(v.cap[1])));
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1449,7 +1568,7 @@ function tick(now){requestAnimationFrame(tick);
  if(!reduceMo)AC.tick(now);if(LAP&&now-LAP.last>800){LAP.last=now;if(((now/2500)|0)!==LAP.kk){LAP.kk=(now/2500)|0;LAP.k++}LAP.draw(now)}
  spiralA.rotation.y+=.004;spiralB.rotation.y+=.004;
  facade.visible=!CUT.visible&&(camera.position.y<4.6||camera.position.z<D);OPP.visible=!CUT.visible&&(walk||(camera.position.y<4.6&&camera.position.z<D+3.45));FEN.visible=OPP.visible;UPL.forEach(o=>o.visible=camera.position.y<H);
- if(walk)walkStep(now);else controls.update();lastT=now;renderer.render(scene,camera)}
+ if(walk)walkStep(now);else controls.update();lastT=now;gTick(now);renderer.render(scene,camera)}
 requestAnimationFrame(tick);
 setTimeout(()=>{const l=document.getElementById('load');if(l){l.style.opacity=0;setTimeout(()=>l.remove(),700)}},400);
 }

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kalipso 3D</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231F3B73'/%3E%3Cpath d='M8 27V15a8 8 0 0 1 16 0v12z' fill='none' stroke='%23F5F1EA' stroke-width='2.6'/%3E%3Ccircle cx='16' cy='17' r='3.6' fill='%23E8A33D'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&family=Jost:wght@500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -526,7 +527,7 @@ bust(VT0+.24,D-.17,0,false,SILL);bits(VT1-.22,D-.1,0,SILL+.03);bits(VT1-.1,D-.28
 {const cz=D-.225,white=M({color:0xF2F2F0,roughness:.4});box(.5,.98-LEG,.45,wood,.25,LEG+(.98-LEG)/2,cz);[.01,.49].forEach(x=>box(.02,1.04,.45,wood,x,1.5,cz));legs(0,.5,D-.45,D);
  plane(.44,.82,white,.25,.54,D-.451,PI);box(.015,.3,.02,M({color:0x9AA3AE,metalness:.6}),.05,.65,D-.462);plane(.38,.04,M({color:0x333333}),.25,.17,D-.452,PI);
  box(.48,.02,.43,woodD,.25,.98,cz);
-box(.5,.03,.47,woodD,.25,2.015,cz)}
+box(.5,.03,.456,woodD,.25,2.015,cz-.007)}
 const glass=M({color:0xBFD9E6,transparent:true,opacity:.14,roughness:.05,metalness:.1,side:THREE.DoubleSide});
 plane(WW,WTOP-SILL,glass,WCX,(SILL+WTOP)/2,D);
 box(1.55,.03,.22,wood,(WIN0+DOOR0)/2-.05,2.3,D-.11);[.95,1.3,1.65,2.0].forEach((x,i)=>{if(i%2===0){disc(.09,nazarM,x,2.41,D-.12,PI)}else box(.16,.13,.16,straw,x,2.38,D-.11)});
@@ -657,7 +658,7 @@ const XR1_=W+3.3;
   const rim=cyl(.255,.255,.1,rimM,fx,fy,fzc,40,true);rim.rotation.z=PI/2;
   box(.03,.03,out+.38,arm,fx,fy+.31,fz+(out+.38)/2);box(.06,.14,.02,arm,fx,fy+.31,fz+.01);[fzc-.15,fzc+.15].forEach(z=>box(.008,.06,.008,arm,fx,fy+.27,z));
   const L=new THREE.PointLight(0xFFF1D6,.35,1.6,2);L.position.set(fx,fy,fzc);G.add(L)}
- flagSign(-.36,2.55,.28);flagSign(XR1_+.08,2.3,.28)}const shT=ctex(128,256,(g)=>{g.fillStyle='#F1F0EC';g.fillRect(0,0,128,256);for(let y=0;y<256;y+=16){g.fillStyle='#C9C8C2';g.fillRect(0,y,128,2);g.fillStyle='rgba(255,255,255,.7)';g.fillRect(0,y+3,128,2)}},true);
+ flagSign(-.36,2.97,.28);flagSign(XR1_+.08,2.3,.28)}const shT=ctex(128,256,(g)=>{g.fillStyle='#F1F0EC';g.fillRect(0,0,128,256);for(let y=0;y<256;y+=16){g.fillStyle='#C9C8C2';g.fillRect(0,y,128,2);g.fillStyle='rgba(255,255,255,.7)';g.fillRect(0,y+3,128,2)}},true);
 const shTex=rep(shT,1,DTOP/.077/16);
 G=FAS;const shutter=plane(DOOR1-DOOR0+.04,DTOP,M({map:shTex,metalness:.2,roughness:.5,side:THREE.DoubleSide}),(DOOR0+DOOR1)/2,DTOP/2,fz+.045);
 const shBar=box(DOOR1-DOOR0+.04,.04,.06,alu,(DOOR0+DOOR1)/2,DTOP-.02,fz+.05);
@@ -897,7 +898,7 @@ const MSP={i:QP('orta',5),set:null,names:['Dalga','Nazar dizisi','Taş görünü
  /* the tall white building on our side: plain walls, small recessed dark windows, an electric box; a low white ledge along the upper landing */
  {const wh=M({color:0xF4F2EE,roughness:.9}),dkw=M({color:0x2A2A2C,roughness:.5});box(11.88,10.0,3.0,wh,-5.94,5.0,D-1.5);
   /* the ledge ends in a small block on the top step */box(.3,.20,.3,wh,MS1+.15,FL+.10,D+.15);
-  [[-1.38,3.41,.6,.6],[-3.08,FL+1.6,.6,.6],[-5.18,FL+2.2,.6,.9],[-7.58,5.01,.5,.7],[-10.18,6.01,.7,1.0]].forEach(([wx,wy,ww,hh])=>{box(ww+.16,hh+.16,.06,wh,wx,wy,D+.03);plane(ww,hh,dkw,wx,wy,D+.065)});
+  [[-3.08,FL+1.6,.6,.6],[-5.18,FL+2.2,.6,.9],[-7.58,5.01,.5,.7],[-10.18,6.01,.7,1.0]].forEach(([wx,wy,ww,hh])=>{box(ww+.16,hh+.16,.06,wh,wx,wy,D+.03);plane(ww,hh,dkw,wx,wy,D+.065)});
   box(.35,.5,.1,M({color:0xE8E6E0}),-8.78,5.21,D+.05);}
  /* the pole with its blue foot */
  /* direk kaldırılacak (elektrik idaresine başvuru): modelden çıkarıldı */
@@ -1326,6 +1327,98 @@ G=G0;
  [[xB+.05,z0+.05],[xB+.05,zq],[xB+.05,zp-.05]].forEach(([x,z])=>lg(x,z,STEP))}
 }
 G=facade;
+/* ---------- the wall left of the shop window (28.12.2026, photos IMG_2897 + IMG_2898) ----------
+   From the window to the corner beside the top of the middle stair (x = KSX); past the corner is the NEIGHBOUR: nothing of ours goes there.
+   Frame: size and place solved from both photos against the 4 x 20 cm steps (ESTIMATE): 115 x 180 cm outside, moulding 16.5 cm. Everything stays within 10 cm of the wall. */
+{const SOLV=new THREE.Group();SOLV.name='vitrin-solu';G.add(SOLV);const KSX=-1.50,CX0=-1.37,CX1=-.22,CY0=1.20,CY1=3.00,PV=.165,IX0=CX0+PV,IX1=CX1-PV,IY0=CY0+PV,IY1=CY1-PV,IW=IX1-IX0,IH=IY1-IY0;
+ const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+ const put=(g,m,n)=>{const o=new THREE.Mesh(g,m);o.name=n;SOLV.add(o);return o},lin=h=>new THREE.Color(h).convertSRGBToLinear();
+ const geo=(p,uv,c)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));if(uv)g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));if(c)g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));return g};
+ /* many shapes -> one mesh; keeps normal + uv, or one colour per shape */
+ const bir=(l,renk)=>{const P=[],N=[],T=[],C=[];l.forEach(([g0,h])=>{const g=g0.index?g0.toNonIndexed():g0,a=g.attributes;for(const v of a.position.array)P.push(v);for(const v of a.normal.array)N.push(v);if(renk){const c=lin(h);for(let i=0;i<a.position.count;i++)C.push(c.r,c.g,c.b)}else for(const v of a.uv.array)T.push(v)});const g=geo(P,renk?null:T,renk?C:null);g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));return g};
+ /* grid of (nu+1) x (nv+1) points -> smooth surface */
+ const yuz=(nu,nv,f)=>{const p=[],t=[],ix=[];for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){p.push(...f(i/nu,j/nv));t.push(i/nu,j/nv)}for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const a=i*(nv+1)+j,b=a+nv+1;ix.push(a,b,a+1,b,b+1,a+1)}const g=geo(p,t);g.setIndex(ix);g.computeVertexNormals();return g};
+ /* ---- blue moulded frame: one stepped profile mitred round the four sides; d = distance from the inner edge ---- */
+ {const PR=[[0,.004],[0,.016],[.022,.018],[.027,.026],[.046,.028],[.051,.022],[.056,.034],[.078,.036],[.083,.030],[.088,.044],[.112,.046],[.117,.040],[.122,.054],[.161,.056],[PV,.050],[PV,0]],DK=[5,8,11],p=[],c=[],A=lin(0x8FADDB),K=lin(0x5A7AAE);
+  for(let s=0;s<4;s++)for(let i=0;i<PR.length-1;i++){const[d0,z0]=PR[i],[d1,z1]=PR[i+1],R=d=>[[IX0-d,IY0-d],[IX1+d,IY0-d],[IX1+d,IY1+d],[IX0-d,IY1+d]],a=R(d0)[s],b=R(d0)[(s+1)%4],e=R(d1)[(s+1)%4],f=R(d1)[s],q=[[...a,z0],[...f,z1],[...e,z1],[...a,z0],[...e,z1],[...b,z0]],k=DK.includes(i)||DK.includes(i+1)&&0?K:A;q.forEach(([x,y,z])=>{p.push(x,y,D+z);c.push(k.r,k.g,k.b)})}
+  const g=geo(p,null,c);g.computeVertexNormals();put(g,M({vertexColors:true,roughness:.6}),'sol-cerceve')}
+ /* ---- magnets: ten kinds drawn on one sheet, shape and picture from the same outline ---- */
+ const HU=128,yay=(cx,cy,rx,ry,a0,a1,n)=>[...Array(n+1)].map((_,i)=>{const a=a0+(a1-a0)*i/n;return[cx+rx*Math.cos(a),cy+ry*Math.sin(a)]}),dai=(r,n=20)=>yay(0,0,r,r,0,2*PI*(1-1/n),n-1);
+ const F=(g,c,...pts)=>{g.fillStyle=c;g.beginPath();pts.forEach(([x,y])=>g.lineTo(x,y));g.fill()},R_=(g,c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)},O_=(g,c,x,y,rx,ry=rx,a=0)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,a,0,7);g.fill()};
+ const bgv=(g,r,x,y,q,n,c)=>{for(let i=0;i<n;i++){const a=r()*7,d=Math.sqrt(r())*q;O_(g,i%4?c[(r()*c.length)|0]:'#4C8A4A',x+Math.cos(a)*d,y+Math.sin(a)*d,.028+r()*.02)}},PEM=['#D6277B','#E8559B','#C21F6B','#F07DB2'];
+ const TUR=[
+  {/* island house */n:'ev',s:.066,p:[[-.42,-.45],[.42,-.45],[.42,.12],[.12,.12],[.12,.24],...yay(-.13,.24,.25,.21,0,PI,8),[-.42,.24]],e:['#F7F4EC','#F7F4EC','#F4E3C4'],d(g,r,v){const m=['#1E4FA8','#2C9FB0','#C8553D'][v];F(g,m,...yay(-.13,.24,.25,.21,0,PI,14));F(g,m,...[[-.22,-.45],[-.22,-.18],...yay(-.12,-.18,.1,.1,PI,0,8),[-.02,-.45]]);R_(g,m,.12,-.16,.17,.18);R_(g,'#CFE6F2',.145,-.135,.12,.13);R_(g,m,-.3,.02,.13,.14);R_(g,'#D8D2C4',-.42,-.45,.84,.03);bgv(g,r,.3,-.33,.13,22,PEM)}},
+  {/* fish */n:'balik',s:.07,p:[...yay(.08,0,.36,.21,-2.55,2.55,18),[-.42,.24],[-.35,0],[-.42,-.24]],e:['#1E4FA8','#2C9FB0','#E8743B'],d(g,r,v){const a=['#7DB6E8','#A9E0E0','#F8C99A'][v];for(let i=0;i<5;i++)for(let k=0;k<4;k++){g.strokeStyle=a;g.lineWidth=.016;g.beginPath();g.arc(-.12+i*.075,-.12+k*.08+(i%2)*.04,.04,-1.4,1.4);g.stroke()}g.strokeStyle='#F7F4EC';g.lineWidth=.022;g.beginPath();g.arc(.18,0,.15,-1,1,false);g.stroke();O_(g,'#14202E',.34,.05,.026)}},
+  {/* bougainvillea */n:'begonvil',s:.062,p:[...Array(24)].map((_,i)=>{const a=i/24*2*PI,q=.40+.05*Math.cos(a*6);return[Math.cos(a)*q,Math.sin(a)*q]}),e:['#4C8A4A','#3E7A46','#5B9A50'],d(g,r,v){const c=[PEM,['#8E3BA8','#A65BC0','#C48AD6'],['#F2734B','#F59A6E','#E2562F']][v];for(let i=0;i<9;i++){const a=i*2.4,d=i?.12+.02*i:0,x=Math.cos(a)*d,y=Math.sin(a)*d;for(let k=0;k<3;k++){const b=a+k*2.09;O_(g,c[(i+k)%c.length],x+Math.cos(b)*.055,y+Math.sin(b)*.055,.075,.052,b)}O_(g,'#FBF3D0',x,y,.02)}}},
+  {/* boat */n:'tekne',s:.07,p:[[-.44,-.16],[-.32,-.38],[.28,-.38],[.46,-.12],[.06,-.14],[.40,-.06],[.02,.46],[-.03,.46],[-.03,.30],[-.32,-.08],[-.03,-.14]].filter((_,i)=>i!==4),e:['#F7F4EC','#F7F4EC','#F7F4EC'],d(g,r,v){const m=['#1E4FA8','#C0392B','#2C9FB0'][v];F(g,m,[-.44,-.16],[-.32,-.38],[.28,-.38],[.46,-.12]);R_(g,'#F2B134',-.40,-.225,.80,.03);F(g,['#E9F1F7','#F6E7C8','#FFFFFF'][v],[.02,.44],[.38,-.07],[.02,-.07]);for(let i=0;i<3;i++)F(g,m,[.02,.02+i*.12],[.02,.06+i*.12],[.27-i*.085,.06+i*.12],[.30-i*.085,.02+i*.12]);R_(g,'#8E5B3A',-.03,-.16,.04,.6)}},
+  {/* door */n:'kapi',s:.068,p:[[-.30,-.46],[.30,-.46],[.30,.16],...yay(0,.16,.30,.29,0,PI,10).slice(1)],e:['#EFE6D2','#F7F4EC','#E9D3AE'],d(g,r,v){const m=['#1E4FA8','#2F8F8B','#7A4A2C'][v];F(g,m,[-.2,-.4],[.2,-.4],[.2,.15],...yay(0,.15,.2,.2,0,PI,10));g.strokeStyle='rgba(10,20,40,.55)';g.lineWidth=.014;[[-.17,-.36,.15,.2],[.02,-.36,.15,.2],[-.17,-.1,.15,.22],[.02,-.1,.15,.22]].forEach(q=>g.strokeRect(...q));O_(g,'#E8C25A',.025,-.12,.02);R_(g,'#C9BFA8',-.30,-.46,.6,.05);bgv(g,r,-.22,.26,.13,20,PEM)}},
+  {/* windmill on a round blue sky */n:'degirmen',s:.066,p:[[-.24,-.46],[.24,-.46],[.21,-.27],...yay(0,.06,.40,.40,-.98,PI+.98,18),[-.21,-.27]],e:['#8FC4EA','#F3C99B','#7FC9CC'],d(g,r,v){F(g,'#FBFAF5',[-.24,-.47],[.24,-.47],[.15,.10],[-.15,.10]);F(g,['#1E4FA8','#B5523A','#1F6F80'][v],[-.18,.10],[.18,.10],[0,.30]);R_(g,'#1E4FA8',-.05,-.46,.1,.17);g.strokeStyle='#5A3C22';g.lineWidth=.016;for(let k=0;k<6;k++){const a=k*PI/3+.25,x=Math.cos(a),y=Math.sin(a);F(g,k%2?'#FFFFFF':'#F1EADB',[x*.05,.08+y*.05],[x*.34,.08+y*.34],[x*.29-y*.13,.08+y*.29+x*.13]);g.beginPath();g.moveTo(0,.08);g.lineTo(x*.35,.08+y*.35);g.stroke()}O_(g,'#5A3C22',0,.08,.035)}},
+  {/* round plate with a sun */n:'gunes',s:.06,p:dai(.43),e:['#1E4FA8','#F7F4EC','#2C9FB0'],d(g,r,v){const a=['#F7F4EC','#1E4FA8','#F7F4EC'][v];for(let k=0;k<24;k++){const q=k/24*2*PI;O_(g,a,Math.cos(q)*.37,Math.sin(q)*.37,.02)}for(let k=0;k<12;k++){const q=k/12*2*PI,c=Math.cos(q),s=Math.sin(q);F(g,k%2?'#E8A33D':'#F2C14E',[c*.32,s*.32],[-s*.06+c*.12,c*.06+s*.12],[s*.06+c*.12,-c*.06+s*.12])}O_(g,'#E8A33D',0,0,.14);O_(g,'#F7D77A',0,0,.10)}},
+  {/* lemon */n:'limon',s:.062,p:[...yay(0,-.04,.42,.28,-.12,PI-.5,12),...yay(0,-.04,.42,.28,PI-.1,2*PI-.3,12)],e:['#F2C52E','#F6D44E','#E9B21E'],d(g,r){for(let i=0;i<40;i++)O_(g,r()<.5?'rgba(255,255,255,.35)':'rgba(190,130,0,.28)',(r()-.5)*.7,(r()-.6)*.42,.012);F(g,'#4C8A4A',[-.02,.2],[.14,.24],[.3,.14],[.12,.1]);F(g,'#69A85C',[-.04,.2],[-.2,.2],[-.3,.08],[-.12,.08])}},
+  {/* amphora */n:'testi',s:.07,p:[[-.09,-.46],[.09,-.46],[.24,-.12],[.27,.10],[.17,.25],[.25,.40],[.12,.46],[-.12,.46],[-.25,.40],[-.17,.25],[-.27,.10],[-.24,-.12]],e:['#C96F4A','#1E4FA8','#D9A066'],d(g,r,v){const a=['#F3DEC0','#F7F4EC','#7A3B22'][v];R_(g,a,-.3,.02,.6,.025);R_(g,a,-.3,-.16,.6,.025);for(let k=0;k<7;k++)F(g,a,[-.27+k*.09,-.12],[-.225+k*.09,0],[-.18+k*.09,-.12]);R_(g,a,-.2,.24,.4,.025);O_(g,'rgba(255,255,255,.25)',-.12,.12,.04,.09,.3)}},
+  {/* tile */n:'karo',s:.056,p:[[-.43,-.43],[.43,-.43],[.43,.43],[-.43,.43]],e:['#F7F4EC','#1B4796','#F7F4EC'],d(g,r,v){const a=['#1E4FA8','#F7F4EC','#2F8F8B'][v],b=['#2C9FB0','#6FB6E8','#E8A33D'][v];for(let k=0;k<4;k++){const q=k*PI/2+PI/4,h=k*PI/2;O_(g,a,Math.cos(q)*.2,Math.sin(q)*.2,.16,.065,q);O_(g,b,Math.cos(h)*.23,Math.sin(h)*.23,.07);O_(g,a,Math.cos(q)*.53,Math.sin(q)*.53,.13)}O_(g,b,0,0,.05);g.strokeStyle=a;g.lineWidth=.025;g.strokeRect(-.39,-.39,.78,.78)}}];
+ const NT=TUR.length,atl=ctex(1024,512,(g,w,h)=>{for(let k=0;k<NT*3;k++){const t=TUR[k%NT],v=(k/NT)|0,r=rng(60+k);g.save();g.beginPath();g.rect((k%8)*HU,(k>>3)*HU,HU,HU);g.clip();g.translate((k%8+.5)*HU,((k>>3)+.5)*HU);g.scale(114,-114);R_(g,t.e[v],-.6,-.6,1.2,1.2);t.d(g,r,v);g.restore()}});atl.anisotropy=8;
+ /* geometry of one kind; the picture lies flat on it, the bevelled rim takes the colour next to it */
+ const mGeo=(k)=>{const t=TUR[k%NT],s=new THREE.Shape(t.p.map(([x,y])=>new THREE.Vector2(x,y))),g=new THREE.ExtrudeGeometry(s,{depth:.07,bevelEnabled:true,bevelSize:.03,bevelThickness:.05,bevelSegments:1,curveSegments:1}),P=g.attributes.position,U=g.attributes.uv;
+  for(let i=0;i<P.count;i++)U.setXY(i,((k%8+.5)*HU+P.getX(i)*114)/1024,1-(((k>>3)+.5)*HU-P.getY(i)*114)/512);return g.translate(0,0,.05)};
+ const MG=[...Array(NT*3)].map((_,k)=>mGeo(k)),NC=9,NR=15,PX=.0865,PY=.0885,r0=rng(5),MAG=[];
+ for(let j=0;j<NR;j++)for(let i=0;i<NC;i++){const k=((i*3+j*7+(j>>1))%NT)+NT*((i+j*2+(r0()<.3?1:0))%3);MAG.push([IX0+IW/2+(i-(NC-1)/2)*PX,IY1-.125-j*PY,TUR[k%NT].s,k,(r0()-.5)*.07])}
+ /* sheet metal, with the soft shadow of every magnet painted on it */
+ {const Q=800,t=ctex(Math.round(IW*Q),Math.round(IH*Q),(g,w,h)=>{const r=rng(9);g.fillStyle='#A3A8AA';g.fillRect(0,0,w,h);for(let i=0;i<1500;i++){g.fillStyle=r()<.5?`rgba(255,255,255,${.02+r()*.05})`:`rgba(60,70,78,${.02+r()*.045})`;g.fillRect(r()*w-40,r()*h,40+r()*220,1+r()*1.5)}
+   for(let i=0;i<60;i++){const x=r()*w,y=r()*h,q=40+r()*120,z=g.createRadialGradient(x,y,0,x,y,q);z.addColorStop(0,r()<.5?'rgba(255,255,255,.10)':'rgba(70,80,90,.09)');z.addColorStop(1,'rgba(128,128,128,0)');g.fillStyle=z;g.fillRect(x-q,y-q,2*q,2*q)}
+   g.fillStyle='#4F565B';[[.02,.02],[.98,.02],[.02,.98],[.98,.98],[.02,.5],[.98,.5]].forEach(([x,y])=>{g.beginPath();g.arc(x*w,y*h,3.4,0,7);g.fill()});
+   g.filter='blur(4px)';g.fillStyle='rgba(20,26,32,.55)';MAG.forEach(([x,y,s,k,a])=>{g.save();g.translate((x-IX0)*Q+2,(IY1-y)*Q+6);g.rotate(-a);g.scale(s*Q*1.06,-s*Q*1.06);g.beginPath();TUR[k%NT].p.forEach(([u,v])=>g.lineTo(u,v));g.fill();g.restore()});g.filter='none'});t.anisotropy=8;
+  const m=put(new THREE.PlaneGeometry(IW,IH),M({map:t,roughness:.5,metalness:.15}),'sol-sac');m.position.set((IX0+IX1)/2,(IY0+IY1)/2,D+.006)}
+ {const m=new THREE.Matrix4(),e=new THREE.Euler(),q=new THREE.Quaternion();put(bir(MAG.map(([x,y,s,k,a])=>[MG[k].clone().applyMatrix4(m.compose(new THREE.Vector3(x,y,D+.0065),q.setFromEuler(e.set(0,0,a)),new THREE.Vector3(s,s,s*.8)))])),M({map:atl,roughness:.38}),'sol-magnet').userData.n=MAG.length}
+ /* slim warm light under the upper moulding and its glow on the sheet */
+ {const bw=IW-.06,cx=(IX0+IX1)/2;const a=put(new THREE.BoxGeometry(bw,.018,.026),M({color:0x9A8050,metalness:.55,roughness:.4}),'sol-isik');a.position.set(cx,IY1-.015,D+.022);
+  const l=put(new THREE.BoxGeometry(bw-.02,.005,.016),glow(B({color:0xFFE2A8}),0xFFF0CF,0xFFEAC0),'sol-led');l.position.set(cx,IY1-.0265,D+.024);
+  const t=ctex(64,256,(g,w,h)=>{const id=g.createImageData(w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const u=Math.abs(x/(w-1)*2-1),i=(y*w+x)*4,f=Math.pow(1-y/(h-1),1.9)*(1-Math.pow(u,6));id.data[i]=255;id.data[i+1]=212;id.data[i+2]=148;id.data[i+3]=210*f}g.putImageData(id,0,0)});
+  const w=put(new THREE.PlaneGeometry(IW,.95),M({map:t,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,userData:{e:[.10,.42],g:1}}),'sol-isima');w.position.set(cx,IY1-.475,D+.0195)}
+ /* ---- ceramic fish swimming from the panel to the window, denser towards it ---- */
+ const BH=u=>u<.74?.155*Math.pow(Math.sin(PI*Math.pow(u/.80,.72)),.8):.044+(u-.74)*(u-.74)*1.75,BL=[];
+ {const r=rng(21),X0=-.195,X1=.465,ok=(x,y,L)=>{const w=L/2,h=L*.17;if(x-w<X0||x+w>X1)return 0;if(y+ES-h<1.44||y+ES+h>2.56)return 0;if(x+w>.165&&x-w<.275&&y+ES+h>2.015&&y+ES-h<2.245)return 0;return BL.every(([a,b,l])=>Math.abs(a-x)>(l+L)/2*.98+.008||Math.abs(b-y)>(l+L)*.17+.012)};
+  for(let i=0;i<9000&&BL.length<30;i++){const t=Math.pow(r(),.75),L=.08+.09*r()*(.35+.65*t),x=X0+.05+(X1-X0-.1)*t,s=.10+.46*t,y=1.98-ES+(r()*2-1)*s;if(t<.42&&BL.filter(b=>b[4]<.42).length>5)continue;if(ok(x,y,L))BL.push([x,y,L,(r()-.5)*.26+(1.98-ES-y)*.16,t,(r()*3)|0])}
+  const ft=ctex(768,128,(g,w,h)=>{[['#16357F','#2A57B4','#8FB4EA','#F3EEE2'],['#1B8495','#3DB2BE','#B4E8E6','#10262E'],['#E9E1CF','#FAF6EC','#C2B59C','#1B2430']].forEach(([a,b,c,o],k)=>{const q=rng(70+k),x0=k*256;g.save();g.beginPath();g.rect(x0,0,256,h);g.clip();const G_=g.createLinearGradient(0,0,0,h);G_.addColorStop(0,a);G_.addColorStop(.55,b);G_.addColorStop(1,a);g.fillStyle=G_;g.fillRect(x0,0,256,h);
+    g.strokeStyle=c;g.globalAlpha=.75;g.lineWidth=2;for(let i=0;i<9;i++)for(let j=-1;j<6;j++){g.beginPath();g.ellipse(x0+82+i*13,j*26+(i%2)*13+13,9,13,0,PI/2,PI*1.5);g.stroke()}
+    g.lineWidth=4;g.beginPath();g.ellipse(x0+40,64,26,50,0,-1.05,1.05);g.stroke();g.lineWidth=2.4;for(let j=0;j<7;j++){g.beginPath();g.moveTo(x0+206,64+(j-3)*13);g.lineTo(x0+254,64+(j-3)*19);g.stroke()}g.globalAlpha=1;
+    for(let i=0;i<120;i++){g.fillStyle=q()<.5?'rgba(255,255,255,.10)':'rgba(0,0,0,.07)';g.beginPath();g.arc(x0+q()*256,q()*h,1+q()*3,0,7);g.fill()}
+    /* eye: one plain dot */g.fillStyle=o;g.beginPath();g.ellipse(x0+34,44,5.4,9.5,0,0,7);g.fill();g.restore()})});ft.anisotropy=8;
+  const G1=[0,1,2].map(k=>{const g=yuz(26,10,(u,v)=>{const s=v*2-1,h=BH(u),q=Math.max(0,(u-.80)/.20),t=u<.74?.062*Math.pow(Math.sin(PI*Math.min(1,.04+u/.80)),.6)+.018:.03;return[.5-u+q*q*(1-Math.abs(s))*.13,s*h*(s>0?1.05:.95),.02+t*Math.sqrt(Math.max(0,1-s*s))]}),U=g.attributes.uv;for(let i=0;i<U.count;i++)U.setX(i,(k+.004+U.getX(i)*.992)/3);
+   /* rim down to the wall */const r_=yuz(26,1,(u,v)=>{const q=Math.max(0,(u-.8)/.2);return[.5-u,BH(u)*1.05,.02*(1-v)]}),r2=yuz(26,1,(u,v)=>[.5-u,-BH(u)*.95,.02*v]);[r_,r2].forEach(z=>{const W_=z.attributes.uv;for(let i=0;i<W_.count;i++)W_.setXY(i,(k+.004+W_.getX(i)*.992)/3,.02)});return bir([[g],[r_],[r2]])});
+  put(bir(BL.map(([x,y,L,a,,c])=>[G1[c].clone().scale(L,L,L).rotateZ(a).translate(x,y,D+.0025)])),M({map:ft,roughness:.28,side:THREE.DoubleSide}),'sol-balik').userData.n=BL.length}
+ /* ---- the driftwood over the frame (in the photo): thick gnarled end on the left, long arm to the right with a bent tip. Without its glass eyes ---- */
+ const AG=[[.212,.330,.018],[.25,.325,.052],[.31,.31,.078],[.355,.255,.080],[.40,.185,.064],[.44,.105,.050],[.49,.074,.044],[.55,.088,.040],[.62,.110,.040],[.69,.126,.044],[.76,.124,.043],[.83,.112,.040],[.885,.085,.034],[.925,.045,.024],[.942,.022,.008]].map(([x,y,r])=>[CX0+x,CY1+y,r]);
+ {const c=new THREE.CatmullRomCurve3(AG.map(([x,y])=>new THREE.Vector3(x,y,0))),n=AG.length-1,w=(a,b)=>Math.sin(a*5.1+b*2)*.5+Math.sin(a*11.7-b*3+1.3)*.3+Math.sin(a*23+b*5)*.2;
+  const g=yuz(70,16,(u,v)=>{const P=c.getPoint(u),T=c.getTangent(u),k=Math.min(n-1e-4,u*n),i=k|0,R=AG[i][2]+(AG[i+1][2]-AG[i][2])*(k-i),a=v*2*PI,e=u<.36?.20:.09,q=R*(1+e*w(u*6,Math.cos(a)*1.2+Math.sin(a)*.8)),z=Math.min(R,.044);return[P.x-T.y*Math.cos(a)*q,P.y+T.x*Math.cos(a)*q,D+.002+z+Math.sin(a)*z*(q/R)*.92]});
+  const t=ctex(1024,256,(g,W_,h)=>{const r=rng(14);g.fillStyle='#B8935F';g.fillRect(0,0,W_,h);for(let i=0;i<420;i++){const x=r()*W_,y=r()*h,l=40+r()*220;g.strokeStyle=r()<.5?`rgba(92,62,32,${.08+r()*.2})`:`rgba(238,212,166,${.08+r()*.22})`;g.lineWidth=.8+r()*2;g.beginPath();g.moveTo(x,y);g.bezierCurveTo(x+l*.3,y+(r()-.5)*14,x+l*.6,y+(r()-.5)*14,x+l,y);g.stroke()}for(let i=0;i<150;i++){const x=Math.pow(r(),1.8)*W_,q=2+r()*8;O_(g,`rgba(66,42,22,${.2+r()*.35})`,x,r()*h,q*1.6,q,r())}});
+  put(g,M({map:t,roughness:.95}),'sol-agac')}
+ /* ---- by the corner, still on our side: one carved mask; under it a short wooden bar with two bracelets and one silver necklace ---- */
+ const MX=-1.4365,MY=2.09,mW=.052,mH=.108;
+ {const f=(u,v)=>{const a=v*2*PI,x=u*Math.cos(a),y=u*Math.sin(a),n=Math.exp(-((x/.17)**2))*(y>-.30&&y<.38?Math.min(1,(.38-y)*3.2)*.8+.1:0)*(y<-.22?Math.max(0,1+(y+.22)*12):1),e=Math.exp(-(((Math.abs(x)-.42)/.20)**2+((y-.16)/.09)**2)),b=Math.exp(-(((y-.36)/.09)**2))*(1-x*x*.8),m=Math.exp(-((x/.30)**2+((y+.52)/.10)**2)),d=Math.sqrt(Math.max(0,1-u*u));
+   return[MX+x*mW*(1-.20*Math.max(0,-y)),MY+y*mH,D+.003+.020*d+.004*(1-u)+Math.min(1,(1-u)*5)*(.013*n+.006*b-.008*e+.006*m)]};
+  const g=yuz(18,40,(u,v)=>f(u,1-v)),U=g.attributes.uv,P=g.attributes.position;for(let i=0;i<U.count;i++)U.setXY(i,.5+(P.getX(i)-MX)/mW*.48,.5+(P.getY(i)-MY)/mH*.48);
+  const t=ctex(256,512,(g,w,h)=>{const r=rng(3);g.fillStyle='#7A4A28';g.fillRect(0,0,w,h);for(let i=0;i<260;i++){g.fillStyle=r()<.5?`rgba(40,20,8,${.05+r()*.14})`:`rgba(205,150,95,${.05+r()*.13})`;g.fillRect(r()*w,r()*h,1+r()*2,30+r()*120)}
+   g.translate(w/2,h/2);g.scale(w*.48,-h*.48);[-1,1].forEach(s=>{O_(g,'#1C0F07',s*.42,.16,.21,.050,s*-.12);g.strokeStyle='#D9A766';g.lineWidth=.028;g.beginPath();g.ellipse(s*.42,.30,.30,.07,0,.25,PI-.25);g.stroke();for(let k=0;k<3;k++){g.beginPath();g.moveTo(s*(.40+k*.12),-.14);g.lineTo(s*(.34+k*.12),-.36);g.stroke()}});
+   O_(g,'#1C0F07',0,-.53,.27,.045);g.strokeStyle='#D9A766';g.lineWidth=.02;g.beginPath();g.ellipse(0,-.53,.34,.09,0,0,7);g.stroke();[.56,.66,.76].forEach(y=>{for(let k=-4;k<5;k++)O_(g,'#D9A766',k*.13,y,.030,.014)})});
+  put(g,M({map:t,roughness:.62,side:THREE.DoubleSide}),'sol-maske')}
+ {const L=[],y0=1.875,V=(x,y,z)=>new THREE.Vector3(MX+x,y,D+z),cyl_=(x,y,z,r,h)=>new THREE.CylinderGeometry(r,r,h,8).rotateX(PI/2).translate(MX+x,y,D+z);
+  L.push([new THREE.BoxGeometry(.112,.02,.012).translate(MX,y0,D+.006),0x9A6B40]);[-.036,0,.036].forEach(x=>{L.push([cyl_(x,y0,.026,.0028,.028),0xC9A24A],[cyl_(x,y0,.0405,.0045,.003),0xC9A24A])});
+  /* bracelets hang from the pegs: plaited leather, turquoise beads with silver */
+  const hal=(x,z,rx,ry)=>k=>{const a=k*2*PI+PI/2;return V(x+Math.cos(a)*rx,y0+.0028-ry+Math.sin(a)*ry,z)};
+  {const f=hal(-.036,.024,.0165,.030);for(const s of[0,PI])L.push([new THREE.TubeGeometry(new THREE.CatmullRomCurve3([...Array(28)].map((_,i)=>{const p=f(i/28);p.z+=Math.cos(i/28*2*PI*7+s)*.0016;return p}),true),56,.0022,5,true),s?0x5B3218:0x7A4726])}
+  {const f=hal(.036,.024,.0165,.030);for(let i=0;i<26;i++){const p=f(i/26);L.push([new THREE.SphereGeometry(i%13===6?.0042:.0033,7,5).translate(p.x,p.y,p.z),i%13===6?0xD5DAE0:0x2C9FB0])}}
+  /* silver necklace with a small leaf */
+  {const P=[];for(let i=0;i<=20;i++){const a=i/20*2-1;P.push(V(Math.sin(a*PI/2)*.013*(1-Math.pow(Math.abs(a),6)),y0+.003-.17*(1-Math.pow(Math.abs(a),2.2)),.032))}L.push([new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P),50,.0013,5),0xD5DAE0]);L.push([new THREE.SphereGeometry(1,10,8).scale(.007,.014,.0025).translate(MX,y0-.181,D+.032),0xE2E6EA])}
+  put(bir(L,true),M({vertexColors:true,roughness:.4,metalness:.1}),'sol-aski')}
+ /* soft shadows of what hangs on the wall: one picture for the whole strip */
+ {const X=-1.5,W_=1.99,Y=1.2,H_=2.25,Q=480,t=ctex(Math.round(W_*Q),Math.round(H_*Q),(g,w,h)=>{const px=(x,y)=>[(x-X)*Q+3,h-(y-Y)*Q+7];g.fillStyle='rgba(58,48,38,.42)';g.filter='blur(5px)';
+   BL.forEach(([x,y,L,a])=>{g.save();g.translate(...px(x,y));g.rotate(-a);g.scale(L*Q,-L*Q);g.beginPath();for(let i=0;i<=24;i++)g.lineTo(.5-i/24,BH(i/24));for(let i=24;i>=0;i--)g.lineTo(.5-i/24,-BH(i/24));g.fill();g.restore()});
+   g.filter='blur(9px)';AG.forEach(([x,y,r],i)=>{for(let k=0;k<5&&i<AG.length-1;k++){const b=AG[i+1],q=k/5;g.beginPath();const[u,v]=px(x+(b[0]-x)*q,y+(b[1]-y)*q);g.arc(u,v+5,(r+(b[2]-r)*q)*Q*.95,0,7);g.fillStyle='rgba(58,48,38,.16)';g.fill()}});
+   g.filter='blur(6px)';g.fillStyle='rgba(58,48,38,.42)';g.beginPath();g.ellipse(...px(MX,MY-.004),mW*Q*.96,mH*Q,0,0,7);g.fill();g.fillRect(...px(MX-.054,1.882),.108*Q,.018*Q);
+   g.filter='none'});
+  const m=put(new THREE.PlaneGeometry(W_,H_),M({map:t,transparent:true,depthWrite:false,roughness:1}),'sol-golge');m.position.set(X+W_/2,Y+H_/2,D+.0032);m.renderOrder=-1}
+}
 /* awning-edge charms: one short cord, a small bead and a single nazar each — spaced so nothing overlaps */
 for(let x=.12;x<W;x+=.27)if(x<SBX0-.05||x>SBX1+.05){const z=fz+.6;line([[x,2.43,z],[x,2.26,z]],0x7E9BB0);const bd=add(new THREE.Mesh(new THREE.SphereGeometry(.012,10,8),M({color:0x2C9FB0,roughness:.3})));bd.position.set(x,2.34,z);disc(.04,nazarM,x,2.22,z)}
 /* facade lighting, warm 3000K: black spots under the awning on the window, outside vitrin and coffee table; LED strip + downlight under the sign box; up/down wall washers; two spots on the stall panels */
@@ -1472,7 +1565,8 @@ const GEV=[];/* materials without the light code: lines, points, plain colours *
  /* LED line under the canopy of the counters across, under our sign box, the two round signs, wall washers */
  kt=1;for(let x=.65;x<6.25;x+=.55)S(V3(x,(x<SED?2.80:2.40)+ES,D+SEN-.18),LE,.3,2.3,.3,dn,-.2);kt=0;
  for(let x=SBX0+.2;x<SBX1;x+=.3)S(V3(x,KB0-.05,fz+.27),LE,.24,2.4,.3,dn,.1);
- [-.36,XR1_+.08].forEach(x=>S(V3(x,(x<0?2.55:2.3)+ES,fz+.38),[1,.82,.6],.3,1.7,.3));
+ [-.36,XR1_+.08].forEach(x=>S(V3(x,(x<0?2.97-ES:2.3)+ES,fz+.38),[1,.82,.6],.3,1.7,.3));
+ /* the slim light over the magnet panel left of the window */[-1.08,-.80,-.52].forEach(x=>S(V3(x,2.95,D+.16),LE,.42,1.9,.35,V3(0,-1,-.15).normalize(),.05));
  [.22,W-.1].forEach(x=>[1,-1].forEach(s=>S(V3(x,1.95+ES+s*.1,fz+.1),LE,.55,1.5,.3,V3(0,s,-.12).normalize(),.5)));
  /* the tree: ground spots at the trunk, hidden LED under the counter and the rim, light of the ring on the glass eyes */
  kt=1;{const cx=ALX+.75,cz=D+3.225;for(let k=0;k<4;k++){const a=(k+.5)*PI/2,c=Math.cos(a),s=Math.sin(a);S(V3(cx+c*.62,.98+ES,cz+s*.6),LE,.8,2.6,.5,V3(-c*.25,1,-s*.25).normalize(),.1);S(V3(cx+c*.95,2.5+ES,cz+s*.95),LE,.34,1.5,.45)}
@@ -1527,6 +1621,7 @@ const views=[
  {id:'znazar',name:'Zemin nazarı',p:[3.4,2.73,D+1.55],t:[0.8,0.58,D+1.8],cap:['Zemin nazarı','{znazar} Set yüksekliği ve sokak eni yerinde ölçüldü.']},
  {id:'mnazar',name:'Merdiven nazarı',p:[1.42,2.16,D+1.05],t:[-6.18,2.35,D+1.05],fov:[22,32],cap:['Merdiven nazarı','Dar üst merdivenin 11 rıhtına (basamağın dik yüzü) bölünmüş tek büyük nazar, yaklaşık Ø 145 cm. Bu noktadan (ilk orta basamağın ~190 cm önü, göz 160 cm) parçalar birleşip tam yuvarlak görünür; yandan ya da yakından bakınca basılır gibi kayar. Basamak üstleri düz mat açık gri. Basamak sayısı (11) fotoğrafla uyuşuyor; eni (150 cm) ve basamak ölçüleri tahmindir, yerinde ölçülecek.']},
  {id:'anazar',name:'Alt merdiven nazarı',p:[10.05,0.99,D+1.31],t:[7,-0.3166,D+1.31],fov:[37,56],cap:['Alt merdiven nazarı','Yol girişindeki 5 rıht ve 4 basamak üstüne birlikte bölünmüş tek büyük nazar, bordürle Ø ~122 cm. Bu noktadan (ilk rıhttan 2,4 m geride, göz yerden 160 cm) parçalar birleşip tam yuvarlak görünür; yaklaşınca ya da yandan bakınca basamaklara dağılır. Zemin deseni değişse de bu nazar kalır. Merdiven duvardan saksıya kadar 258 cm; çevresi beyaz derzli kayrak, basamak uçları beyaz-lacivert mat mozaik şerit. Rıhtlar yukarıdan aşağıya 16, 18, 15, 15, 15 cm, toplam 79 cm (ölçüldü); basamak derinliği 30 cm ve genişlik tahmini.']},
+ {id:'vitrinsol',name:'Vitrinin solu',p:[-.70,2.36,D+4.4],t:[-.52,2.36,D],fov:[43,58],m:{p:[-.70,2.2,D+4.4],t:[-.55,2.2,D]},cap:['Vitrinin solu','Vitrinden köşeye kadar bizim duvar; köşeden sonrası komşu, boş. Mavi çerçeve gerçek: yaklaşık 115 × 180 cm (fotoğraftan tahmin). İçi metal magnet panosu: 9 × 15 sıra, 5-7 cm, üstünde ince sıcak ışık. Seramik balık sürüsü vitrine yüzüyor. Üstte dalgaların getirdiği ağaç parçası; köşede tek ahşap maske, altında iki bileklik ve bir gümüş kolye.']},
  {id:'eskiev',name:'Orta merdiven',p:[1.77,2.28,D+2.15],t:[-2.98,0.88,D+1.35],cap:['Orta merdiven ve karşı ev','Dükkân önünden bakış: 4 basamaklı orta merdiven (4 × 20 = 80 cm, ölçüldü) üst düzlüğe çıkıyor. Basamak üstleri beyaz derzli kayrak, uçları beyaz-lacivert şeritli. Rıhtlarda seçili desen: {orta}. Alttaki “Orta merdiven: desen” düğmesiyle beş desen arasında değişir. Hemen solunda karşı evin iki katlı beyaz kısmı: siyah demir merdiven düzlükten başlayıp duvar dibinden, içeriden dükkâna doğru çıkıyor ve çift pencereli ahşap üst katın ucundan doğrudan içeri giriyor. Altına alçak tezgâh, oradan ağaca kadar tezgâh ve panolar. Düzlüğün sonunda nazar mozaikli dar merdiven ve en üstte kırmızı balkonlu beyaz ev.']},
  {id:'ust',name:'Üst düzlük',p:[-5.88,2.99,D+.7],t:[1.02,2.03,D+2.1],cap:['Üst düzlük','Orta merdivenin üstündeki ~4,5 m düzlük (boyu tahmin; dükkânın yanındaki setten 80 cm, alt düzlükten 118 cm, yoldan 197 cm yüksek): bizim duvar boyunca alçak beyaz set; karşıda eski ev — beyaz direk ve kirişin üstünde koyu ahşap kat ve balkon, altında kapılar ve demirli pencere. Siyah demir merdiven buradan, orta merdivenin bittiği hizadan başlayıp dükkâna doğru çıkıyor. Arkada ~18 cm’lik tek alçak basamak ve kısa düzlük (tahmin), sonra nazar mozaikli dar merdiven: “Arka taraf” görünümünde.']},
  {id:'arka',name:'Arka taraf',p:[-2.1,2.9,D+.56],t:[-7.95,3.34,D+1.8],fov:[60,70],cap:['Arka taraf','Üst düzlükten yukarıdaki sokağa bakış. Önce ~18 cm’lik tek alçak basamak ve ~1,4 m kısa düzlük (fotoğraftan oranlandı, tahmin), sonra 150 cm enindeki 11 basamaklı dar merdiven. Solda taş örgü duvar (önden 100 cm, ölçüldü), beyaz direk ve kiriş, üstünde eski ahşap evin balkonu; sağda basamaklarla eğimli yükselen beyaz sıvalı duvar. Tepede taş dokulu beyaz ev, mercan rengi ahşap balkon, begonvil, geniş yapraklı bitkiler ve sarı çerçeveli elektrik dolabı. Ölçüldü denmeyen boylar fotoğraftan tahmindir.']},
@@ -1587,6 +1682,7 @@ setInfo(!matchMedia('(max-width: 640px)').matches);infoB.addEventListener('click
 function resize(){document.documentElement.style.setProperty('--barh',document.getElementById('bar').offsetHeight+'px');const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();setFov()}
 new ResizeObserver(resize).observe(stage);new ResizeObserver(resize).observe(document.getElementById('bar'));resize();
 go((location.hash||'').slice(1)||'kapi',true);
+{const k=()=>{const b=bar.querySelector('[aria-pressed=true]');if(b)bar.scrollLeft+=b.getBoundingClientRect().left-bar.getBoundingClientRect().left-(bar.clientWidth-b.offsetWidth)/2};k();if(document.fonts)document.fonts.ready.then(()=>{if(!walk)k()})}
 const reduceMo=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* free walk: eye height 1.6 m; drag to look; WASD / arrows or the on-screen stick to move; simple collision with walls and furniture; out through the door only when the shutter is up */
 const solids=[[2.08,2.20,D+2.64,D+2.76],[4.01,4.13,D+2.64,D+2.76],[NS0_,MS1_+.2,D,D+.32],[MS1_-.28,MS1_-.16,D+PZ-.06,D+PZ+.06],[NS0_-.4,NS0_+.02,D+PZ-.1,D+3],[NS0_-.35,-4.6,D+2.3,D+3],[NS0_-3.6,NS0_-3.0,D,D+.62],[6.41,6.65,D,D+.29],[ALX,ALX+1.5,D+2.6,D+3.85],[0,.4,.45,3.04],[0,W,0,.45],[W-.45,W,.45,3.8],[1.385,1.955,1.47,2.63],[1.5,1.84,1.35,2.75],[1.55,2.0,2.77,3.22],[.4,1.02,3.0,3.92],[0,.5,4.35,D],[.6,2.0,4.42,D],[W-.2,W,3.79,4.78],[W-.45,W,3.79,4.05],
